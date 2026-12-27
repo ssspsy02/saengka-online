@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 현우 ♡ 나기 온라인 생일 카페 — styles.css  (v3 · 코지 픽셀아트/도트)
+   🎂 현우 ♡ 나기 온라인 기념 카페 — styles.css  (v3.1 · 코지 도트 + 고해상도 오버레이)
    모바일 퍼스트(390px) · 풀스크린 카페 · 3종 테마 · Galmuri 픽셀 폰트
    ════════════════════════════════════════════════════════════ */
 
@@ -1196,3 +1196,53 @@ html, body { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ════════════════════════════════════════════
+   v3.1 · 관리 모드 탭 · 말풍선 입력바 · 재방문 배너
+   ════════════════════════════════════════════ */
+.admin-tabs {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+  position: sticky; top: -16px; z-index: 6; background: var(--bg);
+  padding: 8px 0 8px; margin: -8px 0 0;
+}
+.admin-tab {
+  appearance: none; font-family: var(--font-pix9); font-size: 10px; font-weight: 800;
+  color: var(--ink-soft); background: var(--card); border: 2px solid var(--pix-out);
+  box-shadow: 2px 2px 0 rgba(74, 53, 56, .35); padding: 9px 2px; cursor: pointer;
+  white-space: nowrap; line-height: 1.2;
+}
+.admin-tab.active {
+  background: var(--accent-soft); color: var(--pink-deep);
+  box-shadow: 3px 3px 0 var(--pink-deep); transform: translate(-1px, -1px);
+}
+.admin-pane { display: flex; flex-direction: column; gap: 14px; }
+.admin-pane.hidden { display: none; }
+.admin-subtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.admin-subtab {
+  appearance: none; font-family: var(--font-pix9); font-size: 10.5px; font-weight: 800;
+  color: var(--ink-soft); background: var(--bg); border: 2px solid var(--pix-out);
+  box-shadow: 2px 2px 0 rgba(74, 53, 56, .3); padding: 9px 4px; cursor: pointer; white-space: nowrap;
+}
+.admin-subtab.active {
+  background: var(--accent-soft); color: var(--pink-deep);
+  box-shadow: 3px 3px 0 var(--pink-deep); transform: translate(-1px, -1px);
+}
+.npc-admin-card.hidden { display: none; }
+.npc-admin-head { align-items: flex-end; }
+.npc-name-field { flex: 1; min-width: 0; margin-bottom: 0; margin-right: 10px; }
+
+.bubble-bar {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 32;
+  width: min(372px, calc(100vw - 24px));
+  background: rgba(255, 246, 234, 0.97); border: 2.5px solid var(--pix-out);
+  box-shadow: 3px 3px 0 var(--pix-out); padding: 8px;
+}
+.bubble-bar.hidden { display: none; }
+.bubble-row { display: flex; gap: 5px; align-items: stretch; }
+.bubble-row .text-input { flex: 1; min-width: 0; padding: 8px 9px; font-size: 12px; }
+.bubble-row .btn { flex: none; white-space: nowrap; padding: 8px 9px; }
+.bubble-note { margin: 6px 0 0; font-family: var(--font-pix9); font-size: 8.5px; font-weight: 700; color: var(--ink-soft); text-align: center; line-height: 1.45; }
+
+.entrance-revisit { word-break: keep-all; }
+.entrance-revisit .rv-part { display: inline-block; white-space: nowrap; }

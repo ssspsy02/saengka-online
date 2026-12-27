@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>현우 ♡ 나기 생일 카페 · ONLINE SAENGKA</title>
-  <meta name="description" content="현우와 나기의 생일을 함께 축하하는 온라인 생일 카페 — 카페 외관에서 초대장으로 입장 · 동물 아바타 꾸미기 · ZEP 스타일 풀스크린 카페 탐험 · 전시 · 주문·특전 · 럭키드로우 · 예절샷 · 등신대 기념샷 · 케이크 & 방명록">
+  <title>현우 ♡ 나기 기념 카페 · ONLINE SAENGKA</title>
+  <meta name="description" content="현우와 나기의 소중한 날을 함께 축하하는 온라인 기념 카페 — 카페 외관에서 초대장으로 입장 · 동물 아바타 꾸미기 · ZEP 스타일 풀스크린 카페 탐험 · 전시 · 주문·특전 · 럭키드로우 · 예절샷 · 등신대 기념샷 · 케이크 & 방명록">
   <meta name="theme-color" content="#FFF9F4">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="현나 생카">
+  <meta name="apple-mobile-web-app-title" content="현나 기념 카페">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -19,8 +19,8 @@
   <canvas id="confettiCanvas" aria-hidden="true"></canvas>
 
   <!-- ══════════ 1. 카페 외관 (대문) ══════════ -->
-  <section id="screen-entrance" class="storefront" aria-label="생일 카페 외관">
-    <canvas id="storefrontCanvas" aria-label="생일 카페 외관 — 문을 탭하거나 아래 버튼으로 카페에 들어가기"></canvas>
+  <section id="screen-entrance" class="storefront" aria-label="기념 카페 외관">
+    <canvas id="storefrontCanvas" aria-label="기념 카페 외관 — 문을 탭하거나 아래 버튼으로 카페에 들어가기"></canvas>
     <div class="sf-top">
       <span class="sf-open"><i class="dot" aria-hidden="true"></i>OPEN 24H</span>
       <span class="sf-dates" id="sfDates">2026.12.20 — 2027.01.03</span>
@@ -29,7 +29,7 @@
       <p class="entrance-revisit hidden" id="entranceRevisit"></p>
       <button id="enterBtn" class="btn btn-primary btn-big sf-enter-btn" type="button">🚪 카페 들어가기</button>
       <p class="sf-hint">문을 톡 눌러도 들어갈 수 있어요 ♡</p>
-      <p class="sf-foot">HYUNWOO ♡ NAGI · ONLINE SAENGKA · v3</p>
+      <p class="sf-foot">HYUNWOO ♡ NAGI · ONLINE SAENGKA · v3.1</p>
     </div>
   </section>
 
@@ -49,14 +49,14 @@
         <img src="./assets/emblem-heart.webp" alt="" width="84" height="84">
         <span class="invite-shine" aria-hidden="true"></span>
       </div>
-      <p class="invite-eyebrow">BIRTHDAY CAFE INVITATION</p>
-      <h1 class="invite-title" id="inviteTitle">현우 ♡ 나기 생일 카페에 초대합니다!</h1>
-      <p class="invite-sub" id="inviteSubtitle">HAPPY BIRTHDAY, HYUNWOO &amp; NAGI</p>
+      <p class="invite-eyebrow">HYEONNA DAY CAFE INVITATION</p>
+      <h1 class="invite-title" id="inviteTitle">현우 ♡ 나기 기념 카페에 초대합니다!</h1>
+      <p class="invite-sub" id="inviteSubtitle">HAPPY HYEONNA DAY, HYUNWOO &amp; NAGI</p>
       <div class="invite-divider" aria-hidden="true"><span>✦</span><i>♡</i><span>✦</span></div>
-      <p class="invite-welcome" id="inviteWelcome">현우와 나기의 생일을 함께 축하하러 와 주셔서 고마워요! 따뜻한 한 잔과 마음을 가득 담아 드릴게요 ♡</p>
+      <p class="invite-welcome" id="inviteWelcome">현우와 나기의 소중한 날을 함께 축하하러 와 줘서 고마워요! 따뜻한 한 잔과 마음을 가득 담아 드릴게요 ♡</p>
       <div class="invite-meta">
         <span class="invite-date" id="inviteDates">2026.12.20 — 2027.01.03</span>
-        <span class="invite-host" id="inviteHost">주최 · 현나 생카 준비위원회</span>
+        <span class="invite-host" id="inviteHost">주최 · 현나 기념 카페 준비위원회</span>
       </div>
       <p class="entrance-revisit hidden" id="inviteRevisit"></p>
       <div class="invite-actions">
@@ -78,7 +78,7 @@
       <header class="avatar-head">
         <p class="eyebrow">DRESS UP</p>
         <h1>내 캐릭터 꾸미기</h1>
-        <p class="avatar-note">토끼 · 고양이 · 강아지 · 쥐 · 외계인 동글동글 동물 친구로 생카를 걸어 다녀 보세요 ♡</p>
+        <p class="avatar-note">토끼 · 고양이 · 강아지 · 쥐 · 외계인 동글동글 동물 친구로 기념 카페를 걸어 다녀 보세요 ♡</p>
       </header>
 
       <div class="avatar-stage">
@@ -121,7 +121,7 @@
 
   <!-- ══════════ 4. 카페 내부 (풀스크린 + 카메라 추적) ══════════ -->
   <div id="cafe" class="cafe hidden">
-    <canvas id="cafeCanvas" aria-label="생일 카페 풀스크린 맵 — 바닥을 탭하거나 방향키·WASD로 이동"></canvas>
+    <canvas id="cafeCanvas" aria-label="기념 카페 풀스크린 맵 — 바닥을 탭하거나 방향키·WASD로 이동"></canvas>
 
     <!-- 상단 플로팅 아이콘 4개 -->
     <div class="hud-top">
@@ -130,6 +130,7 @@
       </button>
       <button class="hud-btn" id="ticketViewBtn" type="button" aria-label="내 입장 티켓 보기 · 저장" title="내 입장 티켓">🎟</button>
       <button class="hud-btn" id="themeCycleBtn" type="button" aria-label="테마 바꾸기" title="테마 바꾸기">🎨</button>
+      <button class="hud-btn" id="bubbleBtn" type="button" aria-label="내 머리 위에 한마디 말풍선 띄우기" title="한마디 말풍선">💬</button>
       <button class="hud-btn" id="adminBtn" type="button" aria-label="주인장 관리 모드 열기" title="주인장 관리">
         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3.2"/>
@@ -156,6 +157,16 @@
 
     <div class="hud-bottom">
       <button id="cafeActionBtn" class="cafe-action-btn hidden" type="button"></button>
+    </div>
+
+    <!-- 내 말풍선 한마디 입력바 -->
+    <div class="bubble-bar hidden" id="bubbleBar" role="dialog" aria-label="내 말풍선 한마디 입력">
+      <div class="bubble-row">
+        <input id="bubbleInput" class="text-input" type="text" maxlength="30" placeholder="예) 같이 사진 찍자! ♡" autocomplete="off" aria-label="내 말풍선에 띄울 한마디">
+        <button id="bubbleSendBtn" class="btn btn-primary small" type="button">말풍선 🗨</button>
+        <button id="bubbleCloseBtn" class="btn btn-ghost small" type="button" aria-label="닫기">✕</button>
+      </div>
+      <p class="bubble-note">지금은 내 화면에만 보이는 혼자 체험용 말풍선이에요 · 실시간 공유는 아직이에요</p>
     </div>
 
     <!-- 왼쪽 아래 미니 투명 조이스틱 -->
@@ -263,7 +274,7 @@
           <div class="foil-shine" aria-hidden="true"></div>
           <img src="./assets/emblem-heart.webp" alt="" width="92" height="92">
           <p class="foil-title">LUCKY DRAW</p>
-          <p class="foil-sub">현우 ♡ 나기 생일 카페</p>
+          <p class="foil-sub">현우 ♡ 나기 기념 카페</p>
           <div class="foil-sparkles" aria-hidden="true">✦ ✧ ✦</div>
         </div>
         <div class="result-card hidden" id="resultCard" aria-live="polite"></div>
@@ -336,7 +347,7 @@
     <div class="modal-sheet zone-sheet">
       <div class="modal-head zone-head">
         <div>
-          <p class="eyebrow">HAPPY BIRTHDAY</p>
+          <p class="eyebrow">HAPPY HYEONNA DAY</p>
           <h2 id="guestbookTitle">케이크 &amp; 방명록</h2>
         </div>
         <div class="zone-head-right">
@@ -347,11 +358,11 @@
 
       <div class="cake-card">
         <div class="cake-head">
-          <p class="cake-title">🎂 생일 케이크</p>
+          <p class="cake-title">🎂 기념 케이크</p>
           <p class="cake-sub" id="cakeSub">촛불 3개를 하나씩 탭해서 끄고 소원을 빌어 보세요!</p>
         </div>
         <div class="cake-wrap" id="cakeWrap">
-          <svg class="cake-svg" viewBox="0 0 320 264" role="group" aria-label="생일 케이크와 촛불 3개">
+          <svg class="cake-svg" viewBox="0 0 320 264" role="group" aria-label="기념 케이크와 촛불 3개">
             <defs>
               <radialGradient id="flameGlow" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stop-color="#FFD36E" stop-opacity="0.55"/>
@@ -382,7 +393,7 @@
               <circle cx="-2" cy="1" r="1" fill="#FFE1E7"/><circle cx="2" cy="2" r="1" fill="#FFE1E7"/><circle cx="0" cy="5" r="1" fill="#FFE1E7"/>
             </g>
             <rect x="113" y="188" width="94" height="24" rx="9" fill="#FFFFFF" stroke="#F0C7D3" stroke-width="1.5"/>
-            <text x="160" y="204" text-anchor="middle" font-size="10.5" font-weight="800" fill="#C2597B" letter-spacing="1.2" font-family="Arial, sans-serif">HAPPY BDAY</text>
+            <text x="160" y="204" text-anchor="middle" font-size="10.5" font-weight="800" fill="#C2597B" letter-spacing="1.2" font-family="Arial, sans-serif">HAPPY DAY</text>
             <rect x="88" y="106" width="144" height="56" rx="12" fill="#F9D2DE" stroke="#EFB4C7" stroke-width="2"/>
             <rect x="88" y="98" width="144" height="13" rx="6.5" fill="#FFF7EE"/>
             <g fill="#FFF7EE">
@@ -523,114 +534,139 @@
       </div>
 
       <div class="admin-body">
-        <section class="admin-sec">
-          <h3>① 생카 기본 정보</h3>
-          <label class="field"><span>생카 제목</span><input id="fTitle" class="text-input" type="text" maxlength="40"></label>
-          <label class="field"><span>부제</span><input id="fSubtitle" class="text-input" type="text" maxlength="60"></label>
-          <label class="field"><span>기간</span><input id="fDates" class="text-input" type="text" maxlength="40"></label>
-          <label class="field"><span>주최자</span><input id="fHost" class="text-input" type="text" maxlength="30"></label>
-          <label class="field"><span>환영 멘트</span><textarea id="fWelcome" class="text-input" rows="3" maxlength="160"></textarea></label>
-          <label class="field"><span>현수막 한 줄 문구</span><input id="fBannerLine" class="text-input" type="text" maxlength="60"></label>
-          <div class="theme-switch">
-            <p class="mini-label">테마</p>
-            <div class="theme-options" id="themeOptions" role="radiogroup" aria-label="테마">
-              <button type="button" data-theme-btn="strawberry">🍓 딸기 밀크</button>
-              <button type="button" data-theme-btn="retro">☕ 레트로 喫茶</button>
-              <button type="button" data-theme-btn="gallery">🖼 화이트 갤러리</button>
-            </div>
-          </div>
-          <button class="btn btn-primary btn-big" id="saveMetaBtn" type="button">기본 정보 저장</button>
-        </section>
+        <div class="admin-tabs" role="tablist" aria-label="관리 항목">
+          <button class="admin-tab active" type="button" role="tab" data-admin-tab="info" aria-selected="true">☕ 카페 정보</button>
+          <button class="admin-tab" type="button" role="tab" data-admin-tab="chars" aria-selected="false">🐰 캐릭터</button>
+          <button class="admin-tab" type="button" role="tab" data-admin-tab="gallery" aria-selected="false">🖼 전시·티켓</button>
+          <button class="admin-tab" type="button" role="tab" data-admin-tab="data" aria-selected="false">💾 데이터</button>
+        </div>
 
-        <section class="admin-sec">
-          <h3>② 전시 사진 관리</h3>
-          <p class="usage-line" id="usageLine">저장 사용량 계산 중…</p>
-          <label class="btn btn-secondary small upload-btn">＋ 사진 추가 (여러 장 가능)<input type="file" id="galleryUpload" accept="image/*" multiple hidden></label>
-          <div class="admin-gallery" id="adminGallery"></div>
-        </section>
-
-        <section class="admin-sec">
-          <h3>③ 방명록 관리</h3>
-          <div class="admin-guest" id="adminGuest"></div>
-        </section>
-
-        <section class="admin-sec" id="adminTicketSec">
-          <h3>④ 기념 티켓 디자인</h3>
-          <p class="admin-note">생카를 여는 주인이 티켓을 직접 꾸며요! 바꾸는 즉시 아래 미리보기와 실제 발급·저장되는 티켓 PNG(1080×520)에 반영돼요.</p>
-          <div class="ticket-design-preview-wrap">
-            <canvas id="ticketDesignPreview" class="ticket-design-preview" width="540" height="260" aria-label="티켓 디자인 실시간 미리보기"></canvas>
-          </div>
-          <div class="ticket-design-fields">
-            <div class="field">
-              <span>티켓 이미지 <small>(비우면 기본 엠블럼 ♡ · 업로드 시 WebP 자동 압축)</small></span>
-              <div class="ticket-img-row">
-                <img id="ticketImgThumb" class="ticket-img-thumb" src="./assets/emblem-heart.webp" alt="티켓 이미지 미리보기">
-                <label class="btn btn-secondary small upload-btn">이미지 올리기<input type="file" id="ticketImgUpload" accept="image/*" hidden></label>
-                <button class="btn btn-ghost small" id="ticketImgResetBtn" type="button">기본값</button>
+        <section class="admin-pane" data-admin-pane="info" role="tabpanel">
+          <div class="admin-sec">
+            <h3>카페 기본 정보</h3>
+            <label class="field"><span>카페 제목</span><input id="fTitle" class="text-input" type="text" maxlength="40"></label>
+            <label class="field"><span>부제</span><input id="fSubtitle" class="text-input" type="text" maxlength="60"></label>
+            <label class="field"><span>기간</span><input id="fDates" class="text-input" type="text" maxlength="40"></label>
+            <label class="field"><span>주최자</span><input id="fHost" class="text-input" type="text" maxlength="30"></label>
+            <label class="field"><span>초대 문구</span><textarea id="fWelcome" class="text-input" rows="3" maxlength="160"></textarea></label>
+            <label class="field"><span>현수막 한 줄 문구</span><input id="fBannerLine" class="text-input" type="text" maxlength="60"></label>
+            <div class="theme-switch">
+              <p class="mini-label">테마</p>
+              <div class="theme-options" id="themeOptions" role="radiogroup" aria-label="테마">
+                <button type="button" data-theme-btn="strawberry">🍓 딸기 밀크</button>
+                <button type="button" data-theme-btn="retro">☕ 레트로 喫茶</button>
+                <button type="button" data-theme-btn="gallery">🖼 화이트 갤러리</button>
               </div>
             </div>
-            <div class="field">
-              <span>티켓 강조색</span>
-              <div class="ticket-accent-row">
-                <div class="accent-swatches" id="ticketAccentSwatches" role="radiogroup" aria-label="티켓 강조색 프리셋"></div>
-                <input type="color" id="ticketAccentPicker" class="accent-picker" aria-label="티켓 강조색 직접 선택" value="#E2708F">
+            <button class="btn btn-primary btn-big" id="saveMetaBtn" type="button">기본 정보 저장</button>
+          </div>
+        </section>
+
+        <section class="admin-pane hidden" data-admin-pane="chars" role="tabpanel">
+          <div class="admin-sec" id="adminNpcSec">
+            <h3>NPC 캐릭터 · 대사</h3>
+            <p class="admin-note">카페를 돌아다니는 <b>현우 · 나기</b>예요. 이미지를 올리고 대사를 한 줄에 하나씩 적으면 저장 즉시 카페 맵의 이미지 · 이름 · 말풍선에 반영돼요!<br>· 배경이 투명한 PNG나 흰 배경 이미지를 올려 주세요. 투명 PNG는 그대로, 흰 배경은 자동으로 정리돼요.</p>
+
+            <div class="admin-subtabs" role="tablist" aria-label="캐릭터 선택">
+              <button class="admin-subtab active" type="button" role="tab" data-npc-sub="0" aria-selected="true">캐릭터 1 · 현우</button>
+              <button class="admin-subtab" type="button" role="tab" data-npc-sub="1" aria-selected="false">캐릭터 2 · 나기</button>
+            </div>
+
+            <div class="npc-admin-card" data-npc-card="0">
+              <div class="npc-admin-head">
+                <label class="field npc-name-field"><span>이름</span><input id="npcName0" class="text-input" type="text" maxlength="12" placeholder="현우" autocomplete="off"></label>
+                <span class="npc-admin-preview"><img id="npcPreview0" alt="캐릭터 1 이미지 미리보기"></span>
+              </div>
+              <div class="field">
+                <span>이미지 <small>(비우면 기본 현우 이미지)</small></span>
+                <div class="ticket-img-row">
+                  <label class="btn btn-secondary small upload-btn">이미지 올리기<input type="file" id="npcImgUpload0" accept="image/*" hidden></label>
+                  <button class="btn btn-ghost small" id="npcImgReset0" type="button">기본값 복원</button>
+                </div>
+              </div>
+              <label class="field"><span>대사 목록 <small>(한 줄에 1개씩 · 최대 20줄)</small></span><textarea id="npcLines0" class="text-input npc-lines" rows="5" placeholder="한 줄에 대사 하나씩 입력"></textarea></label>
+              <button class="btn btn-primary small npc-save-btn" id="npcSave0" type="button">캐릭터 1 저장</button>
+            </div>
+
+            <div class="npc-admin-card hidden" data-npc-card="1">
+              <div class="npc-admin-head">
+                <label class="field npc-name-field"><span>이름</span><input id="npcName1" class="text-input" type="text" maxlength="12" placeholder="나기" autocomplete="off"></label>
+                <span class="npc-admin-preview"><img id="npcPreview1" alt="캐릭터 2 이미지 미리보기"></span>
+              </div>
+              <div class="field">
+                <span>이미지 <small>(비우면 기본 나기 이미지)</small></span>
+                <div class="ticket-img-row">
+                  <label class="btn btn-secondary small upload-btn">이미지 올리기<input type="file" id="npcImgUpload1" accept="image/*" hidden></label>
+                  <button class="btn btn-ghost small" id="npcImgReset1" type="button">기본값 복원</button>
+                </div>
+              </div>
+              <label class="field"><span>대사 목록 <small>(한 줄에 1개씩 · 최대 20줄)</small></span><textarea id="npcLines1" class="text-input npc-lines" rows="5" placeholder="한 줄에 대사 하나씩 입력"></textarea></label>
+              <button class="btn btn-primary small npc-save-btn" id="npcSave1" type="button">캐릭터 2 저장</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="admin-pane hidden" data-admin-pane="gallery" role="tabpanel">
+          <div class="admin-sec">
+            <h3>전시 사진 관리</h3>
+            <p class="usage-line" id="usageLine">저장 사용량 계산 중…</p>
+            <label class="btn btn-secondary small upload-btn">＋ 사진 추가 (여러 장 가능)<input type="file" id="galleryUpload" accept="image/*" multiple hidden></label>
+            <div class="admin-gallery" id="adminGallery"></div>
+          </div>
+
+          <div class="admin-sec" id="adminTicketSec">
+            <h3>기념 티켓 디자인</h3>
+            <p class="admin-note">기념 카페를 여는 주인이 티켓을 직접 꾸며요! 바꾸는 즉시 아래 미리보기와 실제 발급·저장되는 티켓 PNG(1080×520)에 반영돼요.</p>
+            <div class="ticket-design-preview-wrap">
+              <canvas id="ticketDesignPreview" class="ticket-design-preview" width="540" height="260" aria-label="티켓 디자인 실시간 미리보기"></canvas>
+            </div>
+            <div class="ticket-design-fields">
+              <div class="field">
+                <span>티켓 이미지 <small>(비우면 기본 엠블럼 ♡ · 업로드 시 WebP 자동 압축)</small></span>
+                <div class="ticket-img-row">
+                  <img id="ticketImgThumb" class="ticket-img-thumb" src="./assets/emblem-heart.webp" alt="티켓 이미지 미리보기">
+                  <label class="btn btn-secondary small upload-btn">이미지 올리기<input type="file" id="ticketImgUpload" accept="image/*" hidden></label>
+                  <button class="btn btn-ghost small" id="ticketImgResetBtn" type="button">기본값</button>
+                </div>
+              </div>
+              <div class="field">
+                <span>티켓 강조색</span>
+                <div class="ticket-accent-row">
+                  <div class="accent-swatches" id="ticketAccentSwatches" role="radiogroup" aria-label="티켓 강조색 프리셋"></div>
+                  <input type="color" id="ticketAccentPicker" class="accent-picker" aria-label="티켓 강조색 직접 선택" value="#E2708F">
+                </div>
+              </div>
+              <label class="field"><span>상단 라벨 / 제목</span><input id="ticketTopLabel" class="text-input" type="text" maxlength="30" placeholder="HAPPY HYEONNA DAY" autocomplete="off"></label>
+              <label class="field"><span>하단 한 줄 문구</span><input id="ticketFooter" class="text-input" type="text" maxlength="24" placeholder="Happy HyeonNa Day" autocomplete="off"></label>
+              <label class="field"><span>번호 접두어</span><input id="ticketNumberPrefix" class="text-input" type="text" maxlength="10" placeholder="No." autocomplete="off"></label>
+              <div class="backup-row">
+                <button class="btn btn-primary small" id="saveTicketDesignBtn" type="button">티켓 디자인 저장</button>
+                <button class="btn btn-ghost small" id="resetTicketDesignBtn" type="button">기본 디자인 복원</button>
               </div>
             </div>
-            <label class="field"><span>상단 라벨 / 제목</span><input id="ticketTopLabel" class="text-input" type="text" maxlength="30" placeholder="BIRTHDAY CAFE TICKET" autocomplete="off"></label>
-            <label class="field"><span>하단 한 줄 문구</span><input id="ticketFooter" class="text-input" type="text" maxlength="24" placeholder="Happy HyeonNa Day" autocomplete="off"></label>
-            <label class="field"><span>번호 접두어</span><input id="ticketNumberPrefix" class="text-input" type="text" maxlength="10" placeholder="No." autocomplete="off"></label>
+          </div>
+        </section>
+
+        <section class="admin-pane hidden" data-admin-pane="data" role="tabpanel">
+          <div class="admin-sec">
+            <h3>방명록 관리</h3>
+            <div class="admin-guest" id="adminGuest"></div>
+          </div>
+
+          <div class="admin-sec">
+            <h3>백업 / 복원</h3>
+            <p class="admin-note">텍스트와 이미지 전체를 JSON 한 파일로 저장해요. 향후 실시간 공유로 바꿀 때는 <code>storageAdapter</code>만 교체하면 돼요!</p>
             <div class="backup-row">
-              <button class="btn btn-primary small" id="saveTicketDesignBtn" type="button">티켓 디자인 저장</button>
-              <button class="btn btn-ghost small" id="resetTicketDesignBtn" type="button">기본 디자인 복원</button>
+              <button class="btn btn-secondary small" id="exportBtn" type="button">JSON 내보내기</button>
+              <label class="btn btn-ghost small upload-btn">JSON 불러오기<input type="file" id="importFile" accept="application/json,.json" hidden></label>
             </div>
           </div>
-        </section>
 
-        <section class="admin-sec" id="adminNpcSec">
-          <h3>⑤ NPC 캐릭터 · 대사</h3>
-          <p class="admin-note">카페를 돌아다니는 <b>현우 · 나기</b>예요. 누끼(투명 배경) 이미지를 올리고 대사를 한 줄에 하나씩 적으면 저장 즉시 카페 맵의 이미지 · 이름 · 말풍선에 반영돼요! <br>· 이미 올린 누끼는 투명도를 그대로 유지(WebP)하고, 흰 배경 이미지를 올리면 바깥 흰 배경을 자동으로 누끼 처리해요.</p>
-
-          <div class="npc-admin-card" data-npc-card="0">
-            <div class="npc-admin-head">
-              <span class="npc-admin-badge">캐릭터 1 · 현우</span>
-              <span class="npc-admin-preview"><img id="npcPreview0" alt="캐릭터 1 누끼 미리보기"></span>
-            </div>
-            <label class="field"><span>이름</span><input id="npcName0" class="text-input" type="text" maxlength="12" placeholder="현우" autocomplete="off"></label>
-            <div class="field">
-              <span>누끼 이미지 <small>(비우면 기본 현우 누끼)</small></span>
-              <div class="ticket-img-row">
-                <label class="btn btn-secondary small upload-btn">누끼 이미지 올리기<input type="file" id="npcImgUpload0" accept="image/*" hidden></label>
-                <button class="btn btn-ghost small" id="npcImgReset0" type="button">기본값 복원</button>
-              </div>
-            </div>
-            <label class="field"><span>대사 목록 <small>(한 줄에 1개씩 · 최대 20줄)</small></span><textarea id="npcLines0" class="text-input npc-lines" rows="5" placeholder="한 줄에 대사 하나씩 입력"></textarea></label>
-            <button class="btn btn-primary small npc-save-btn" id="npcSave0" type="button">캐릭터 1 저장</button>
-          </div>
-
-          <div class="npc-admin-card" data-npc-card="1">
-            <div class="npc-admin-head">
-              <span class="npc-admin-badge">캐릭터 2 · 나기</span>
-              <span class="npc-admin-preview"><img id="npcPreview1" alt="캐릭터 2 누끼 미리보기"></span>
-            </div>
-            <label class="field"><span>이름</span><input id="npcName1" class="text-input" type="text" maxlength="12" placeholder="나기" autocomplete="off"></label>
-            <div class="field">
-              <span>누끼 이미지 <small>(비우면 기본 나기 누끼)</small></span>
-              <div class="ticket-img-row">
-                <label class="btn btn-secondary small upload-btn">누끼 이미지 올리기<input type="file" id="npcImgUpload1" accept="image/*" hidden></label>
-                <button class="btn btn-ghost small" id="npcImgReset1" type="button">기본값 복원</button>
-              </div>
-            </div>
-            <label class="field"><span>대사 목록 <small>(한 줄에 1개씩 · 최대 20줄)</small></span><textarea id="npcLines1" class="text-input npc-lines" rows="5" placeholder="한 줄에 대사 하나씩 입력"></textarea></label>
-            <button class="btn btn-primary small npc-save-btn" id="npcSave1" type="button">캐릭터 2 저장</button>
-          </div>
-        </section>
-
-        <section class="admin-sec">
-          <h3>⑥ 백업 / 복원</h3>
-          <p class="admin-note">텍스트와 이미지 전체를 JSON 한 파일로 저장해요. 향후 Firebase 공유로 바꿀 때는 <code>storageAdapter</code>만 교체하면 돼요!</p>
-          <div class="backup-row">
-            <button class="btn btn-secondary small" id="exportBtn" type="button">JSON 내보내기</button>
-            <label class="btn btn-ghost small upload-btn">JSON 불러오기<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+          <div class="admin-sec">
+            <h3>저장소 · 초기화</h3>
+            <p class="usage-line" id="usageLine2">저장 사용량 계산 중…</p>
+            <p class="admin-note" id="storageKindNote">이 기기 브라우저의 저장소에 저장돼요.</p>
+            <button class="btn btn-ghost small" id="resetAllBtn" type="button">전체 데이터 초기화</button>
           </div>
         </section>
       </div>
@@ -651,7 +687,7 @@
         <img id="standeePhotoImg" class="standee-photo-img" alt="등신대 기념샷 미리보기">
         <div class="standee-loading" id="standeeLoading">사진을 찍는 중… 📸</div>
       </div>
-      <p class="standee-note" id="standeeNote">등신대 누끼 + 내 동물 아바타(음료 포함!) + 생카 프레임·날짜·닉네임이 담긴 1080×1080 기념샷이에요 ♡</p>
+      <p class="standee-note" id="standeeNote">등신대 이미지 + 내 동물 아바타(음료 포함!) + 기념 카페 프레임·날짜·닉네임이 담긴 1080×1080 기념샷이에요 ♡</p>
       <div class="standee-actions">
         <button class="btn btn-ghost" id="standeeShootAgainBtn" type="button">다시 찍기</button>
         <button class="btn btn-primary" id="standeeSaveBtn" type="button">PNG 저장 📸</button>
