@@ -29,7 +29,7 @@
       <p class="entrance-revisit hidden" id="entranceRevisit"></p>
       <button id="enterBtn" class="btn btn-primary btn-big sf-enter-btn" type="button">🚪 카페 들어가기</button>
       <p class="sf-hint">문을 톡 눌러도 들어갈 수 있어요 ♡</p>
-      <p class="sf-foot">HYUNWOO ♡ NAGI · ONLINE SAENGKA · v3.1</p>
+      <p class="sf-foot">HYUNWOO ♡ NAGI · ONLINE SAENGKA · v3.2</p>
     </div>
   </section>
 
@@ -155,6 +155,26 @@
 
     <p id="cafeHint" class="cafe-hint hidden">바닥을 탭하거나 방향키·WASD로 걸어가 보세요! 구역에 다가가면 상호작용 버튼이 떠요 ♡</p>
 
+    <!-- v3.2 · 내가 주문한 음료 · 쿠키 (눌러서 한 모금 / 한 입) -->
+    <div class="snack-dock hidden" id="snackDock" aria-label="내 음료와 쿠키">
+      <button type="button" class="snack-btn snack-drink" id="snackDrinkBtn" aria-label="음료 한 모금 마시기">
+        <span class="snack-cup" aria-hidden="true">
+          <span class="snack-cup-straw"></span>
+          <span class="snack-cup-lid"></span>
+          <span class="snack-cup-body"><span class="snack-cup-liquid" id="snackDrinkLiquid"></span></span>
+        </span>
+        <span class="snack-label" id="snackDrinkLabel">음료</span>
+        <span class="snack-pct" id="snackDrinkPct">100%</span>
+        <span class="snack-pop" id="snackDrinkPop" aria-hidden="true">꿀꺽!</span>
+      </button>
+      <button type="button" class="snack-btn snack-cookie hidden" id="snackCookieBtn" aria-label="쿠키 한 입 먹기">
+        <canvas id="snackCookieCanvas" width="120" height="120" aria-hidden="true"></canvas>
+        <span class="snack-label" id="snackCookieLabel">쿠키</span>
+        <span class="snack-pct" id="snackCookiePct">100%</span>
+        <span class="snack-pop" id="snackCookiePop" aria-hidden="true">냠!</span>
+      </button>
+    </div>
+
     <div class="hud-bottom">
       <button id="cafeActionBtn" class="cafe-action-btn hidden" type="button"></button>
     </div>
@@ -214,6 +234,14 @@
       <p class="section-note">음료를 고르면 커스텀 컵홀더와 기본 특전(전프레) 세트를 받아요! 주문한 음료는 내 캐릭터가 손에 들고 카페를 돌아다녀요 ♡</p>
 
       <div class="drink-grid" id="drinkGrid" role="radiogroup" aria-label="음료 선택"></div>
+
+      <div class="cookie-order">
+        <button class="cookie-opt active" id="cookieOptBtn" type="button" aria-pressed="true">
+          <canvas id="cookieOptCanvas" width="120" height="120" aria-label="쿠키 이미지"></canvas>
+          <span class="cookie-opt-text"><b>하트 쿠키</b><small>음료와 함께 주문 · ₩2,500</small></span>
+          <span class="drink-check" aria-hidden="true">✓</span>
+        </button>
+      </div>
 
       <div class="holder-switch">
         <p class="mini-label">컵홀더 디자인</p>
@@ -362,6 +390,7 @@
           <p class="cake-sub" id="cakeSub">촛불 3개를 하나씩 탭해서 끄고 소원을 빌어 보세요!</p>
         </div>
         <div class="cake-wrap" id="cakeWrap">
+          <div class="cake-stage" id="cakeStage">
           <svg class="cake-svg" viewBox="0 0 320 264" role="group" aria-label="기념 케이크와 촛불 3개">
             <defs>
               <radialGradient id="flameGlow" cx="50%" cy="50%" r="50%">
@@ -446,6 +475,21 @@
               <path class="candle-smoke" d="M198 34 q-6 -9 0 -16 q6 -8 0 -15" fill="none" stroke="#BDAEA8" stroke-width="3" stroke-linecap="round"/>
             </g>
           </svg>
+          <div class="topper-layer" id="topperLayer"></div>
+          </div>
+        </div>
+        <div class="topper-tray-wrap">
+          <p class="mini-label">🎂 케이크 토퍼 <small>(눌러서 꽂고, 케이크 위에서 드래그!)</small></p>
+          <div class="topper-tray" id="topperTray"></div>
+        </div>
+        <div class="topper-controls disabled" id="topperControls">
+          <label class="slider-row"><span>크기</span><input type="range" id="topperScale" min="60" max="160" value="100" disabled><output id="topperScaleOut">100%</output></label>
+          <label class="slider-row"><span>기울기</span><input type="range" id="topperRot" min="-30" max="30" value="0" disabled><output id="topperRotOut">0°</output></label>
+          <div class="topper-btns">
+            <button class="btn btn-ghost small" id="topperRemoveBtn" type="button" disabled>빼기</button>
+            <button class="btn btn-ghost small" id="topperResetBtn" type="button">토퍼 초기화</button>
+          </div>
+          <p class="topper-hint" id="topperHint">토퍼를 누르면 케이크에 꽂혀요 · 꽂힌 토퍼를 드래그해 원하는 위치로 옮겨 보세요!</p>
         </div>
         <div class="cake-actions">
           <button class="btn btn-ghost small" id="blowAllBtn" type="button">한꺼번에 불기 💨</button>
@@ -537,6 +581,7 @@
         <div class="admin-tabs" role="tablist" aria-label="관리 항목">
           <button class="admin-tab active" type="button" role="tab" data-admin-tab="info" aria-selected="true">☕ 카페 정보</button>
           <button class="admin-tab" type="button" role="tab" data-admin-tab="chars" aria-selected="false">🐰 캐릭터</button>
+          <button class="admin-tab" type="button" role="tab" data-admin-tab="goods" aria-selected="false">🎁 굿즈·전프레</button>
           <button class="admin-tab" type="button" role="tab" data-admin-tab="gallery" aria-selected="false">🖼 전시·티켓</button>
           <button class="admin-tab" type="button" role="tab" data-admin-tab="data" aria-selected="false">💾 데이터</button>
         </div>
@@ -563,11 +608,19 @@
         </section>
 
         <section class="admin-pane hidden" data-admin-pane="chars" role="tabpanel">
+          <div class="admin-sec" id="adminCharModeSec">
+            <h3>캐릭터 모드</h3>
+            <div class="char-mode-toggle" role="radiogroup" aria-label="캐릭터 수 선택">
+              <button class="char-mode-btn" type="button" role="radio" aria-checked="false" data-char-count="1">🐰 1명만</button>
+              <button class="char-mode-btn active" type="button" role="radio" aria-checked="true" data-char-count="2">🐰🐰 2명 함께</button>
+            </div>
+            <p class="admin-note" id="charModeNote">카페를 함께 꾸며 줄 캐릭터를 1명만 또는 2명 함께 고를 수 있어요. 1명만 골라도 캐릭터 2의 데이터는 지워지지 않고 그대로 보관돼요.</p>
+          </div>
           <div class="admin-sec" id="adminNpcSec">
             <h3>NPC 캐릭터 · 대사</h3>
-            <p class="admin-note">카페를 돌아다니는 <b>현우 · 나기</b>예요. 이미지를 올리고 대사를 한 줄에 하나씩 적으면 저장 즉시 카페 맵의 이미지 · 이름 · 말풍선에 반영돼요!<br>· 배경이 투명한 PNG나 흰 배경 이미지를 올려 주세요. 투명 PNG는 그대로, 흰 배경은 자동으로 정리돼요.</p>
+            <p class="admin-note">카페를 돌아다니는 캐릭터예요. 이미지를 올리고 대사를 한 줄에 하나씩 적으면 저장 즉시 카페 맵의 이미지 · 이름 · 말풍선에 반영돼요!<br>· 배경이 투명한 PNG나 흰 배경 이미지를 올려 주세요. 투명 PNG는 그대로, 흰 배경은 자동으로 정리돼요.</p>
 
-            <div class="admin-subtabs" role="tablist" aria-label="캐릭터 선택">
+            <div class="admin-subtabs" id="adminNpcSubtabs" role="tablist" aria-label="캐릭터 선택">
               <button class="admin-subtab active" type="button" role="tab" data-npc-sub="0" aria-selected="true">캐릭터 1 · 현우</button>
               <button class="admin-subtab" type="button" role="tab" data-npc-sub="1" aria-selected="false">캐릭터 2 · 나기</button>
             </div>
@@ -585,6 +638,19 @@
                 </div>
               </div>
               <label class="field"><span>대사 목록 <small>(한 줄에 1개씩 · 최대 20줄)</small></span><textarea id="npcLines0" class="text-input npc-lines" rows="5" placeholder="한 줄에 대사 하나씩 입력"></textarea></label>
+              <div class="standee-admin-sec" data-standee-sec="0">
+                <div class="standee-admin-head">
+                  <span class="npc-admin-preview standee-admin-preview"><img id="standeePreview0" alt="캐릭터 1 등신대 미리보기"></span>
+                  <div class="standee-admin-info">
+                    <span class="mini-label">등신대 이미지 <small>(비우면 기본 등신대 · NPC 이미지와 분리)</small></span>
+                    <div class="ticket-img-row">
+                      <label class="btn btn-secondary small upload-btn">이미지 올리기<input type="file" id="standeeImgUpload0" accept="image/*" hidden></label>
+                      <button class="btn btn-ghost small" id="standeeImgReset0" type="button">기본값 복원</button>
+                    </div>
+                  </div>
+                </div>
+                <label class="field standee-scale-field"><span>등신대 크기 <output id="standeeScaleOut0">100%</output></span><input type="range" id="standeeScale0" min="60" max="130" step="1" value="100" aria-label="캐릭터 1 등신대 크기"></label>
+              </div>
               <button class="btn btn-primary small npc-save-btn" id="npcSave0" type="button">캐릭터 1 저장</button>
             </div>
 
@@ -601,12 +667,78 @@
                 </div>
               </div>
               <label class="field"><span>대사 목록 <small>(한 줄에 1개씩 · 최대 20줄)</small></span><textarea id="npcLines1" class="text-input npc-lines" rows="5" placeholder="한 줄에 대사 하나씩 입력"></textarea></label>
+              <div class="standee-admin-sec" data-standee-sec="1">
+                <div class="standee-admin-head">
+                  <span class="npc-admin-preview standee-admin-preview"><img id="standeePreview1" alt="캐릭터 2 등신대 미리보기"></span>
+                  <div class="standee-admin-info">
+                    <span class="mini-label">등신대 이미지 <small>(비우면 기본 등신대 · NPC 이미지와 분리)</small></span>
+                    <div class="ticket-img-row">
+                      <label class="btn btn-secondary small upload-btn">이미지 올리기<input type="file" id="standeeImgUpload1" accept="image/*" hidden></label>
+                      <button class="btn btn-ghost small" id="standeeImgReset1" type="button">기본값 복원</button>
+                    </div>
+                  </div>
+                </div>
+                <label class="field standee-scale-field"><span>등신대 크기 <output id="standeeScaleOut1">88%</output></span><input type="range" id="standeeScale1" min="60" max="130" step="1" value="88" aria-label="캐릭터 2 등신대 크기"></label>
+              </div>
               <button class="btn btn-primary small npc-save-btn" id="npcSave1" type="button">캐릭터 2 저장</button>
             </div>
           </div>
         </section>
 
+        <section class="admin-pane hidden" data-admin-pane="goods" role="tabpanel">
+          <div class="admin-sec" id="adminHoldersSec">
+            <h3>컵홀더 디자인</h3>
+            <p class="admin-note">주문 · 특전에서 고르는 컵홀더예요. 이름 · 이미지를 바꾸거나 새 디자인을 추가 · 삭제할 수 있어요. (최소 1개 유지)</p>
+            <div class="goods-list" id="adminHolders"></div>
+            <button class="btn btn-secondary small add-row-btn" id="addHolderBtn" type="button">＋ 컵홀더 추가</button>
+          </div>
+
+          <div class="admin-sec" id="adminPerksSec">
+            <h3>전프레 (기본 특전)</h3>
+            <p class="admin-note">음료를 주문하면 함께 받는 기본 특전이에요. 이름 · 등급(기본 / 스페셜 / 한정 등) · 이미지를 바꾸고 추가 · 삭제할 수 있어요.</p>
+            <div class="goods-list" id="adminPerks"></div>
+            <button class="btn btn-secondary small add-row-btn" id="addPerkBtn" type="button">＋ 전프레 추가</button>
+          </div>
+
+          <div class="admin-sec" id="adminLuckySec">
+            <h3>럭키드로우 (럭드) 굿즈</h3>
+            <p class="admin-note">럭드 경품이에요. 이름과 등급(SSR · SR · R · N)을 바꾸면 뽑기 확률 · 결과 · 도감에 바로 반영돼요.</p>
+            <div class="goods-list" id="adminLucky"></div>
+            <button class="btn btn-secondary small add-row-btn" id="addLuckyBtn" type="button">＋ 럭드 굿즈 추가</button>
+          </div>
+
+          <div class="admin-sec" id="adminCookieSec">
+            <h3>쿠키 이미지</h3>
+            <p class="admin-note">주문 · 특전에서 함께 주문하는 쿠키예요. 이미지를 올리면 그 이미지가 그대로 나오고, 비우면 기본 하트 쿠키가 나와요.</p>
+            <div class="ticket-img-row">
+              <canvas id="cookieAdminPreview" class="ticket-img-thumb" width="96" height="96" aria-label="쿠키 이미지 미리보기"></canvas>
+              <label class="btn btn-secondary small upload-btn">이미지 올리기<input type="file" id="cookieImgUpload" accept="image/*" hidden></label>
+              <button class="btn btn-ghost small" id="cookieImgReset" type="button">기본값 복원</button>
+            </div>
+          </div>
+
+          <div class="admin-sec" id="adminToppersSec">
+            <h3>케이크 토퍼 이미지 <small class="sec-count" id="topperCount">2 / 4</small></h3>
+            <p class="admin-note">케이크 위에 꽂는 토퍼예요(최대 4장). 올린 이미지는 흰 배경이 자동으로 정리되고, 두꺼운 흰 칼선 · 연한 그림자 · 우드 막대기가 자동으로 씌워져요.</p>
+            <div class="goods-list topper-list" id="adminToppers"></div>
+            <div class="backup-row">
+              <label class="btn btn-secondary small upload-btn">＋ 토퍼 추가<input type="file" id="topperUpload" accept="image/*" hidden></label>
+              <button class="btn btn-ghost small" id="topperResetAll" type="button">기본값 복원</button>
+            </div>
+          </div>
+        </section>
+
         <section class="admin-pane hidden" data-admin-pane="gallery" role="tabpanel">
+          <div class="admin-sec" id="adminPhotoBgSec">
+            <h3>예절샷 포토존 배경 관리</h3>
+            <p class="admin-note">예절샷 포토존의 배경 목록이에요. 이름 · 이미지를 바꾸거나 새 배경을 추가 · 삭제할 수 있어요. 바꾸면 배경 선택 칩과 합성 · PNG 저장에 바로 반영돼요.</p>
+            <div class="goods-list photobg-list" id="adminPhotoBgs"></div>
+            <div class="backup-row">
+              <label class="btn btn-secondary small upload-btn">＋ 배경 추가<input type="file" id="photoBgUpload" accept="image/*" hidden></label>
+              <button class="btn btn-ghost small" id="photoBgResetAll" type="button">기본 배경 3종 복원</button>
+            </div>
+          </div>
+
           <div class="admin-sec">
             <h3>전시 사진 관리</h3>
             <p class="usage-line" id="usageLine">저장 사용량 계산 중…</p>

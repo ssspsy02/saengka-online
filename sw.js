@@ -1,10 +1,10 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 현우 ♡ 나기 온라인 기념 카페 — sw.js (오프라인 PWA) v3.1
+   🎂 현우 ♡ 나기 온라인 기념 카페 — sw.js (오프라인 PWA) v3.2
    · 모든 경로는 상대 경로('./') — GitHub Pages 서브경로(/saengka-online/)에서도 안전
    · 정적 파일은 cache-first, 내비게이션은 network-first + 캐시 폴백
-   · v3.1: 코지 도트 배경 + 고해상도 글씨/그림 오버레이 · 관리 탭 · 좌석/앉기 · 말풍선 HD
+   · v3.2: 입간판 2배 · 케이크 토퍼 · 등신대 키차이/이미지 · 쿠키/음료 한입 · NPC 7초 제한 · 굿즈 풀커스텀 · 1인/2인 · 포토존 배경
    ════════════════════════════════════════════════════════════ */
-var CACHE_VERSION = 'saengka-v4';
+var CACHE_VERSION = 'saengka-v5';
 var CACHE_NAME = 'saengka-online-' + CACHE_VERSION;
 
 var CORE_ASSETS = [
