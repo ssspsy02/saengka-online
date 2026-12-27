@@ -1,9 +1,10 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 현우 ♡ 나기 온라인 생일 카페 — sw.js (오프라인 PWA)
+   🎂 현우 ♡ 나기 온라인 생일 카페 — sw.js (오프라인 PWA) v2
    · 모든 경로는 상대 경로('./') — GitHub Pages 서브경로(/saengka-online/)에서도 안전
    · 정적 파일은 cache-first, 내비게이션은 network-first + 캐시 폴백
    ════════════════════════════════════════════════════════════ */
-var CACHE_NAME = 'saengka-online-v1.0.0';
+var CACHE_VERSION = 'saengka-v2';
+var CACHE_NAME = 'saengka-online-' + CACHE_VERSION;
 
 var CORE_ASSETS = [
   './',
