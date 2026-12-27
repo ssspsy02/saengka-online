@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 현우 ♡ 나기 온라인 기념 카페 — styles.css  (v3.2 · 코지 도트 + 풀커스텀 관리)
+   🎂 현우 ♡ 나기 온라인 기념 카페 — styles.css  (v3.3 · 코지 도트 + 풀커스텀 관리)
    모바일 퍼스트(390px) · 풀스크린 카페 · 3종 테마 · Galmuri 픽셀 폰트
    ════════════════════════════════════════════════════════════ */
 
@@ -1127,7 +1127,8 @@ p { margin: 0; }
 .npc-admin-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
 .npc-admin-badge { font-family: var(--font-pix9); font-size: 10.5px; font-weight: 800; color: var(--pink-deep); }
 .npc-admin-preview {
-  width: 60px; height: 60px; display: grid; place-items: center;
+  width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;
+  flex: none; flex-shrink: 0; overflow: hidden;
   background-color: #fff;
   background-image:
     linear-gradient(45deg, #ece4e0 25%, transparent 25%, transparent 75%, #ece4e0 75%),
@@ -1135,7 +1136,7 @@ p { margin: 0; }
   background-size: 10px 10px; background-position: 0 0, 5px 5px;
   border: 1.5px solid var(--pix-out);
 }
-.npc-admin-preview img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.npc-admin-preview img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; object-fit: contain; display: block; }
 .npc-lines { font-family: var(--font-sans); font-size: 12.5px; line-height: 1.6; resize: vertical; min-height: 100px; }
 .npc-save-btn { width: 100%; margin-top: 2px; }
 
@@ -1418,4 +1419,43 @@ canvas.goods-thumb { image-rendering: auto; }
   .snack-dock { bottom: calc(110px + env(safe-area-inset-bottom)); right: 16px; }
 }
 /* v3.2 · 관리 캐릭터 미리보기(세로로 긴 등신대도 박스 안에 쏙) */
-.npc-admin-preview img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; display: block; }
+.npc-admin-preview img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; object-fit: contain; display: block; }
+
+/* ════════════════════════════════════════════
+   v3.3 · 권장 크기 안내 · 입간판 사진 · 방명록 페이지네이션
+   ════════════════════════════════════════════ */
+.rec-size {
+  display: table; max-width: 100%;
+  margin: 6px 0 0; padding: 4px 7px;
+  font-family: var(--font-pix9); font-size: 9px; font-weight: 700;
+  line-height: 1.5; letter-spacing: .1px; color: var(--ink-soft);
+  background: var(--bg); border: 1.5px dashed var(--line-strong);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.rec-size b { font-weight: 800; color: var(--pink-deep); margin-right: 2px; }
+.admin-note + .rec-size { margin: 0 0 9px; }
+.usage-line + .rec-size { margin: 0 0 9px; }
+.rec-size + .upload-btn { margin-top: 0; }
+
+.signboard-thumb { width: 46px; height: 58px; object-fit: cover; }
+
+.guest-pager {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin-top: 14px; padding-top: 12px; border-top: 2px dashed var(--line-strong);
+}
+.guest-pager.hidden { display: none; }
+.pager-btn {
+  appearance: none; width: 40px; height: 34px; padding: 0;
+  display: grid; place-items: center;
+  font-family: var(--font-pix9); font-size: 11px; font-weight: 800; line-height: 1;
+  color: var(--ink); background: var(--card);
+  border: 2px solid var(--pix-out); box-shadow: 2px 2px 0 var(--pix-out);
+  cursor: pointer; touch-action: manipulation;
+}
+.pager-btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+.pager-btn:disabled { opacity: .32; cursor: default; box-shadow: none; }
+.pager-label {
+  min-width: 58px; text-align: center;
+  font-family: var(--font-pix); font-size: 12px; font-weight: 800;
+  color: var(--pink-deep); letter-spacing: .6px; font-variant-numeric: tabular-nums;
+}

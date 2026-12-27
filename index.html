@@ -29,7 +29,7 @@
       <p class="entrance-revisit hidden" id="entranceRevisit"></p>
       <button id="enterBtn" class="btn btn-primary btn-big sf-enter-btn" type="button">🚪 카페 들어가기</button>
       <p class="sf-hint">문을 톡 눌러도 들어갈 수 있어요 ♡</p>
-      <p class="sf-foot">HYUNWOO ♡ NAGI · ONLINE SAENGKA · v3.2</p>
+      <p class="sf-foot">HYUNWOO ♡ NAGI · ONLINE SAENGKA · v3.3</p>
     </div>
   </section>
 
@@ -46,7 +46,7 @@
     <div class="invite-bg" aria-hidden="true"></div>
     <div class="invite-card" id="inviteCard">
       <div class="invite-emblem">
-        <img src="./assets/emblem-heart.webp" alt="" width="84" height="84">
+        <img id="inviteEmblemImg" src="./assets/emblem-heart.webp" alt="" width="84" height="84">
         <span class="invite-shine" aria-hidden="true"></span>
       </div>
       <p class="invite-eyebrow">HYEONNA DAY CAFE INVITATION</p>
@@ -516,6 +516,11 @@
           </div>
         </form>
         <div class="postit-wall" id="postitWall"></div>
+        <div class="guest-pager hidden" id="guestPager" aria-label="방명록 페이지">
+          <button class="pager-btn" id="guestPrevBtn" type="button" aria-label="이전 페이지">◀</button>
+          <span class="pager-label" id="guestPageLabel">1 / 1</span>
+          <button class="pager-btn" id="guestNextBtn" type="button" aria-label="다음 페이지">▶</button>
+        </div>
       </div>
     </div>
   </div>
@@ -605,6 +610,17 @@
             </div>
             <button class="btn btn-primary btn-big" id="saveMetaBtn" type="button">기본 정보 저장</button>
           </div>
+
+          <div class="admin-sec" id="adminSignboardSec">
+            <h3>입간판(포스터) 사진</h3>
+            <p class="admin-note">카페 외관 입간판에 들어가는 포스터 사진이에요. 바꾸면 외관 입간판에 바로 반영되고, 비우면 기본 포스터가 나와요.</p>
+            <div class="ticket-img-row">
+              <img id="signboardPreview" class="ticket-img-thumb signboard-thumb" src="./assets/poster-mirror.webp" alt="입간판 사진 미리보기">
+              <label class="btn btn-secondary small upload-btn">이미지 올리기<input type="file" id="signboardImgUpload" accept="image/*" hidden></label>
+              <button class="btn btn-ghost small" id="signboardImgReset" type="button">기본값 복원</button>
+            </div>
+            <p class="rec-size"><b>권장 크기</b> · 세로형 640×800px (4:5)</p>
+          </div>
         </section>
 
         <section class="admin-pane hidden" data-admin-pane="chars" role="tabpanel">
@@ -636,6 +652,7 @@
                   <label class="btn btn-secondary small upload-btn">이미지 올리기<input type="file" id="npcImgUpload0" accept="image/*" hidden></label>
                   <button class="btn btn-ghost small" id="npcImgReset0" type="button">기본값 복원</button>
                 </div>
+                <p class="rec-size"><b>권장 크기</b> · 정사각/세로 512×512px 이상 (투명 PNG 권장)</p>
               </div>
               <label class="field"><span>대사 목록 <small>(한 줄에 1개씩 · 최대 20줄)</small></span><textarea id="npcLines0" class="text-input npc-lines" rows="5" placeholder="한 줄에 대사 하나씩 입력"></textarea></label>
               <div class="standee-admin-sec" data-standee-sec="0">
@@ -647,6 +664,7 @@
                       <label class="btn btn-secondary small upload-btn">이미지 올리기<input type="file" id="standeeImgUpload0" accept="image/*" hidden></label>
                       <button class="btn btn-ghost small" id="standeeImgReset0" type="button">기본값 복원</button>
                     </div>
+                    <p class="rec-size"><b>권장 크기</b> · 세로형 600×1000px 이상 (투명 PNG 권장)</p>
                   </div>
                 </div>
                 <label class="field standee-scale-field"><span>등신대 크기 <output id="standeeScaleOut0">100%</output></span><input type="range" id="standeeScale0" min="60" max="130" step="1" value="100" aria-label="캐릭터 1 등신대 크기"></label>
@@ -665,6 +683,7 @@
                   <label class="btn btn-secondary small upload-btn">이미지 올리기<input type="file" id="npcImgUpload1" accept="image/*" hidden></label>
                   <button class="btn btn-ghost small" id="npcImgReset1" type="button">기본값 복원</button>
                 </div>
+                <p class="rec-size"><b>권장 크기</b> · 정사각/세로 512×512px 이상 (투명 PNG 권장)</p>
               </div>
               <label class="field"><span>대사 목록 <small>(한 줄에 1개씩 · 최대 20줄)</small></span><textarea id="npcLines1" class="text-input npc-lines" rows="5" placeholder="한 줄에 대사 하나씩 입력"></textarea></label>
               <div class="standee-admin-sec" data-standee-sec="1">
@@ -676,6 +695,7 @@
                       <label class="btn btn-secondary small upload-btn">이미지 올리기<input type="file" id="standeeImgUpload1" accept="image/*" hidden></label>
                       <button class="btn btn-ghost small" id="standeeImgReset1" type="button">기본값 복원</button>
                     </div>
+                    <p class="rec-size"><b>권장 크기</b> · 세로형 600×1000px 이상 (투명 PNG 권장)</p>
                   </div>
                 </div>
                 <label class="field standee-scale-field"><span>등신대 크기 <output id="standeeScaleOut1">88%</output></span><input type="range" id="standeeScale1" min="60" max="130" step="1" value="88" aria-label="캐릭터 2 등신대 크기"></label>
@@ -689,6 +709,7 @@
           <div class="admin-sec" id="adminHoldersSec">
             <h3>컵홀더 디자인</h3>
             <p class="admin-note">주문 · 특전에서 고르는 컵홀더예요. 이름 · 이미지를 바꾸거나 새 디자인을 추가 · 삭제할 수 있어요. (최소 1개 유지)</p>
+            <p class="rec-size"><b>권장 크기</b> · 정사각/가로 600×360px 이상</p>
             <div class="goods-list" id="adminHolders"></div>
             <button class="btn btn-secondary small add-row-btn" id="addHolderBtn" type="button">＋ 컵홀더 추가</button>
           </div>
@@ -696,6 +717,7 @@
           <div class="admin-sec" id="adminPerksSec">
             <h3>전프레 (기본 특전)</h3>
             <p class="admin-note">음료를 주문하면 함께 받는 기본 특전이에요. 이름 · 등급(기본 / 스페셜 / 한정 등) · 이미지를 바꾸고 추가 · 삭제할 수 있어요.</p>
+            <p class="rec-size"><b>권장 크기</b> · 정사각 512×512px (1:1)</p>
             <div class="goods-list" id="adminPerks"></div>
             <button class="btn btn-secondary small add-row-btn" id="addPerkBtn" type="button">＋ 전프레 추가</button>
           </div>
@@ -703,6 +725,7 @@
           <div class="admin-sec" id="adminLuckySec">
             <h3>럭키드로우 (럭드) 굿즈</h3>
             <p class="admin-note">럭드 경품이에요. 이름과 등급(SSR · SR · R · N)을 바꾸면 뽑기 확률 · 결과 · 도감에 바로 반영돼요.</p>
+            <p class="rec-size"><b>권장 크기</b> · 정사각 512×512px (1:1)</p>
             <div class="goods-list" id="adminLucky"></div>
             <button class="btn btn-secondary small add-row-btn" id="addLuckyBtn" type="button">＋ 럭드 굿즈 추가</button>
           </div>
@@ -715,11 +738,13 @@
               <label class="btn btn-secondary small upload-btn">이미지 올리기<input type="file" id="cookieImgUpload" accept="image/*" hidden></label>
               <button class="btn btn-ghost small" id="cookieImgReset" type="button">기본값 복원</button>
             </div>
+            <p class="rec-size"><b>권장 크기</b> · 정사각 400×400px (투명 PNG 권장)</p>
           </div>
 
           <div class="admin-sec" id="adminToppersSec">
             <h3>케이크 토퍼 이미지 <small class="sec-count" id="topperCount">2 / 4</small></h3>
             <p class="admin-note">케이크 위에 꽂는 토퍼예요(최대 4장). 올린 이미지는 흰 배경이 자동으로 정리되고, 두꺼운 흰 칼선 · 연한 그림자 · 우드 막대기가 자동으로 씌워져요.</p>
+            <p class="rec-size"><b>권장 크기</b> · 정사각/세로 400×400px 이상 (투명 PNG 권장)</p>
             <div class="goods-list topper-list" id="adminToppers"></div>
             <div class="backup-row">
               <label class="btn btn-secondary small upload-btn">＋ 토퍼 추가<input type="file" id="topperUpload" accept="image/*" hidden></label>
@@ -732,6 +757,7 @@
           <div class="admin-sec" id="adminPhotoBgSec">
             <h3>예절샷 포토존 배경 관리</h3>
             <p class="admin-note">예절샷 포토존의 배경 목록이에요. 이름 · 이미지를 바꾸거나 새 배경을 추가 · 삭제할 수 있어요. 바꾸면 배경 선택 칩과 합성 · PNG 저장에 바로 반영돼요.</p>
+            <p class="rec-size"><b>권장 크기</b> · 세로형 1080×1350px (4:5)</p>
             <div class="goods-list photobg-list" id="adminPhotoBgs"></div>
             <div class="backup-row">
               <label class="btn btn-secondary small upload-btn">＋ 배경 추가<input type="file" id="photoBgUpload" accept="image/*" hidden></label>
@@ -742,6 +768,7 @@
           <div class="admin-sec">
             <h3>전시 사진 관리</h3>
             <p class="usage-line" id="usageLine">저장 사용량 계산 중…</p>
+            <p class="rec-size"><b>권장 크기</b> · 자유 비율 1000px 안팎 (가로/세로 모두 OK)</p>
             <label class="btn btn-secondary small upload-btn">＋ 사진 추가 (여러 장 가능)<input type="file" id="galleryUpload" accept="image/*" multiple hidden></label>
             <div class="admin-gallery" id="adminGallery"></div>
           </div>
@@ -760,6 +787,7 @@
                   <label class="btn btn-secondary small upload-btn">이미지 올리기<input type="file" id="ticketImgUpload" accept="image/*" hidden></label>
                   <button class="btn btn-ghost small" id="ticketImgResetBtn" type="button">기본값</button>
                 </div>
+                <p class="rec-size"><b>권장 크기</b> · 정사각/가로 640×640px 이상</p>
               </div>
               <div class="field">
                 <span>티켓 강조색</span>

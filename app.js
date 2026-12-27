@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 현우 ♡ 나기 온라인 기념 카페 — app.js  (v3.2 · 코지 도트 + 풀커스텀 확장)
+   🎂 현우 ♡ 나기 온라인 기념 카페 — app.js  (v3.3 · 코지 도트 + 풀커스텀 확장)
    순수 바닐라 JS · 외부 라이브러리 0 · 무료 0원
    · 카페 외관(도트) → SSR 화이트 플래시 → 초대장 → 동물 아바타(도트 5종)
    · 풀스크린 + 카메라 추적 대형 카페 맵 (1600×1120 = 도트 400×280 @4x)
@@ -97,7 +97,8 @@
     welcome: '현우와 나기의 소중한 날을 함께 축하하러 와 줘서 고마워요! 따뜻한 한 잔과 마음을 가득 담아 드릴게요 ♡',
     bannerLine: '함께 축하해, 우리의 현우 ♡ 나기',
     theme: 'strawberry',
-    nextTicketNo: 1
+    nextTicketNo: 1,
+    signboardImg: ''
   };
   /* v3.1 · '생일 카페' → '기념 카페' 로 기본값이 바뀐 문구들 (저장된 값이 옛 기본값이면 새 기본값으로 마이그레이션) */
   var LEGACY_META_VALUES = {
@@ -182,6 +183,8 @@
 
   var GUEST_COLORS = ['pink', 'blue', 'cream', 'mint'];
   var GUEST_COLOR_LABELS = { pink: '핑크', blue: '블루', cream: '크림', mint: '민트' };
+  /* v3.3 · 포스트잇 방명록 8개 단위 페이지네이션 */
+  var GUEST_PER_PAGE = 8;
 
   /* ── v3 · 동물형 아바타 5종 (도트 스프라이트) ── */
   var AVATAR_SPECIES = [
@@ -395,6 +398,7 @@
     entered: false,
     order: { drink: 'strawberry', holder: 'emblem', cookie: true },
     lucky: { drawing: false },
+    guestPage: 1,
     photo: { bg: 'banner', img: null, imgSrc: null, cx: 0.5, cy: 0.60, scale: 100, rot: 0, opacity: 100 },
     guestColor: 'pink',
     cakeBlown: [false, false, false],
@@ -645,6 +649,8 @@
     out.cookieImg = normImg(m && m.cookieImg);
     out.cakeToppers = normalizeCakeToppers(m && m.cakeToppers);
     out.photoBgs = normalizePhotoBgs(m && m.photoBgs);
+    /* v3.3 · 카페 외관 입간판(포스터) 사진 — 비우면 기본 포스터 */
+    out.signboardImg = normImg(m && m.signboardImg);
     /* v3.1 마이그레이션: 저장된 문구가 옛 기본값 그대로면 새 '기념 카페' 기본값으로 교체 */
     Object.keys(LEGACY_META_VALUES).forEach(function (k) {
       if (out[k] === LEGACY_META_VALUES[k]) out[k] = DEFAULT_META[k];
@@ -655,8 +661,13 @@
     return out;
   }
 
-  /* ── v3.2 · 현재 meta 목록 접근자 ── */
+  /* v3.2 · 현재 meta 목록 접근자 ── */
   function charCount() { return (state.meta && state.meta.charCount === 1) ? 1 : 2; }
+  /* v3.3 · 입간판(포스터) 사진 소스 — meta.signboardImg 가 있으면 그것, 없으면 기본 포스터 */
+  function signboardSrc() {
+    var s = state.meta && state.meta.signboardImg;
+    return (typeof s === 'string' && /^data:image\//.test(s)) ? s : './assets/poster-mirror.webp';
+  }
   function holdersList() { return (state.meta && Array.isArray(state.meta.holders) && state.meta.holders.length) ? state.meta.holders : HOLDERS; }
   function perksList() { return (state.meta && Array.isArray(state.meta.perks) && state.meta.perks.length) ? state.meta.perks : PERKS; }
   function luckyItems() { return (state.meta && Array.isArray(state.meta.luckyItems) && state.meta.luckyItems.length) ? state.meta.luckyItems : LUCKY_ITEMS; }
@@ -977,7 +988,7 @@
   function sfEnsureImages() {
     if (sf.imgsReady) return Promise.resolve();
     var list = [
-      ['poster', './assets/poster-mirror.webp'],
+      ['poster', signboardSrc()],
       ['npc0', './assets/sd-hyunwoo-cutout.webp'],
       ['npc1', './assets/sd-nagi-uniform-cutout.webp']
     ];
@@ -987,6 +998,14 @@
     jobs.push(sfNpcImg(0).then(function (img) { if (img) sf.imgs['npc0'] = img; }));
     jobs.push(sfNpcImg(1).then(function (img) { if (img) sf.imgs['npc1'] = img; }));
     return Promise.all(jobs).then(function () { sf.imgsReady = true; });
+  }
+  /* v3.3 · 입간판 사진 · NPC 이미지를 바꿨을 때 외관 이미지 다시 로드 */
+  function sfReloadImages() {
+    sf.imgsReady = false; sf.imgs = {};
+    return sfEnsureImages().then(function () {
+      if (sf.art) sfBuildStatic();
+      if (state.screen === 'entrance') drawStorefront(performance.now());
+    });
   }
 
   function sfBuildStatic() {
@@ -1245,28 +1264,10 @@
     R(ctx, matX, matY, matW, 1, P.accentL);
     artText(ctx, '♡', matX + matW / 2, matY + matH / 2, clamp(Math.round(2.2 * k), 5, 8), '800', P.accentD, 'center', PIXF9);
     // ── 11. 입간판 (A-frame) — v3.2: 1.95배 확대 · 안내 배너 위쪽에 딱 배치
+    //    v3.3: 입간판 전체(판넬·사진·다리·문구)는 고해상도 오버레이 drawSignboardHD 에서
+    //    창문 캐릭터보다 나중(위)에 그립니다. 여기서는 위치만 계산해 둡니다.
     var sr = sfSignRect(bx, by, k, gy);
     sf.sign = sr;
-    var afX = sr.x, afY = sr.y, afW = sr.w, afH = sr.h;
-    var bd = Math.max(1.2, 1.1 * (afW / 21));
-    // 그림자
-    R(ctx, afX - bd + 1.2, afY - bd + 1.6, afW + bd * 2, afH + bd * 2, 'rgba(74,53,56,0.22)');
-    // 외곽선 + 흰 판넬
-    R(ctx, afX - bd, afY - bd, afW + bd * 2, afH + bd * 2, P.out);
-    R(ctx, afX, afY, afW, afH, P.white);
-    R(ctx, afX, afY, afW, 1, P.creamD);
-    // 안쪽 핑크 라인
-    var il = Math.max(0.8, 0.5 * (afW / 21));
-    R(ctx, afX + il, afY + il, afW - il * 2, il, P.accentL);
-    R(ctx, afX + il, afY + afH - il * 2, afW - il * 2, il, P.accentL);
-    // 포스터 사진 자리 (실제 사진·글씨는 고해상도 오버레이 drawStorefrontHD 에서 선명하게)
-    var pfR = sr.pf;
-    if (!sf.imgs.poster) R(ctx, pfR.x, pfR.y, pfR.w, pfR.h, P.accentL);
-    R(ctx, pfR.x, pfR.y + pfR.h, pfR.w, Math.max(0.8, 0.6 * (afW / 21)), P.woodD);
-    // 입간판 다리
-    var legW = Math.max(1.2, afW * 0.035);
-    R(ctx, afX + afW * 0.14, afY + afH, legW, sr.leg, P.woodD);
-    R(ctx, afX + afW * 0.86 - legW, afY + afH, legW, sr.leg, P.woodD);
     // ── 12. 오른쪽 화분 (앞)
     (function () {
       var px2 = bx + 93 * k, py2 = by + 142 * k;
@@ -1361,16 +1362,19 @@
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
 
-    // ── 1. 창문 속 현우·나기 (원본 해상도)
+    // ── 1. 창문 속 현우·나기 (원본 해상도) — v3.3 · 창틀 안쪽(화분 박스 위쪽)으로 단단히 클립
     var wx = bx + 7 * k, wy = by + 55 * k, ww = 47 * k, wh = 44 * k;
     var gx = wx + 2.2 * k, gy2 = wy + 2.2 * k, gw = ww - 4.4 * k, gh = wh - 4.4 * k;
+    /* 창문 유리 영역: 창틀 안쪽 · 화분 상자(by + 100k) 위쪽까지만 보이게 */
+    var clipBottom = Math.min(gy2 + gh, by + 100 * k - 0.3);
+    var clipH = Math.max(0, clipBottom - gy2);
     var nImg0 = sf.imgs.npc0, nImg1 = sf.imgs.npc1;
     if (nImg0 || nImg1) {
       ctx.save();
       ctx.beginPath();
-      ctx.rect(A(gx), A(gy2), A(gw), A(gh));
+      ctx.rect(A(gx), A(gy2), A(gw), A(clipH));
       ctx.clip();
-      /* v3.2 · 1명만 모드면 창문 속에도 캐릭터 1만 중앙에 */
+      /* v3.2 · 1명만 모드면 창문 속에도 캐릭터 1만 중앙에 (클립 동일 적용) */
       var onlyOne = charCount() === 1;
       var nh = gh * (onlyOne ? 0.84 : 0.76);
       function sfNpcHD(img, key, u) {
@@ -1388,8 +1392,8 @@
       ctx.restore();
       // 창틀 십자 (선명하게 다시)
       ctx.fillStyle = P.woodHi;
-      ctx.fillRect(A(gx + gw / 2 - 0.5 * k), A(gy2), Math.max(2, A(k)), A(gh));
-      ctx.fillRect(A(gx), A(gy2 + gh * 0.44), A(gw), Math.max(2, A(k)));
+      ctx.fillRect(A(gx + gw / 2 - 0.5 * k), A(gy2), Math.max(2, A(k)), A(clipH));
+      ctx.fillRect(A(gx), A(gy2 + clipH * 0.44), A(gw), Math.max(2, A(k)));
     }
 
     // ── 2. 간판 제목 · 부제
@@ -1428,26 +1432,65 @@
     ctx.fillStyle = '#FFFFFF';
     ctx.fillText('OPEN', A(nx2 + neonW / 2), A(ny2 + neonH / 2) + 0.4);
 
-    // ── 5. 입간판 사진 + 문구 (v3.2 · 1.95배 확대 · 고해상도)
-    var sr = sf.sign;
-    if (sr) {
-      var pf = sr.pf;
-      if (sf.imgs.poster) {
-        ctx.save();
-        ctx.beginPath(); ctx.rect(A(pf.x), A(pf.y), A(pf.w), A(pf.h)); ctx.clip();
-        drawCover(ctx, sf.imgs.poster, A(pf.x), A(pf.y), A(pf.w), A(pf.h));
-        ctx.restore();
-      }
-      var textTop = A(sr.y) + A(sr.h) * 0.56;
-      var textAreaH = A(sr.y + sr.h) - textTop - A(Math.max(1.2, sr.pad));
-      var lineH = textAreaH / 2;
-      var af1 = Math.min(clamp(Math.round(sr.w * px * 0.26), 8, 30), Math.floor(lineH * 0.90));
-      ctx.font = '800 ' + af1 + 'px ' + PIXF9;
-      while (ctx.measureText('HAPPY').width > A(sr.pf.w) && af1 > 5) { af1 -= 0.5; ctx.font = '800 ' + af1 + 'px ' + PIXF9; }
-      ctx.fillStyle = P.accentD;
-      ctx.fillText('HAPPY', A(sr.x + sr.w / 2), textTop + lineH * 0.5 + 1);
-      ctx.fillText('DAY', A(sr.x + sr.w / 2), textTop + lineH * 1.5 + 1);
-    }
+    // ── 5. 입간판 전체(판넬·사진·다리·HAPPY DAY 문구) — v3.3 · 창문 캐릭터보다 나중(위)에 그림
+    drawSignboardHD(ctx, sf.sign, P);
+    ctx.restore();
+  }
+
+  /* v3.3 · 입간판(A-frame) 전체를 고해상도 오버레이에서 그림.
+     창문 캐릭터 레이어보다 나중(위)에 호출되어 캐릭터가 입간판 위로 절대 삐져나오지 않음.
+     · v3.2: 입간판 1.95배 확대 · 고해상도 포스터/HAPPY DAY */
+  function drawSignboardHD(ctx, sr, P) {
+    if (!sr) return;
+    var px = sf.px;
+    function A(v) { return v * px; }
+    var afX = sr.x, afY = sr.y, afW = sr.w, afH = sr.h;
+    var bd = Math.max(1.2, 1.1 * (afW / 21));
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    // 그림자
+    ctx.fillStyle = 'rgba(74,53,56,0.22)';
+    ctx.fillRect(A(afX - bd + 1.2), A(afY - bd + 1.6), A(afW + bd * 2), A(afH + bd * 2));
+    // 외곽선 + 흰 판넬
+    ctx.fillStyle = P.out;
+    ctx.fillRect(A(afX - bd), A(afY - bd), A(afW + bd * 2), A(afH + bd * 2));
+    ctx.fillStyle = P.white;
+    ctx.fillRect(A(afX), A(afY), A(afW), A(afH));
+    ctx.fillStyle = P.creamD;
+    ctx.fillRect(A(afX), A(afY), A(afW), Math.max(1, px));
+    // 안쪽 핑크 라인
+    var il = Math.max(0.8, 0.5 * (afW / 21));
+    ctx.fillStyle = P.accentL;
+    ctx.fillRect(A(afX + il), A(afY + il), A(afW - il * 2), A(il));
+    ctx.fillRect(A(afX + il), A(afY + afH - il * 2), A(afW - il * 2), A(il));
+    // 포스터 사진
+    var pf = sr.pf;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(A(pf.x), A(pf.y), A(pf.w), A(pf.h));
+    ctx.clip();
+    if (sf.imgs.poster) drawCover(ctx, sf.imgs.poster, A(pf.x), A(pf.y), A(pf.w), A(pf.h));
+    else { ctx.fillStyle = P.accentL; ctx.fillRect(A(pf.x), A(pf.y), A(pf.w), A(pf.h)); }
+    ctx.restore();
+    // 사진 아래 우드 띠
+    ctx.fillStyle = P.woodD;
+    ctx.fillRect(A(pf.x), A(pf.y + pf.h), A(pf.w), A(Math.max(0.8, 0.6 * (afW / 21))));
+    // 입간판 다리
+    var legW = Math.max(1.2, afW * 0.035);
+    ctx.fillStyle = P.woodD;
+    ctx.fillRect(A(afX + afW * 0.14), A(afY + afH), A(legW), A(sr.leg));
+    ctx.fillRect(A(afX + afW * 0.86 - legW), A(afY + afH), A(legW), A(sr.leg));
+    // HAPPY DAY 문구
+    var textTop = A(sr.y) + A(sr.h) * 0.56;
+    var textAreaH = A(sr.y + sr.h) - textTop - A(Math.max(1.2, sr.pad));
+    var lineH = textAreaH / 2;
+    var af1 = Math.min(clamp(Math.round(sr.w * px * 0.26), 8, 30), Math.floor(lineH * 0.90));
+    ctx.font = '800 ' + af1 + 'px ' + PIXF9;
+    while (ctx.measureText('HAPPY').width > A(sr.pf.w) && af1 > 5) { af1 -= 0.5; ctx.font = '800 ' + af1 + 'px ' + PIXF9; }
+    ctx.fillStyle = P.accentD;
+    ctx.fillText('HAPPY', A(sr.x + sr.w / 2), textTop + lineH * 0.5 + 1);
+    ctx.fillText('DAY', A(sr.x + sr.w / 2), textTop + lineH * 1.5 + 1);
     ctx.restore();
   }
 
@@ -1675,9 +1718,20 @@
     updateInviteState();
   }
 
+  /* v3.3 · 초대장 상단 작은 아이콘 = 기념 티켓 이미지(meta.ticketDesign.img)와 동기화 · 비었을 때만 기본 엠블럼 */
+  function inviteEmblemSrc() {
+    var td = normalizeTicketDesign(state.meta && state.meta.ticketDesign);
+    return td.image || './assets/emblem-heart.webp';
+  }
+  function renderInviteEmblem() {
+    var img = el('inviteEmblemImg');
+    if (img) img.src = inviteEmblemSrc();
+  }
+
   function renderInvite() {
     var m = state.meta;
     var title = m.title || DEFAULT_META.title;
+    renderInviteEmblem();
     setStyledTitle(el('inviteTitle'), title + '에 초대합니다!');
     el('inviteSubtitle').textContent = m.subtitle || '';
     el('inviteWelcome').textContent = m.welcome || '';
@@ -2977,11 +3031,22 @@
     return ((Math.abs(h) % 7) - 3) * 0.95;
   }
 
+  function guestPageCount() {
+    return Math.max(1, Math.ceil((state.guestbook || []).length / GUEST_PER_PAGE));
+  }
   function renderGuestbook() {
     var wall = el('postitWall');
     if (!wall) return;
     wall.textContent = '';
-    state.guestbook.forEach(function (en) {
+    var all = state.guestbook || [];
+    var pages = guestPageCount();
+    if (!(state.guestPage >= 1)) state.guestPage = 1;
+    if (state.guestPage > pages) state.guestPage = pages;
+    /* v3.3 · 최신순 정렬 후 8개씩 한 페이지 */
+    var sorted = all.slice().sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    var start = (state.guestPage - 1) * GUEST_PER_PAGE;
+    var pageItems = sorted.slice(start, start + GUEST_PER_PAGE);
+    pageItems.forEach(function (en) {
       var art = document.createElement('article');
       art.className = 'postit color-' + (GUEST_COLORS.indexOf(en.color) >= 0 ? en.color : 'pink');
       art.style.setProperty('--rot', hashRot(en.id) + 'deg');
@@ -3002,7 +3067,25 @@
       art.append(msg, foot);
       wall.appendChild(art);
     });
-    el('guestCountChip').textContent = state.guestbook.length + '장';
+    el('guestCountChip').textContent = all.length + '장';
+    /* 페이지 컨트롤 [ ◀ ] 1 / N [ ▶ ] — 1페이지 이하면 숨김 */
+    var pager = el('guestPager');
+    if (pager) pager.classList.toggle('hidden', pages <= 1);
+    var label = el('guestPageLabel');
+    if (label) label.textContent = state.guestPage + ' / ' + pages;
+    var prev = el('guestPrevBtn'), next = el('guestNextBtn');
+    if (prev) prev.disabled = state.guestPage <= 1;
+    if (next) next.disabled = state.guestPage >= pages;
+    wall.dataset.page = String(state.guestPage);
+    wall.dataset.pages = String(pages);
+    wall.dataset.shown = String(pageItems.length);
+  }
+  function stepGuestPage(delta) {
+    var pages = guestPageCount();
+    var next = clamp((state.guestPage || 1) + delta, 1, pages);
+    if (next === state.guestPage) return;
+    state.guestPage = next;
+    renderGuestbook();
   }
 
   async function onGuestSubmit(ev) {
@@ -3024,6 +3107,8 @@
     try {
       await storage.addGuestbook(entry);
       state.guestbook.push(entry);
+      /* v3.3 · 새 글은 최신순 1페이지 맨 앞에 바로 보이게 */
+      state.guestPage = 1;
       renderGuestbook();
       renderAdminGuest();
       msgEl.value = '';
@@ -3522,6 +3607,7 @@
     renderAdminGallery();
     renderAdminGuest();
     renderAdminNpc();
+    renderAdminSignboard();
     renderAdminGoods();
     renderAdminPhotoBgs();
     updateUsage();
@@ -3768,9 +3854,11 @@
       renderAdminPhotoBgs();
       renderAdminGallery();
       renderAdminGuest();
+      renderAdminSignboard();
       renderTicketDesignForm();
       renderCookieOption();
       updateUsage();
+      sfReloadImages();
       toast('카페 데이터를 기본 상태로 초기화했어요.');
     } catch (err) {
       console.warn('[saengka] 초기화 실패', err);
@@ -3898,6 +3986,9 @@
       renderAdminNpc();
       renderAdminGoods();
       renderAdminPhotoBgs();
+      renderAdminSignboard();
+      renderTicketDesignForm();
+      sfReloadImages();
       if (state.screen === 'cafe' && state.entered) drawCafe();
       toast('백업을 불러왔어요! (사진 ' + state.gallery.length + '장 · 방명록 ' + state.guestbook.length + '장)');
     } catch (err) {
@@ -6318,7 +6409,8 @@
       ctx.save();
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.translate(n.x, n.y);
-      ctx.scale(n.facing === -1 ? -1 : 1, 1);
+      /* v3.3 · 돌아다니는 NPC 좌우 반전 제거 — 비대칭 머리·가르마·악세사리·눈썹이 뒤집히지 않도록 항상 정방향 */
+      ctx.scale(1, 1);
       ctx.drawImage(img, cr.sx, cr.sy, cr.sw, cr.sh, -w / 2, -h, w, h);
       ctx.restore();
     }
@@ -7698,6 +7790,7 @@
   function resetTicketDesignClick() {
     state.meta.ticketDesign = defaultTicketDesign();
     renderTicketDesignForm();
+    renderInviteEmblem();
     saveTicketDesignNow();
     toast('기본 티켓 디자인으로 복원했어요.');
   }
@@ -7714,8 +7807,9 @@
       td.image = dataUrl;
       el('ticketImgThumb').src = dataUrl;
       renderTicketDesignPreview();
+      renderInviteEmblem();
       await saveTicketDesignNow();
-      toast('티켓 이미지를 올렸어요! (WebP 자동 압축)');
+      toast('티켓 이미지를 올렸어요! (WebP 자동 압축) · 초대장 상단 아이콘도 함께 바뀌어요 ♡');
     } catch (err) {
       console.warn('[saengka] 티켓 이미지 업로드 실패', err);
       toast('이미지를 올리지 못했어요. 다시 시도해 주세요.');
@@ -7727,8 +7821,42 @@
     td.image = '';
     el('ticketImgThumb').src = './assets/emblem-heart.webp';
     renderTicketDesignPreview();
+    renderInviteEmblem();
     saveTicketDesignNow();
     toast('티켓 이미지를 기본 엠블럼으로 되돌렸어요 ♡');
+  }
+
+  /* v3.3 · 관리 → 카페 정보 · 입간판(포스터) 사진 미리보기/업로드/복원 */
+  function renderAdminSignboard() {
+    var pv = el('signboardPreview');
+    if (pv) pv.src = assetUrl(signboardSrc());
+  }
+
+  async function onSignboardImageUpload(ev) {
+    var file = ev.target.files && ev.target.files[0];
+    ev.target.value = '';
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { toast('이미지 파일만 올릴 수 있어요!'); return; }
+    try {
+      toast('입간판 사진을 압축하는 중…');
+      var dataUrl = await compressImageFile(file, 800, 0.86);
+      state.meta.signboardImg = dataUrl;
+      await saveMetaNow();
+      renderAdminSignboard();
+      await sfReloadImages();
+      toast('입간판 사진을 바꿨어요! 카페 외관 입간판에 바로 반영돼요 ♡');
+    } catch (err) {
+      console.warn('[saengka] 입간판 사진 업로드 실패', err);
+      toast('입간판 사진을 올리지 못했어요. 다시 시도해 주세요.');
+    }
+  }
+
+  async function resetSignboardImage() {
+    state.meta.signboardImg = '';
+    await saveMetaNow();
+    renderAdminSignboard();
+    await sfReloadImages();
+    toast('입간판 사진을 기본 포스터로 되돌렸어요.');
   }
 
   /* ─────────────────────────────────────────────
@@ -7848,6 +7976,7 @@
     renderAdminGallery();
     renderAdminGuest();
     renderAdminNpc();
+    renderAdminSignboard();
     updateUsage();
     renderBgOptions();
     updateCakeUi();
@@ -7986,6 +8115,8 @@
 
     // 방명록
     el('guestForm').addEventListener('submit', onGuestSubmit);
+    el('guestPrevBtn').addEventListener('click', function () { stepGuestPage(-1); });
+    el('guestNextBtn').addEventListener('click', function () { stepGuestPage(1); });
     el('guestMsg').addEventListener('input', function () {
       el('guestMsgCount').textContent = String(el('guestMsg').value.length);
     });
@@ -7994,6 +8125,8 @@
     el('adminCloseBtn').addEventListener('click', closeAdmin);
     el('adminModal').addEventListener('click', function (e) { if (e.target === el('adminModal')) closeAdmin(); });
     el('saveMetaBtn').addEventListener('click', saveMetaFromForm);
+    el('signboardImgUpload').addEventListener('change', onSignboardImageUpload);
+    el('signboardImgReset').addEventListener('click', resetSignboardImage);
     $$('#themeOptions button').forEach(function (b) {
       b.addEventListener('click', function () {
         applyTheme(b.dataset.themeBtn, true);
@@ -8159,7 +8292,17 @@
         applyCharLabels: applyCharLabels,
         standeeSrc: standeeSrc,
         standeeScale: standeeScale,
-        preloadCakeToppers: preloadCakeToppers
+        preloadCakeToppers: preloadCakeToppers,
+        /* v3.3 */
+        signboardSrc: signboardSrc,
+        sfReloadImages: sfReloadImages,
+        renderInviteEmblem: renderInviteEmblem,
+        renderGuestbook: renderGuestbook,
+        stepGuestPage: stepGuestPage,
+        guestPageCount: guestPageCount,
+        GUEST_PER_PAGE: GUEST_PER_PAGE,
+        drawStorefront: drawStorefront,
+        startSfLoop: startSfLoop
       };
     } catch (err) {
       console.error('[saengka] 초기화 실패', err);
