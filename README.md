@@ -3,8 +3,9 @@
 최애캐 · 자캐 **온라인 생카(생일 카페)** 웹사이트입니다.
 순수 HTML / CSS / JS + 로컬 WebP 에셋 + IndexedDB + 오프라인 PWA. 외부 라이브러리·유료 API·외부 폰트 0개(무료 0원).
 
+- **라이브**: https://ssspsy02.github.io/saengka-online/ (2026-12-28 공개 · Playwright 라이브 검증 23/23 PASS)
+- **저장소**: https://github.com/ssspsy02/saengka-online (PUBLIC · GitHub Pages `main` / `/ (root)` · `.nojekyll`)
 - **로컬 실행**: 아래 [▶️ 실행 방법](#️-실행-방법) 참고 (설치 없이 정적 서버 1줄)
-- **공개 예정 주소**: https://ssspsy02.github.io/saengka-online/ — GitHub 공개 저장소 `ssspsy02/saengka-online` 생성 후 Pages(main 브랜치 루트) 활성화 시 열립니다
 - 모든 경로가 `./` 상대 경로라 루트 배포든 서브경로(`/saengka-online/`) 배포든 그대로 동작합니다.
 
 ---
