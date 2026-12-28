@@ -1,13 +1,38 @@
-# 🎂 현우 ♡ 나기 온라인 기념 카페 — `saengka-online` v4.1 (테이블 최종 배치 · 슬림 1줄 미니 플레이어 · NPC 부드러운 걷기 · HTML/JS/CSS network-first로 버전 엇갈림 영구 수정)
+# 🎂 현우 ♡ 나기 온라인 기념 카페 — `saengka-online` v4.2 (h 4인석 전환·이동 · g 삭제 · GUEST BOARD 뒤 풍선 · e·j 이동 · 현우 NPC 정지 버그 수정)
 
 최애캐 · 자캐 **온라인 생카(기념 카페)** 웹사이트입니다.
 순수 HTML / CSS / JS + Canvas 도트 렌더링 + 로컬 WebP 에셋 + IndexedDB + 오프라인 PWA. 외부 라이브러리·유료 API·AI 생성 이미지 0개(무료 0원).
 폰트는 무료 픽셀 폰트 **Galmuri**(11 / 9 / 7, OFL)를 로컬 번들(`assets/fonts/`)로 넣어 오프라인에서도 동작하고, 실패해도 시스템 폰트로 안전하게 폴백합니다.
 
-- **라이브**: https://ssspsy02.github.io/saengka-online/ (2026-12-29 v4.1 · `sw.js` `saengka-v14`)
+- **라이브**: https://ssspsy02.github.io/saengka-online/ (2026-12-29 v4.2 · `sw.js` `saengka-v15`)
 - **저장소**: https://github.com/ssspsy02/saengka-online (PUBLIC · GitHub Pages `main` / `/ (root)` · `.nojekyll`)
 - **로컬 실행**: 아래 [▶️ 실행 방법](#️-실행-방법) 참고 (설치 없이 정적 서버 1줄)
 - 모든 경로가 `./` 상대 경로라 루트 배포든 서브경로(`/saengka-online/`) 배포든 그대로 동작합니다.
+
+## ✨ v4.2 업데이트 — h 4인석 전환·이동 · g 삭제 · GUEST BOARD 뒤 풍선 · e·j 이동 · 현우 NPC 정지 버그 수정
+
+1. **`h` 2인석 `(995,1465)` → 4인석으로 전환 + 살짝 오른쪽 아래로 이동** — 테이블 중심 `(1160,1520)` · `kind: 2 → 4`.
+   - 충돌 박스 `seat-h` `(924,1427,142×76)` → `(1082,1454,156×132)`.
+   - 좌석 `h1 (1090,1530)·stand (1042,1530)` · `h2 (1230,1530)·stand (1276,1530)` · `h3 (1160,1481)·stand (1160,1434)` · `h4 (1160,1579)·stand (1160,1614)` — 2석 → 4석(+2).
+   - 간격: 등신대 solid 하단(1230) ↔ `seat-h` 상단(1454) 224px · `seat-h` 오른쪽(1238) ↔ `balloon-br`(1418) 180px · `PHOTO ZONE` 왼쪽(1308) ↔ `seat-h` 70px.
+2. **`g` 4인석 `(530,1465)` 완전 삭제** — `CAFE_TABLES`의 `{ cx: 530, cy: 1465, kind: 4 }`, `CAFE_SOLIDS`의 `seat-g (452,1399,156×132)`, `CAFE_SEATS`의 `g1~g4` 4좌석(+stand) 모두 제거. `GUEST BOARD` 아래·케이크 아래 자리가 비어 하단이 넓어졌습니다.
+3. **포토존 옆 풍선(`balloon-photo`) → `GUEST BOARD` 바로 뒤쪽 오른쪽 모서리로 이동**
+   - `CAFE_FLOOR_PARTS`에서 `(1226,1004,72×144)` 제거 → `guest_board` **보다 먼저** `balloon_b (598,1004,72×144)` 로 배치(렌더 순서상 보드가 풍선 위를 덮어, 풍선 3개가 보드 위로 살짝 빼꼼 올라옵니다).
+   - `CAFE_SOLIDS`의 `balloon-photo (1228,1040,68×108)` 제거 — 보드 뒤에 완전히 들어가므로 보드 solid(`guestbook-board`)만 유지(충돌 박스 겹침 0).
+4. **`j` 2인석 `(940,940)` → 오른쪽 위 빈자리로 이동** — 테이블 중심 `(1120,595)` (유튜브 스크린 ~ 럭드 사이 · 벽면 아래).
+   - 충돌 박스 `seat-j` `(869,902,142×76)` → `(1049,557,142×76)` · 좌석 `j1 (1066,605)·stand (1026,605)` · `j2 (1174,605)·stand (1214,605)`.
+   - 유튜브 solid `(688,528,224×176)`와 137px · 럭드 solid `(1352,316,168×276)`와 161px · `e` 테이블과 76px · 벽면(298)과 259px — 무충돌.
+5. **`e` 4인석 `(1200,760)` → 살짝 오른쪽으로 이동** — 테이블 중심 `(1290,775)`.
+   - 충돌 박스 `seat-e` `(1122,694,156×132)` → `(1212,709,156×132)` · 좌석 `e1 (1220,785)·stand (1172,785)` · `e2 (1360,785)·stand (1404,785)` · `e3 (1290,736)·stand (1290,689)` · `e4 (1290,834)·stand (1290,869)`.
+   - 럭드 solid 하단(592) ↔ `seat-e` 상단(709) 117px · `plant-r`·오른쪽 벽면과 무충돌.
+6. **🐛 "현우가 안 움직여..." 버그 원인 규명 → 수정**
+   - **원인**: v4.1에서 `j` 2인석을 `(1120,940) → (940,940)` 으로 옮기면서 `seat-j` solid가 `(869,902,142×76)` 이 됐는데, 현우 스폰 좌표 `(1010,900)` 이 `seat-j` solid + NPC 반경 22px 안에 그대로 들어가 버렸습니다. 그래서 `cafeHits(n.x+mvx, n.y, 22)` 가 항상 true → 한 발짝도 못 움직였고, `cafePickNpcTarget` 은 충돌 안에서 시작해 80회 모두 직선 경로 검사(`npcCanWalkStraight`) 실패 → `tx = n.x, ty = n.y` 로 폴백 → 영구 정지. (v4.1의 `gait`/`sway` 걷기 모션은 그리기 전용 `rotate` 라 이동과 무관 — 원인 아님.)
+   - **수정**: ① `j` 가 `(1120,595)` 로 빠져 `(1010,900)` 스폰이 다시 자유로워짐 ② `cafeNearestFree(x,y,r)` 안전장치 신설 — `buildNpcs` 스폰 시 solid 안이면 가장 가까운 빈 자리로 자동 보정(반경 30) ③ NPC가 0.25초 이상 못 움직였을 때 그 자리가 충돌 안이면 `cafeNearestFree` 로 빼낸 뒤 목적지를 다시 고름.
+   - **실측**: 입장 후 20초 실제 시뮬레이션에서 현우·나기 둘 다 이동 거리 > 0 · 7초 이내 다음 목적지로 출발 · 고정/진동 없음(검증 스크립트 수치 참고).
+7. **최종 구성 — 8세트 24석** (4인석 `a`·`c`·`e`·`h` 4 + 2인석 `b`·`d`·`i`·`j` 4) · 충돌 박스 25개 서로 겹침 0 · 구역 7/7 · 좌석 24/24 무충돌 도달.
+8. **버전** — `index.html` 자산 쿼리 `?v=4.2` · footer `v4.2` · `sw.js` `CACHE_VERSION = 'saengka-v15'` · `CORE_ASSETS` `?v=4.2` (network-first 유지) · `exports/saengka-online.zip` 재생성.
+
+---
 
 ## ✨ v4.1 업데이트 — 테이블 최종 배치(전환·삭제·스왑) · 슬림 1줄 미니 플레이어 · NPC 부드러운 걷기 · 버전 엇갈림 영구 수정
 
@@ -252,7 +277,7 @@ saengka-online/
 ├── app.js                # 도트 렌더러(외관/카페 배경/아바타 스프라이트/NPC 컷아웃) · 맵 엔진(카메라·BFS·미니맵) · 전체 기능
 ├── db.js                 # IndexedDB 저장소 + storageAdapter 추상화 (+ 메모리 폴백)
 ├── manifest.json         # PWA 매니페스트
-├── sw.js                 # 서비스 워커 (CACHE_VERSION = 'saengka-v14', 상대 경로 · HTML/JS/CSS network-first)
+├── sw.js                 # 서비스 워커 (CACHE_VERSION = 'saengka-v15', 상대 경로 · HTML/JS/CSS network-first)
 ├── icon-192.png / icon-512.png / apple-touch-icon.png
 ├── assets/               # WebP 이미지 28장(컷아웃 4장 포함) + fonts/ Galmuri 4종 + nekonin/ PIPOYA 시트 32장
 └── README.md
@@ -276,7 +301,7 @@ saengka-online/
 | 픽셀 폰트 | Galmuri (OFL) | Galmuri 11 / 9 / 7 | `assets/fonts/` 로컬 번들 |
 
 - 외관 하단(`index.html`의 `.sf-credits`)과 아바타 꾸미기 피포야 섹션(`.nekonin-credit`)에도 같은 출처와 링크를 표시합니다.
-- `sw.js` precache에 `assets/nekonin/*.png` 32장이 포함되며, `README` / `index.html` footer 버전은 **v4.1**, 캐시 버전은 **`saengka-v14`**입니다.
+- `sw.js` precache에 `assets/nekonin/*.png` 32장이 포함되며, `README` / `index.html` footer 버전은 **v4.2**, 캐시 버전은 **`saengka-v15`**입니다.
 
 ## ▶️ 실행 방법
 
@@ -338,5 +363,5 @@ python3 -m http.server 8080
 ---
 
 ## 📴 오프라인 PWA
-- `sw.js`의 `CACHE_VERSION = 'saengka-v14'` — 코어 파일(HTML/CSS/JS + WebP 28장 + 컷아웃 4장 + Galmuri 폰트 4종 + 아이콘 + **`assets/nekonin/*.png` 32장**) 설치 시 캐시. (v3.2~v3.3에서 새 이미지 파일 추가 없이 런타임 캔버스로 토퍼·쿠키를 그리고, 입간판 사진·티켓 이미지는 IndexedDB에 저장)
-- **v4.1부터**: HTML·JS·CSS·JSON(`index.html`·`app.js?v=4.1`·`styles.css?v=4.1`·`i18n.js?v=4.1`·`db.js?v=4.1`·`manifest.json`)은 **network-first + 오프라인 시에만 캐시 폴백**, 이미지·폰트만 cache-first. 버전만 올리면 이전 캐시 자동 정리.
+- `sw.js`의 `CACHE_VERSION = 'saengka-v15'` — 코어 파일(HTML/CSS/JS + WebP 28장 + 컷아웃 4장 + Galmuri 폰트 4종 + 아이콘 + **`assets/nekonin/*.png` 32장**) 설치 시 캐시. (v3.2~v3.3에서 새 이미지 파일 추가 없이 런타임 캔버스로 토퍼·쿠키를 그리고, 입간판 사진·티켓 이미지는 IndexedDB에 저장)
+- **v4.1부터**(v4.2 쿼리 갱신): HTML·JS·CSS·JSON(`index.html`·`app.js?v=4.2`·`styles.css?v=4.2`·`i18n.js?v=4.2`·`db.js?v=4.2`·`manifest.json`)은 **network-first + 오프라인 시에만 캐시 폴백**, 이미지·폰트만 cache-first. 버전만 올리면 이전 캐시 자동 정리.

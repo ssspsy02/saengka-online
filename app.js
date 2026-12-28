@@ -572,7 +572,7 @@
     /* v3.5 · 풍선 스탠드 — 케이크 왼쪽 통로 막던 풍선 제거, 동선을 막지 않는 벽면/코너/포토존 옆으로 이동 */
     { x: 554,  y: 300,  w: 76,  h: 108, name: 'balloon-top-l' },      /* 갤러리 위 왼쪽(카운터 오른쪽 옆) */
     { x: 1178, y: 300,  w: 70,  h: 104, name: 'balloon-top-r' },      /* 갤러리 위 오른쪽(안내 칠판 옆) */
-    { x: 1228, y: 1040, w: 68,  h: 108, name: 'balloon-photo' },      /* PHOTO ZONE 왼쪽 옆 */
+    /* v4.2 · 포토존 옆 풍선(balloon-photo)은 제거 → GUEST BOARD 바로 뒤쪽 오른쪽 모서리로 이동(보드에 가려 보드 solid 안에 들어가므로 별도 solid 없음) */
     { x: 1480, y: 1476, w: 72,  h: 98,  name: 'balloon-right-low' },  /* 포토월 아래 오른쪽 벽면 */
     { x: 106,  y: 1672, w: 70,  h: 102, name: 'balloon-bl' },         /* 아래쪽 왼쪽 코너 */
     { x: 654,  y: 1680, w: 64,  h: 94,  name: 'balloon-bc' },         /* 아래쪽 가운데 왼편 */
@@ -586,18 +586,16 @@
     { x: 369,  y: 862,  w: 142, h: 76,  name: 'seat-b' },
     { x: 142,  y: 1434, w: 156, h: 132, name: 'seat-c' },
     { x: 409,  y: 1622, w: 142, h: 76,  name: 'seat-d' },
-    /* v4.1 · e(럭드 머신 아래 2인석 1129,722,142×76 → 4인석으로 전환) — 4인석 박스 156×132로 교체 */
-    { x: 1122, y: 694,  w: 156, h: 132, name: 'seat-e' },
+    /* v4.1 · e(럭드 머신 아래 2인석 → 4인석 전환) · v4.2 · e를 살짝 오른쪽으로 이동 (테이블 중심 1200,760 → 1290,775) */
+    { x: 1212, y: 709,  w: 156, h: 132, name: 'seat-e' },
     /* v4.1 · f 4인석 세트(구 1162,1494,156×132)는 사용자 요청으로 완전히 삭제 */
-    /* v3.6 추가 좌석 4세트 · v3.8 g(4인석)·h(2인석)는 케이크·보드와 자리를 맞바꿈 · v3.9 아래 빈 공간으로 이동
-       v4.1 최종 확정 · g 4인석을 맨 왼쪽 빈자리(530,1465: GUEST BOARD 아래·a/c 오른쪽·샴 고양이 왼쪽)로
-       h 2인석을 맨 오른쪽 자리(995,1465: 기존 g 자리)로 스왑 — 가운데 통로 무충돌 316px
-       간격: GUEST BOARD 하단1244↔seat-g 상단 155 · 케이크 하단1260↔seat-g 139 · seat-c 오른쪽298↔seat-g 154 · seat-g 하단↔seat-d 91 · 등신대 하단1230↔seat-h 197 */
-    { x: 452,  y: 1399, w: 156, h: 132, name: 'seat-g' },
-    { x: 924,  y: 1427, w: 142, h: 76,  name: 'seat-h' },
+    /* v4.2 · g 4인석(구 452,1399,156×132)은 사용자 요청으로 완전히 삭제 (GUEST BOARD 아래 자리 비움)
+       v4.2 · h 2인석(995,1465) → 4인석으로 전환하고 살짝 오른쪽 아래(1160,1520)로 이동 — 4인석 박스 156×132
+       간격: 등신대 하단1230↔seat-h 상단 1454 (224) · seat-h 오른쪽 1238↔balloon-br 1418 (180) · PHOTO ZONE 왼쪽 1308↔seat-h 1238 (70) */
+    { x: 1082, y: 1454, w: 156, h: 132, name: 'seat-h' },
     { x: 389,  y: 582,  w: 142, h: 76,  name: 'seat-i' },
-    /* v4.1 · j 2인석을 왼쪽으로 이동 (구 1049,902,142×76 → 869,902) · 유튜브 구역(800,800,r120) 바깥 */
-    { x: 869,  y: 902,  w: 142, h: 76,  name: 'seat-j' }
+    /* v4.2 · j 2인석을 오른쪽 위 빈자리(유튜브 스크린 ~ 럭드 사이, 1120,595)로 이동 — 구 869,902(940,940) */
+    { x: 1049, y: 557,  w: 142, h: 76,  name: 'seat-j' }
   ];
   /* v3.1 · 방명록 보드(스탠드 판자) · 좌석(앉기) · 테이블 세트 — v3.8 케이크(210,1058)·GUEST BOARD(464,1078) 왼쪽 이동 */
   var CAFE_CAKE = { x: 210, y: 1058, w: 220, h: 203 };   /* v3.8 케이크 파츠 좌표 (단일 기준) */
@@ -615,38 +613,33 @@
     { id: 'c4', x: 220, y: 1559, facing: 1, standX: 220, standY: 1594 },
     { id: 'd1', x: 426, y: 1670, facing: 1, standX: 386, standY: 1670 },
     { id: 'd2', x: 534, y: 1670, facing: -1, standX: 574, standY: 1670 },
-    /* v4.1 · e (1200,760) 2인석 → 4인석 전환 (좌석 2 → 4, stand 4개 함께) */
-    { id: 'e1', x: 1130, y: 770, facing: 1, standX: 1082, standY: 770 },
-    { id: 'e2', x: 1270, y: 770, facing: -1, standX: 1314, standY: 770 },
-    { id: 'e3', x: 1200, y: 721, facing: 1, standX: 1200, standY: 674 },
-    { id: 'e4', x: 1200, y: 819, facing: 1, standX: 1200, standY: 854 },
+    /* v4.2 · e 4인석을 살짝 오른쪽으로 이동 (1200,760 → 1290,775) — 좌석 4개·stand 함께 이동 */
+    { id: 'e1', x: 1220, y: 785, facing: 1, standX: 1172, standY: 785 },
+    { id: 'e2', x: 1360, y: 785, facing: -1, standX: 1404, standY: 785 },
+    { id: 'e3', x: 1290, y: 736, facing: 1, standX: 1290, standY: 689 },
+    { id: 'e4', x: 1290, y: 834, facing: 1, standX: 1290, standY: 869 },
     /* v4.1 · f 좌석 f1~f4 4개는 세트(f 1240,1560 4인석)와 함께 삭제 */
-    /* v3.6 추가 좌석 4세트 (g 4인석 · h/i/j 2인석) · v3.8 g·h는 오른쪽으로 이동 · v3.9 아래 빈자리로 이동
-       v4.1 최종 확정 — 왼쪽 g 4인석 (530,1465) · 오른쪽 h 2인석 (995,1465) 스왑 · 6좌석 좌표·stand 함께 이동 */
-    { id: 'g1', x: 460, y: 1475, facing: 1, standX: 414, standY: 1513 },
-    { id: 'g2', x: 600, y: 1475, facing: -1, standX: 644, standY: 1475 },
-    { id: 'g3', x: 530, y: 1426, facing: 1, standX: 530, standY: 1379 },
-    { id: 'g4', x: 530, y: 1524, facing: 1, standX: 530, standY: 1559 },
-    { id: 'h1', x: 941, y: 1475, facing: 1, standX: 901, standY: 1475 },
-    { id: 'h2', x: 1049, y: 1475, facing: -1, standX: 1089, standY: 1475 },
+    /* v4.2 · g 4인석(530,1465)은 세트와 함께 완전히 삭제 · h 2인석(995,1465) → 4인석으로 전환해 (1160,1520)으로 이동 */
+    { id: 'h1', x: 1090, y: 1530, facing: 1, standX: 1042, standY: 1530 },
+    { id: 'h2', x: 1230, y: 1530, facing: -1, standX: 1276, standY: 1530 },
+    { id: 'h3', x: 1160, y: 1481, facing: 1, standX: 1160, standY: 1434 },
+    { id: 'h4', x: 1160, y: 1579, facing: 1, standX: 1160, standY: 1614 },
     { id: 'i1', x: 406, y: 630, facing: 1, standX: 366, standY: 620 },
     { id: 'i2', x: 514, y: 630, facing: -1, standX: 554, standY: 620 },
-    /* v4.1 · j 2인석 왼쪽 이동 (테이블 중심 1120,940 → 940,940) — 좌석 2개·stand 함께 이동 */
-    { id: 'j1', x: 886, y: 950, facing: 1, standX: 846, standY: 950 },
-    { id: 'j2', x: 994, y: 950, facing: -1, standX: 1034, standY: 950 }
+    /* v4.2 · j 2인석을 오른쪽 위 빈자리(유튜브 스크린 ~ 럭드 사이, 1120,595)로 이동 — 테이블 중심 940,940 → 1120,595 */
+    { id: 'j1', x: 1066, y: 605, facing: 1, standX: 1026, standY: 605 },
+    { id: 'j2', x: 1174, y: 605, facing: -1, standX: 1214, standY: 605 }
   ];
   var CAFE_TABLES = [
     { cx: 190, cy: 820, kind: 4 },
     { cx: 440, cy: 900, kind: 2 },
     { cx: 220, cy: 1500, kind: 4 },
     { cx: 480, cy: 1660, kind: 2 },
-    /* v4.1 · e 2인석 → 4인석 전환 · f 4인석(1240,1560) 삭제 · g(4인석)→왼쪽 530,1465 · h(2인석)→오른쪽 995,1465 스왑 (총 9세트 26석: 4인석 4 · 2인석 5) */
-    { cx: 1200, cy: 760, kind: 4 },
-    { cx: 530, cy: 1465, kind: 4 },
-    { cx: 995, cy: 1465, kind: 2 },
+    /* v4.2 · 최종 8세트 24석 (4인석 a·c·e·h 4 · 2인석 b·d·i·j 4) — g 삭제 · h 4인석 전환·이동 · e·j 이동 */
+    { cx: 1290, cy: 775, kind: 4 },
+    { cx: 1160, cy: 1520, kind: 4 },
     { cx: 460, cy: 620, kind: 2 },
-    /* v4.1 · j 2인석 왼쪽 이동 (1120,940 → 940,940) */
-    { cx: 940, cy: 940, kind: 2 }
+    { cx: 1120, cy: 595, kind: 2 }
   ];
   var CAFE_ZONES = [
     { id: 'order', emoji: '☕', name: '주문 카운터', short: '주문 카운터', label: '주문 · 특전 받기', x: 280, y: 564, r: 100 },
@@ -5828,8 +5821,23 @@
     return (d && d.name) || (DEFAULT_NPCS[i] ? DEFAULT_NPCS[i].name : 'NPC');
   }
 
+  /* v4.2 · 충돌 박스 안(또는 경계에 걸친) 좌표를 가장 가까운 빈 자리로 빼내는 안전장치 — NPC·스폰이 solid와 겹쳐 얼어붙지 않게 */
+  function cafeNearestFree(x, y, r) {
+    if (!cafeHits(x, y, r)) return { x: x, y: y };
+    for (var rad = 8; rad <= 240; rad += 8) {
+      for (var a = 0; a < 16; a++) {
+        var ang = a * Math.PI / 8;
+        var nx = x + Math.cos(ang) * rad, ny = y + Math.sin(ang) * rad;
+        if (nx < CAFE_BOUNDS.x0 + r || nx > CAFE_BOUNDS.x1 - r || ny < CAFE_BOUNDS.y0 + r || ny > CAFE_BOUNDS.y1 - r) continue;
+        if (!cafeHits(nx, ny, r)) return { x: nx, y: ny };
+      }
+    }
+    return { x: x, y: y };
+  }
+
   function buildNpcs() {
     var starts = [
+      /* v4.2 · 현우 스폰(1010,900)은 v4.1에서 j 테이블이 (940,940)으로 옮겨온 뒤 solid(869..1011,902..978)+r22 안에 들어가 멈춰 있던 자리 — v4.2에서 j가 (1120,595)로 빠져 다시 자유. 그래도 만일을 대비해 스폰 시 cafeNearestFree로 빈 자리를 보장 */
       { x: 1010, y: 900, facing: -1, phase: 0, speed: 56, wait: 2.2 },
       { x: 610, y: 860, facing: 1, phase: 2.1, speed: 50, wait: 3.1 }
     ];
@@ -5837,9 +5845,10 @@
     cafe.npcs = [];
     for (var i = 0; i < cnt; i++) {
       var st = starts[i];
+      var sp = cafeNearestFree(st.x, st.y, 30);
       var npc = {
         idx: i, id: DEFAULT_NPCS[i].id, name: npcDisplayName(i),
-        x: st.x, y: st.y, tx: st.x, ty: st.y, wait: npcWait(), phase: st.phase, speed: st.speed,
+        x: sp.x, y: sp.y, tx: sp.x, ty: sp.y, wait: npcWait(), phase: st.phase, speed: st.speed,
         facing: st.facing, bubble: null, stuck: 0, walk: 0, moving: false, _justPicked: false
       };
       cafe.npcs.push(npc);
@@ -6377,7 +6386,12 @@
       }
       if (!nmoved) {
         n.stuck += dt;
-        if (n.stuck > 0.25) { n.stuck = 0; n._justPicked = true; cafePickNpcTarget(n); }
+        if (n.stuck > 0.25) {
+          n.stuck = 0;
+          /* v4.2 · 충돌 박스 안에 갇혀 한 발짝도 못 옮기면 가장 가까운 빈 자리로 빼낸 뒤 목적지를 다시 고름 (구: 목적지만 다시 골라 영구 정지) */
+          if (cafeHits(n.x, n.y, 22)) { var fr = cafeNearestFree(n.x, n.y, 22); n.x = fr.x; n.y = fr.y; }
+          n._justPicked = true; cafePickNpcTarget(n);
+        }
       } else {
         n.stuck = 0;
       }
@@ -6561,11 +6575,12 @@
     { name: 'photo_zone',    x: 1304, y: 982,  w: 252, h: 258 },
     /* v3.8 · 케이크 & GUEST BOARD 세트 — 왼쪽(기존 g/h 자리 · 세트 중심 x=432)으로 이동 */
     { name: 'cake',          x: 210,  y: 1058, w: 220, h: 203 },
+    /* v4.2 · 포토존 옆 풍선을 GUEST BOARD 바로 뒤쪽 오른쪽 모서리로 이동 — 보다 먼저 그려 보드에 가려진 채 풍선 3개만 보드 위로 빼꼼 올라옴 */
+    { name: 'balloon_b',     x: 598,  y: 1004, w: 72,  h: 144 },
     { name: 'guest_board',   x: 464,  y: 1078, w: 190, h: 166 },
-    /* v3.5 · 풍선 스탠드 7개 — 케이크 왼쪽 통로를 완전히 뚫고, 벽면/코너/포토존 옆 등 동선을 막지 않는 곳에 배치 */
+    /* v3.5 · 풍선 스탠드 7개 — 케이크 왼쪽 통로를 완전히 뚫고, 벽면/코너/포토존 옆 등 동선을 막지 않는 곳에 배치 (v4.2: 한 곳은 보드 뒤로) */
     { name: 'balloon_a',     x: 552,  y: 262,  w: 80,  h: 146 },
     { name: 'balloon_b',     x: 1176, y: 256,  w: 74,  h: 148 },
-    { name: 'balloon_b',     x: 1226, y: 1004, w: 72,  h: 144 },
     { name: 'balloon_a',     x: 1478, y: 1440, w: 76,  h: 139 },
     { name: 'balloon_a',     x: 104,  y: 1636, w: 74,  h: 135 },
     { name: 'balloon_b',     x: 652,  y: 1646, w: 68,  h: 136 },
@@ -7041,7 +7056,7 @@
     }
     // ── 케이크 토퍼 오버레이 (방문자가 꽂은 토퍼)
     drawCakeToppersMini(ctx, P);
-    // ── 테이블 세트 (v4.1 · 4인석 4 · 2인석 5 = 9세트 · 26석)
+    // ── 테이블 세트 (v4.2 · 4인석 4 · 2인석 4 = 8세트 · 24석)
     for (var ti = 0; ti < CAFE_TABLES.length; ti++) {
       var tb = CAFE_TABLES[ti];
       if (tb.kind === 4) drawPart(ctx, 'table_4', tb.cx - 82, tb.cy - 70, 164, 140, theme);
@@ -9254,7 +9269,7 @@
 
       window.__saengka = {
         state: state, storage: storage, cafe: cafe, sf: sf,
-        cafeConfig: { W: CAFE_W, H: CAFE_H, AW: CAFE_AW, AH: CAFE_AH, ART: ART, ZONES: CAFE_ZONES, SOLIDS: CAFE_SOLIDS, BOUNDS: CAFE_BOUNDS, START: CAFE_START, SEATS: CAFE_SEATS, TABLES: CAFE_TABLES, BOARD: CAFE_BOARD, TABLE_CELL: CAFE_GRID, PLAYER_R: CAFE_PLAYER_R },
+        cafeConfig: { W: CAFE_W, H: CAFE_H, AW: CAFE_AW, AH: CAFE_AH, ART: ART, ZONES: CAFE_ZONES, SOLIDS: CAFE_SOLIDS, BOUNDS: CAFE_BOUNDS, START: CAFE_START, SEATS: CAFE_SEATS, TABLES: CAFE_TABLES, BOARD: CAFE_BOARD, FLOOR_PARTS: CAFE_FLOOR_PARTS, TABLE_CELL: CAFE_GRID, PLAYER_R: CAFE_PLAYER_R },
         wrapWords: wrapWords,
         cafeBoardHit: cafeBoardHit,
         cafeHits: cafeHits,
