@@ -100,7 +100,12 @@
     nextTicketNo: 1,
     signboardImg: '',
     /* v3.4 · 외관 작은 입간판(칠판 프레임) 문구 — 빈값이면 기본 'HAPPY DAY' */
-    signboardText: ''
+    signboardText: '',
+    /* v4.0 · 카페 한가운데 유튜브 스크린 / BGM — 관리(⚙) → 전시·티켓에서 설정 (빈값이면 대기 화면) */
+    youtubeUrl: '',
+    youtubeTitle: '',
+    youtubeId: '',
+    youtubeKind: ''
   };
   var SIGN_TEXT_FALLBACK = 'HAPPY DAY';
   /* v3.1 · '생일 카페' → '기념 카페' 로 기본값이 바뀐 문구들 (저장된 값이 옛 기본값이면 새 기본값으로 마이그레이션) */
@@ -561,7 +566,9 @@
     /* v3.8 · 케이크 & GUEST BOARD 세트를 왼쪽(기존 g/h 자리)으로 이동 — 파츠 (210,1058,220×203) / (464,1078,190×166), 세트 중심 x=432 */
     { x: 214,  y: 1078, w: 214, h: 182, name: 'cake' },             /* 2단 케이크 (왼쪽) */
     { x: 466,  y: 1082, w: 186, h: 162, name: 'guestbook-board' },  /* GUEST BOARD (케이크 오른쪽 한 세트) */
-    { x: 688,  y: 560,  w: 224, h: 144, name: 'standee' },
+    /* v4.0 · 등신대는 예절샷 포토존 왼쪽 옆으로 이동 · 기존 자리(카페 가운데)엔 유튜브 스크린 TV */
+    { x: 988,  y: 1086, w: 224, h: 144, name: 'standee' },
+    { x: 688,  y: 528,  w: 224, h: 176, name: 'youtube' },
     /* v3.5 · 풍선 스탠드 — 케이크 왼쪽 통로 막던 풍선 제거, 동선을 막지 않는 벽면/코너/포토존 옆으로 이동 */
     { x: 554,  y: 300,  w: 76,  h: 108, name: 'balloon-top-l' },      /* 갤러리 위 왼쪽(카운터 오른쪽 옆) */
     { x: 1178, y: 300,  w: 70,  h: 104, name: 'balloon-top-r' },      /* 갤러리 위 오른쪽(안내 칠판 옆) */
@@ -640,9 +647,14 @@
     { id: 'lucky', emoji: '🎁', name: '럭드 머신', short: '럭드 머신', label: '럭드 뽑기', x: 1352, y: 600, r: 100 },
     { id: 'gallery', emoji: '🖼️', name: '대형 전시 갤러리', short: '전시 갤러리', label: '벽면 전시 보기', x: 808, y: 360, r: 110 },
     { id: 'yejeol', emoji: '📸', name: '포토월', short: '포토월', label: '예절샷 찍기', x: 1424, y: 1304, r: 100 },
-    { id: 'standee', emoji: '🧍', name: '현우 & 나기 등신대', short: '등신대 존', label: '등신대랑 사진 찍기', x: 800, y: 812, r: 116 },
+    /* v4.0 · 카페 가운데 유튜브 스크린 (기존 등신대 자리) · 등신대는 예절샷 포토존 바로 옆(왼쪽)으로 이동 */
+    { id: 'youtube', emoji: '🎬', name: '유튜브 스크린', short: '유튜브 스크린', label: '영상 보기 · 음악 틀기', x: 800, y: 800, r: 120 },
+    { id: 'standee', emoji: '🧍', name: '현우 & 나기 등신대', short: '등신대 존', label: '등신대랑 사진 찍기', x: 1100, y: 1332, r: 110 },
     { id: 'guestbook', emoji: '🎂', name: '케이크 & 방명록', short: '케이크 · 방명록', label: '촛불 끄기 · 메모 남기기', x: 432, y: 1318, r: 112 }
   ];
+  /* v4.0 · 등신대 무대(예절샷 포토존 왼쪽 옆 · solid 988,1086,224×144 와 같은 풋프린트) · 중앙 유튜브 스크린 TV 박스(688,528,224×176) */
+  var CAFE_STANDEE = { cx: 1100, baseY: 1230, gap: 112 };
+  var CAFE_YT = { x: 688, y: 528, w: 224, h: 176 };
 
   /* ─────────────────────────────────────────────
      1. 상태 & 유틸리티
@@ -918,6 +930,12 @@
     out.signboardImg = normImg(m && m.signboardImg);
     /* v3.4 · 입간판 문구 (최대 20자 · 공백 정리 · 빈값이면 기본 문구 폴백) */
     out.signboardText = (m && typeof m.signboardText === 'string') ? m.signboardText.replace(/\s+/g, ' ').trim().slice(0, 20) : '';
+    /* v4.0 · 유튜브 스크린 설정 — 링크를 자동 파싱해 ID·종류 저장 (빈값/잘못된 링크면 비활성 대기 화면) */
+    out.youtubeUrl = (m && typeof m.youtubeUrl === 'string') ? m.youtubeUrl.trim().slice(0, 500) : '';
+    out.youtubeTitle = (m && typeof m.youtubeTitle === 'string') ? m.youtubeTitle.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+    var ytP0 = youtubeParse(out.youtubeUrl);
+    out.youtubeId = ytP0.ok ? (ytP0.videoId || ytP0.listId) : '';
+    out.youtubeKind = ytP0.ok ? ytP0.kind : '';
     /* v3.1 마이그레이션: 저장된 문구가 옛 기본값 그대로면 새 '기념 카페' 기본값으로 교체 */
     Object.keys(LEGACY_META_VALUES).forEach(function (k) {
       if (out[k] === LEGACY_META_VALUES[k]) out[k] = DEFAULT_META[k];
@@ -993,6 +1011,8 @@
   /* 화면 전환: entrance | invite | avatar | cafe */
   function showScreen(name) {
     if (themePopOpen) closeThemePop();
+    /* v4.0 · 카페 화면을 떠나면 유튜브 재생 정리 (모달·미니 플레이어 모두 종료) */
+    if (name !== 'cafe' && (yt.mode !== 'closed' || yt.iframe)) youtubeStop(true);
     state.screen = name;
     el('screen-entrance').classList.toggle('hidden', name !== 'entrance');
     el('screen-invite').classList.toggle('hidden', name !== 'invite');
@@ -2389,6 +2409,7 @@
 
   function goHome() {
     closeAllZoneModals();
+    if (yt.mode !== 'closed' || yt.iframe) youtubeStop(true);
     closeBubbleBar();
     if (cafe.sit) cafe.sit = null;
     state.tab = 'cafe';
@@ -2408,6 +2429,7 @@
   function openZoneModal(name) {
     if (!state.entered) return;
     if (name === 'standee') { openStandeePhoto(); return; }
+    if (name === 'youtube') { openYoutubeModal(); return; }
     var id = name + 'Modal';
     var modal = el(id);
     if (!modal) return;
@@ -4126,6 +4148,7 @@
     renderAdminPhotoBgs();
     updateUsage();
     renderTicketDesignForm();
+    renderAdminYoutube();
     switchAdminTab(state.adminTab || 'info');
     switchNpcSub(state.npcTab || 0);
     openModal(el('adminModal'));
@@ -6094,7 +6117,7 @@
   /* v3.1 · 지금 누를 수 있는 행동(구역 상호작용 · 앉기 · 앉아서 한마디) 결정 */
   function cafeActionState() {
     if (cafe.sit) return { type: 'bubble', label: '💬 한마디 띄우기' };
-    if (cafe.zone) return { type: 'zone', zone: cafe.zone, label: cafe.zone.emoji + ' ' + cafe.zone.label };
+    if (cafe.zone) return { type: 'zone', zone: cafe.zone, label: cafe.zone.emoji + ' ' + youtubeI18n(cafe.zone.label) };
     if (cafe.nearSeat) return { type: 'sit', label: '🪑 여기 앉기' };
     return null;
   }
@@ -6113,7 +6136,7 @@
       btn.style.animation = 'none'; void btn.offsetWidth; btn.style.animation = '';
       if (tag) {
         if (cafe.sit) { tag.textContent = '🪑 앉는 중 — 방향키나 바닥을 누르면 일어나요'; tag.classList.remove('hidden'); }
-        else if (act.type === 'zone') { tag.textContent = act.zone.emoji + ' ' + act.zone.name + ' 앞'; tag.classList.remove('hidden'); }
+        else if (act.type === 'zone') { tag.textContent = act.zone.emoji + ' ' + youtubeI18n(act.zone.name) + ' 앞'; tag.classList.remove('hidden'); }
         else { tag.textContent = '🪑 빈 좌석'; tag.classList.remove('hidden'); }
       }
       if (hint) hint.classList.add('hidden');
@@ -6480,6 +6503,10 @@
       pixBlob(ctx, x + 5.5, y + 2.5, 2.2, 2.2, P.out); pixBlob(ctx, x + 5.5, y + 2.5, 1.2, 1.2, P.cream);
       R(ctx, x + 3, y + 5, 5, 5, P.out); R(ctx, x + 4, y + 6, 3, 3, P.accentL);
       R(ctx, x + 3, y + 10, 2, 1, P.out); R(ctx, x + 6, y + 10, 2, 1, P.out);
+    } else if (id === 'youtube') {
+      R(ctx, x, y + 1, 11, 8, P.out); R(ctx, x + 1, y + 2, 9, 6, P.blueL);
+      R(ctx, x + 4, y + 3, 3, 4, P.accent); R(ctx, x + 4, y + 5, 3, 1, P.white);
+      R(ctx, x + 2, y + 9, 2, 2, P.out); R(ctx, x + 7, y + 9, 2, 2, P.out);
     } else {
       // cake
       R(ctx, x + 1, y + 5, 9, 5, P.out); R(ctx, x + 2, y + 6, 7, 3, P.accentL);
@@ -6837,6 +6864,141 @@
     ctx.restore();
   }
 
+  /* v4.0 · 등신대 무대 타원 스테이지 (예절샷 포토존 왼쪽 옆) — 기존 중앙 스테이지와 같은 모양 */
+  function drawStandeeStage(ctx, P, cx, baseY) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(74,53,56,0.18)'; ctx.beginPath(); ctx.ellipse(cx, baseY + 8, 124, 34, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = P.out; ctx.beginPath(); ctx.ellipse(cx, baseY, 116, 30, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = P.white; ctx.beginPath(); ctx.ellipse(cx, baseY - 2, 112, 27, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = P.accentXL; ctx.beginPath(); ctx.ellipse(cx, baseY - 2, 94, 20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = P.accentL; ctx.lineWidth = 3; ctx.setLineDash([10, 8]);
+    ctx.beginPath(); ctx.ellipse(cx, baseY - 2, 102, 23, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  /* v4.0 · 카페 한가운데 유튜브 스크린(도트 감성 미니 시어터 TV)
+     · CAFE_YT (688,528,224×176) 충돌 박스와 같은 풋프린트 · 색은 현재 테마 팔레트(P)
+     · 링크가 등록되면 켜진 화면(커튼·재생 버튼·별), 재생 중이면 이퀄라이저가 살아남 · 빈값이면 STANDBY */
+  function drawYoutubeScreen(ctx, P, t, theme) {
+    var info = youtubeInfo();
+    var active = !!info;
+    var playing = active && yt.mode !== 'closed';
+    var X = CAFE_YT.x, Y = CAFE_YT.y, W = CAFE_YT.w, H = CAFE_YT.h;
+    var cx = X + W / 2;
+    ctx.save();
+    /* 바닥 그림자 + 러그 */
+    ctx.fillStyle = 'rgba(74,53,56,0.18)'; ctx.beginPath(); ctx.ellipse(cx, Y + H - 3, 120, 20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = P.out; ctx.beginPath(); ctx.ellipse(cx, Y + H - 5, 114, 16, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = P.accentXL; ctx.beginPath(); ctx.ellipse(cx, Y + H - 5, 107, 13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = P.accentL; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+    ctx.beginPath(); ctx.ellipse(cx, Y + H - 5, 96, 10, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    /* 나무 받침 (다리 2개 + 발판) */
+    ctx.fillStyle = P.out;
+    rr(ctx, 720, 660, 38, 34, 7); ctx.fill();
+    rr(ctx, 842, 660, 38, 34, 7); ctx.fill();
+    rr(ctx, 700, 688, 200, 17, 7); ctx.fill();
+    ctx.fillStyle = P.wood; rr(ctx, 724, 664, 30, 26, 4); ctx.fill(); rr(ctx, 846, 664, 30, 26, 4); ctx.fill();
+    ctx.fillStyle = P.woodHi; rr(ctx, 705, 692, 190, 4, 2); ctx.fill();
+    ctx.fillStyle = P.woodD; rr(ctx, 705, 699, 190, 3, 1.5); ctx.fill();
+    /* TV 몸체 */
+    ctx.fillStyle = P.out; rr(ctx, X - 2, Y - 2, W + 4, 144, 16); ctx.fill();
+    ctx.fillStyle = P.cream; rr(ctx, X + 2, Y + 2, W - 4, 136, 11); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'; rr(ctx, X + 10, Y + 6, W - 20, 3.5, 2); ctx.fill();
+    /* 화면 테두리(베젤) + 스크린 */
+    ctx.fillStyle = '#3A2E35'; rr(ctx, X + 12, Y + 12, 200, 112, 8); ctx.fill();
+    var sx0 = X + 16, sy0 = Y + 16, sw = 192, sh = 104;
+    ctx.save();
+    rr(ctx, sx0, sy0, sw, sh, 4); ctx.clip();
+    var g = ctx.createLinearGradient(sx0, sy0, sx0 + sw, sy0 + sh);
+    if (active) {
+      g.addColorStop(0, P.blueL); g.addColorStop(0.55, P.accentTint); g.addColorStop(1, P.accentL);
+    } else {
+      g.addColorStop(0, '#3F3646'); g.addColorStop(1, '#5C4F64');
+    }
+    ctx.fillStyle = g; ctx.fillRect(sx0, sy0, sw, sh);
+    /* 스캔라인 */
+    ctx.fillStyle = active ? 'rgba(74,53,56,0.06)' : 'rgba(255,255,255,0.05)';
+    for (var ly = sy0 + 3; ly < sy0 + sh; ly += 6) ctx.fillRect(sx0, ly, sw, 2);
+    if (active) {
+      /* 무대 커튼 (양쪽) */
+      for (var side = 0; side < 2; side++) {
+        var cw = 24, cxx = side ? sx0 + sw - cw : sx0;
+        ctx.fillStyle = P.accent; ctx.fillRect(cxx, sy0, cw, sh);
+        ctx.fillStyle = P.accentD;
+        for (var f = 0; f < 3; f++) ctx.fillRect(cxx + 4 + f * 8, sy0, 2.5, sh);
+        ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(cxx, sy0, cw, 5);
+        ctx.fillStyle = P.accentD; ctx.fillRect(side ? cxx - 3 : cxx + cw - 1, sy0 + 8, 4, sh - 8);
+      }
+      /* 반짝 별 */
+      for (var k = 0; k < 5; k++) {
+        var tw = 0.5 + 0.5 * Math.sin(t * 2.6 + k * 1.7);
+        drawStar4World(ctx, sx0 + 36 + ((k * 31) % (sw - 72)), sy0 + 16 + ((k * 23) % 26), 3 + tw * 2.4, P.yellow, k * 0.5);
+      }
+    }
+    /* 가운데 재생 버튼 (활성: 또렷 · 대기: 흐리게) */
+    var pcx = cx, pcy = sy0 + sh / 2 - 2, pr = 21;
+    ctx.globalAlpha = active ? 1 : 0.5;
+    ctx.fillStyle = 'rgba(255,255,255,0.93)'; ctx.beginPath(); ctx.arc(pcx, pcy, pr, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = active ? P.accent : '#FFFFFF'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(pcx, pcy, pr, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = active ? P.accentD : '#FFFFFF';
+    ctx.beginPath(); ctx.moveTo(pcx - 6, pcy - 10); ctx.lineTo(pcx + 12, pcy); ctx.lineTo(pcx - 6, pcy + 10); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1;
+    /* 화면 아래: 재생 중이면 이퀄라이저 · 링크 없으면 STANDBY */
+    if (playing) {
+      for (var e = 0; e < 4; e++) {
+        var bh = 5 + Math.abs(Math.sin(t * 5.2 + e * 1.1)) * 11;
+        ctx.fillStyle = P.accentD; ctx.fillRect(pcx - 24 + e * 13, sy0 + sh - 7 - bh, 7, bh);
+      }
+    } else if (!active) {
+      ctx.fillStyle = 'rgba(255,255,255,0.72)'; ctx.font = '800 11px ' + PIXF9; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('STANDBY', pcx, sy0 + sh - 12);
+    }
+    /* 유리 반사 */
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.beginPath(); ctx.moveTo(sx0, sy0); ctx.lineTo(sx0 + 66, sy0); ctx.lineTo(sx0 + 22, sy0 + sh); ctx.lineTo(sx0, sy0 + sh); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    /* 베젤 아래 장식: 스피커 점 · 하트 · 다이얼 · 전원 LED */
+    ctx.fillStyle = P.accentD;
+    for (var d = 0; d < 5; d++) { ctx.beginPath(); ctx.arc(716 + d * 8, 657, 2.2, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = P.accent; heartPath(ctx, cx, 657, 6); ctx.fill();
+    ctx.fillStyle = P.out; ctx.beginPath(); ctx.arc(866, 657, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = P.blueL; ctx.beginPath(); ctx.arc(866, 657, 3, 0, Math.PI * 2); ctx.fill();
+    var ledOn = !active ? (0.35 + 0.35 * Math.sin(t * 2.2)) : (playing ? (0.65 + 0.35 * Math.sin(t * 5)) : 0.85);
+    ctx.fillStyle = active ? (playing ? '#7DE08F' : '#FFE38A') : '#B9A9B4';
+    ctx.globalAlpha = Math.max(0.25, ledOn);
+    ctx.beginPath(); ctx.arc(884, 657, 3.4, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+    /* 마퀴(제목 라벨) 판 — TV 위 작은 시어터 간판 */
+    var mqW = 208, mqH = 34, mqX = cx - mqW / 2, mqY = Y - 44;
+    ctx.fillStyle = 'rgba(74,53,56,0.20)'; rr(ctx, mqX + 4, mqY + 5, mqW, mqH, 10); ctx.fill();
+    ctx.fillStyle = P.out; rr(ctx, mqX - 3, mqY - 3, mqW + 6, mqH + 6, 12); ctx.fill();
+    ctx.fillStyle = active ? P.accent : P.inkSoft; rr(ctx, mqX, mqY, mqW, mqH, 9); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.22)'; rr(ctx, mqX + 4, mqY + 3, mqW - 8, 4, 2); ctx.fill();
+    for (var bi = 0; bi < 3; bi++) {
+      var glow = 0.55 + 0.45 * Math.sin(t * 4 + bi * 1.3);
+      ctx.fillStyle = 'rgba(255,233,168,' + (active ? (0.5 + 0.5 * glow).toFixed(2) : '0.42') + ')';
+      ctx.beginPath(); ctx.arc(mqX + 10 + bi * 6.5, mqY + mqH / 2, 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(mqX + mqW - 10 - bi * 6.5, mqY + mqH / 2, 2.4, 0, Math.PI * 2); ctx.fill();
+    }
+    var title = youtubeTitleText();
+    var maxW = mqW - 56;
+    var tsz = 19;
+    ctx.font = '800 ' + tsz + 'px ' + PIXF; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    while (tsz > 8 && ctx.measureText(title).width > maxW) { tsz -= 1; ctx.font = '800 ' + tsz + 'px ' + PIXF; }
+    if (ctx.measureText(title).width > maxW) {
+      var tt = title;
+      while (tt.length > 1 && ctx.measureText(tt + '…').width > maxW) tt = tt.slice(0, -1);
+      title = tt + '…';
+    }
+    ctx.fillStyle = active ? '#FFFFFF' : '#FFF3E4';
+    ctx.fillText(title, cx, mqY + mqH / 2 + 1);
+    /* 간판을 TV 위에 고정하는 짧은 기둥 2개 */
+    ctx.fillStyle = P.out; ctx.fillRect(724, mqY + mqH - 2, 8, 14); ctx.fillRect(868, mqY + mqH - 2, 8, 14);
+    ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  }
+
   /* 엔티티 아래: 손그림 배경·벽면·바닥 파츠·오버레이 */
   function drawCafeHandScene(ctx, P, t) {
     var theme = currentTheme();
@@ -6849,15 +7011,9 @@
     drawPart(ctx, CAFE_WALL.window.name, CAFE_WALL.window.x, CAFE_WALL.window.y, CAFE_WALL.window.w, CAFE_WALL.window.h, theme, { noShadow: true });
     drawPart(ctx, CAFE_WALL.chalk.name, CAFE_WALL.chalk.x, CAFE_WALL.chalk.y, CAFE_WALL.chalk.w, CAFE_WALL.chalk.h, theme, { noShadow: true });
     drawNoticeChalkText(ctx, P, theme);
-    // ── 등신대 무대 (부드러운 타원 스테이지)
-    ctx.save();
-    ctx.fillStyle = 'rgba(74,53,56,0.18)'; ctx.beginPath(); ctx.ellipse(800, 712, 124, 34, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = P.out; ctx.beginPath(); ctx.ellipse(800, 704, 116, 30, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = P.white; ctx.beginPath(); ctx.ellipse(800, 702, 112, 27, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = P.accentXL; ctx.beginPath(); ctx.ellipse(800, 702, 94, 20, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = P.accentL; ctx.lineWidth = 3; ctx.setLineDash([10, 8]);
-    ctx.beginPath(); ctx.ellipse(800, 702, 102, 23, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
+    // ── v4.0 · 중앙 유튜브 스크린(기존 등신대 자리) + 예절샷 포토존 옆 등신대 무대
+    drawStandeeStage(ctx, P, CAFE_STANDEE.cx, CAFE_STANDEE.baseY);
+    drawYoutubeScreen(ctx, P, t, theme);
     // ── 포토존 아치 안쪽 배경 (파츠보다 먼저 — 투명 개구부로 보임)
     drawPhotoZoneBackdrop(ctx, P, t, theme);
     // ── 바닥 파츠
@@ -7244,12 +7400,14 @@
     // 2.5) v3.4 손그림 벽면·파츠 13종·케이크·방명록 보드 오버레이
     drawCafeHandScene(ctx, P, t);
     // 3) 엔티티 (발 y 정렬) — v3.2 · 1명 모드면 등신대도 캐릭터 1만 중앙에 크게
+    // v4.0 · 등신대 무대는 예절샷 포토존 옆(CAFE_STANDEE)으로 이동
     var ents = [];
+    var sdy = CAFE_STANDEE.baseY, sdx = CAFE_STANDEE.gap / 2, sdcx = CAFE_STANDEE.cx;
     if (charCount() === 1) {
-      ents.push({ y: 704, kind: 'standee', idx: 0, x: 800, single: true });
+      ents.push({ y: sdy, kind: 'standee', idx: 0, x: sdcx, single: true });
     } else {
-      ents.push({ y: 704, kind: 'standee', idx: 0, x: 744 });
-      ents.push({ y: 704, kind: 'standee', idx: 1, x: 856 });
+      ents.push({ y: sdy, kind: 'standee', idx: 0, x: sdcx - sdx });
+      ents.push({ y: sdy, kind: 'standee', idx: 1, x: sdcx + sdx });
     }
     cafe.npcs.forEach(function (n) { ents.push({ y: n.y, kind: 'npc', npc: n }); });
     ents.push({ y: cafe.player.y, kind: 'player' });
@@ -7427,6 +7585,13 @@
         openZoneModal('guestbook');
         return;
       }
+      /* v4.0 · 중앙 유튜브 스크린을 누르면 바로 유튜브 모달 오픈 */
+      if (cafeYoutubeHit(x, y)) {
+        if (cafe.sit) standUpFromSeat();
+        cafe.path = []; cafe.pathGoal = null;
+        openZoneModal('youtube');
+        return;
+      }
       /* v3.1 · 앉아 있다가 바닥을 누르면 일어나서 그쪽으로 걸어감 */
       if (cafe.sit) standUpFromSeat();
       var txx = clamp(x, CAFE_BOUNDS.x0 + CAFE_PLAYER_R, CAFE_BOUNDS.x1 - CAFE_PLAYER_R);
@@ -7541,6 +7706,393 @@
     window.addEventListener('resize', function () {
       if (state.screen === 'cafe' && state.entered) { cafeEnsureSize(); drawCafe(); }
     });
+  }
+
+  /* ─────────────────────────────────────────────
+     15.5 v4.0 · 중앙 유튜브 스크린 / BGM
+     · 관리(⚙) → 전시·티켓 「🎬 유튜브 스크린 / BGM」에서 링크·제목 저장 (meta.youtubeUrl / youtubeTitle / youtubeId / youtubeKind)
+     · 방문자: 스크린 클릭 또는 구역 버튼 → 큰 모달(youtube-nocookie embed) → 🎵 미니 플레이어(BGM) 전환 · 모달 열기 · ✕ 끄기
+     · 재생 컨테이너(#ytPlayerShell)를 모달 위에 띄웠다가(modal-mode) 좌하단 미니 바로 도킹(mini-mode)해
+       iframe을 옮기지 않고 재생을 이어 간다.
+     ───────────────────────────────────────────── */
+  var YT_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+  var YT_LIST_RE = /^[A-Za-z0-9_-]{10,80}$/;
+  var yt = { mode: 'closed', miniCollapsed: true, iframe: null, loadedUrl: '', raf: 0 };
+
+  function youtubeI18n(s) {
+    return (window.SaengkaI18N && window.SaengkaI18N.t) ? window.SaengkaI18N.t(s) : s;
+  }
+
+  /* 유튜브 URL 파서 — watch?v= · youtu.be/ · shorts/ · live/ · embed/ · playlist?list= 지원
+     (프로토콜 없는 링크도 허용 · youtu.be / m. / music. / nocookie 도메인 · t=·start= 시작 시간 인식) */
+  function youtubeParse(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return { ok: false, reason: 'empty' };
+    /* 임베드 소스(<iframe src="...">)를 통째로 붙여 넣은 경우 안의 src만 추출 */
+    var ifr = /<iframe[^>]*\bsrc\s*=\s*["']([^"']+)["']/i.exec(s);
+    if (ifr) s = ifr[1].replace(/&amp;/g, '&').trim();
+    if (s.length > 500) return { ok: false, reason: 'invalid' };
+    var withProto = /^https?:\/\//i.test(s) ? s : ('https://' + s.replace(/^\/+/, ''));
+    var u;
+    try { u = new URL(withProto); } catch (e) { return { ok: false, reason: 'invalid' }; }
+    var host = String(u.hostname || '').toLowerCase().replace(/^www\./, '');
+    var path = u.pathname || '/';
+    var videoId = '', listId = '', kind = '';
+    if (host === 'youtu.be') {
+      var mShort = /^\/([A-Za-z0-9_-]{11})(?:\/|$)/.exec(path);
+      if (mShort) { videoId = mShort[1]; kind = 'video'; }
+    } else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com' || host === 'youtube-nocookie.com') {
+      if (path === '/watch' || path === '/watch/') {
+        var v = u.searchParams.get('v') || '';
+        var l = u.searchParams.get('list') || '';
+        if (YT_ID_RE.test(v)) { videoId = v; kind = 'video'; }
+        if (l && YT_LIST_RE.test(l)) listId = l;
+        if (!videoId && listId) kind = 'playlist';
+      } else if (/^\/playlist\/?$/.test(path)) {
+        var pl = u.searchParams.get('list') || '';
+        if (pl && YT_LIST_RE.test(pl)) { listId = pl; kind = 'playlist'; }
+      } else {
+        var mE = /^\/(shorts|live|embed|v)\/([A-Za-z0-9_-]{11})(?:\/|$)/.exec(path);
+        if (mE) {
+          videoId = mE[2];
+          kind = mE[1] === 'shorts' ? 'shorts' : 'video';
+          if (mE[1] === 'embed') {
+            var el2 = u.searchParams.get('list') || '';
+            if (el2 && YT_LIST_RE.test(el2)) listId = el2;
+          }
+        }
+      }
+    }
+    if (!videoId && !listId) return { ok: false, reason: 'invalid' };
+    var start = 0;
+    var tRaw = u.searchParams.get('t') || u.searchParams.get('start') || '';
+    if (tRaw) {
+      var mT = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(tRaw);
+      if (mT && (mT[1] || mT[2] || mT[3])) start = (Number(mT[1] || 0) * 3600) + (Number(mT[2] || 0) * 60) + Number(mT[3] || 0);
+    }
+    var params = [];
+    if (listId) params.push('list=' + encodeURIComponent(listId));
+    if (start > 0) params.push('start=' + start);
+    params.push('playsinline=1');
+    params.push('rel=0');
+    var embedUrl, openUrl;
+    if (videoId) {
+      embedUrl = 'https://www.youtube-nocookie.com/embed/' + videoId + '?' + params.join('&');
+      openUrl = 'https://www.youtube.com/watch?v=' + videoId + (listId ? '&list=' + encodeURIComponent(listId) : '');
+    } else {
+      embedUrl = 'https://www.youtube-nocookie.com/embed/videoseries?' + params.join('&');
+      openUrl = 'https://www.youtube.com/playlist?list=' + encodeURIComponent(listId);
+    }
+    return { ok: true, kind: kind || 'video', videoId: videoId, listId: listId, start: start, embedUrl: embedUrl, openUrl: openUrl, normalized: withProto };
+  }
+  function youtubeInfo() {
+    var m = state.meta || DEFAULT_META;
+    var p = youtubeParse(m.youtubeUrl);
+    return p.ok ? p : null;
+  }
+  function youtubeTitleText() {
+    var m = state.meta || DEFAULT_META;
+    var ttl = (m.youtubeTitle || '').trim();
+    return ttl || youtubeI18n('유튜브 스크린');
+  }
+  /* 스크린 클릭 영역 (TV + 마퀴 간판 + 받침 주변 여유) */
+  function cafeYoutubeHit(x, y) {
+    return x >= CAFE_YT.x - 14 && x <= CAFE_YT.x + CAFE_YT.w + 14 && y >= CAFE_YT.y - 62 && y <= CAFE_YT.y + CAFE_YT.h + 14;
+  }
+
+  /* ── 방문자 재생 컨테이너 (iframe 1개를 모달 ↔ 미니 플레이어로 도킹) ── */
+  function youtubeEnsureIframe(info) {
+    var box = el('ytFrameBox');
+    if (!box) return null;
+    if (yt.iframe && yt.loadedUrl === info.embedUrl) return yt.iframe;
+    if (yt.iframe) youtubeDestroyIframe();
+    var f = document.createElement('iframe');
+    f.id = 'ytFrame';
+    f.className = 'yt-frame';
+    f.title = youtubeTitleText();
+    f.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+    f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    f.setAttribute('allowfullscreen', '');
+    f.setAttribute('loading', 'eager');
+    f.dataset.embedUrl = info.embedUrl;
+    f.src = info.embedUrl;
+    box.appendChild(f);
+    yt.iframe = f;
+    yt.loadedUrl = info.embedUrl;
+    return f;
+  }
+  function youtubeDestroyIframe() {
+    if (yt.iframe) {
+      try { yt.iframe.src = 'about:blank'; } catch (e) {}
+      if (yt.iframe.parentNode) yt.iframe.parentNode.removeChild(yt.iframe);
+    }
+    yt.iframe = null;
+    yt.loadedUrl = '';
+  }
+  function youtubeHideShell() {
+    var shell = el('ytPlayerShell');
+    if (!shell) return;
+    shell.classList.add('hidden');
+    shell.classList.remove('modal-mode', 'mini-mode', 'mini-collapsed');
+    shell.setAttribute('data-mode', 'closed');
+    shell.style.left = ''; shell.style.top = ''; shell.style.width = ''; shell.style.height = '';
+  }
+  function youtubeSyncShellToSlot() {
+    var shell = el('ytPlayerShell'), slot = el('youtubeStageSlot'), modal = el('youtubeModal');
+    if (!shell || !slot || !modal || modal.classList.contains('hidden') || yt.mode !== 'modal') return;
+    var r = slot.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    shell.style.left = Math.round(r.left) + 'px';
+    shell.style.top = Math.round(r.top) + 'px';
+    shell.style.width = Math.round(r.width) + 'px';
+    shell.style.height = Math.round(r.height) + 'px';
+  }
+  function youtubeModalLoop() {
+    if (yt.mode !== 'modal') { yt.raf = 0; return; }
+    youtubeSyncShellToSlot();
+    yt.raf = requestAnimationFrame(youtubeModalLoop);
+  }
+  function youtubeStartModalLoop() { if (!yt.raf) yt.raf = requestAnimationFrame(youtubeModalLoop); }
+  function youtubeStopModalLoop() { if (yt.raf) cancelAnimationFrame(yt.raf); yt.raf = 0; }
+
+  function renderYoutubeModal() {
+    var modal = el('youtubeModal'); if (!modal) return;
+    var info = youtubeInfo();
+    var title = youtubeTitleText();
+    var nowTxt = el('youtubeNowTitle'); if (nowTxt) nowTxt.textContent = title;
+    var empty = el('youtubeEmpty'); if (empty) empty.classList.toggle('hidden', !!info);
+    var stageWrap = el('youtubeStageWrap'); if (stageWrap) stageWrap.classList.toggle('hidden', !info);
+    var actions = el('youtubeActions'); if (actions) actions.classList.toggle('hidden', !info);
+    var notes = el('youtubeNotes'); if (notes) notes.classList.toggle('hidden', !info);
+    var link = el('youtubeOpenLink'); if (link && info) link.href = info.openUrl;
+    var chip = el('youtubeKindChip');
+    if (chip) chip.textContent = info ? (info.kind === 'playlist' ? 'PLAYLIST' : (info.kind === 'shorts' ? 'SHORTS' : 'VIDEO')) : 'STANDBY';
+    var miniBtn = el('youtubeMiniBtn');
+    if (miniBtn) miniBtn.disabled = !info;
+  }
+
+  function openYoutubeModal() {
+    if (!state.entered) return;
+    var modal = el('youtubeModal'); if (!modal) return;
+    closeAllZoneModals();
+    state.tab = 'youtube';
+    modal.classList.remove('hidden');
+    syncBodyLock();
+    cafe.keys = {}; cafe.joy.x = 0; cafe.joy.y = 0; cafe.path = []; cafe.pathGoal = null;
+    var sheet = modal.querySelector('.modal-sheet');
+    if (sheet) sheet.scrollTop = 0;
+    renderYoutubeModal();
+    var info = youtubeInfo();
+    var shell = el('ytPlayerShell');
+    if (!info) {
+      youtubeStopModalLoop();
+      if (yt.mode === 'modal') yt.mode = 'closed';
+      if (yt.mode !== 'mini') { youtubeDestroyIframe(); youtubeHideShell(); }
+      return;
+    }
+    if (shell) {
+      shell.classList.remove('hidden', 'mini-mode', 'mini-collapsed');
+      shell.classList.add('modal-mode');
+      shell.setAttribute('data-mode', 'modal');
+      shell.style.left = ''; shell.style.top = ''; shell.style.width = ''; shell.style.height = '';
+    }
+    youtubeEnsureIframe(info);
+    yt.mode = 'modal';
+    yt.miniCollapsed = true;
+    youtubeSyncShellToSlot();
+    youtubeStartModalLoop();
+  }
+
+  function closeYoutubeModal() {
+    var modal = el('youtubeModal');
+    if (modal && !modal.classList.contains('hidden')) modal.classList.add('hidden');
+    youtubeStopModalLoop();
+    var wasModal = yt.mode === 'modal';
+    if (wasModal) { yt.mode = 'closed'; youtubeDestroyIframe(); youtubeHideShell(); }
+    state.tab = 'cafe';
+    syncBodyLock();
+    updateCafeHeader();
+    if (state.screen === 'cafe' && state.entered) {
+      cafe.lastT = performance.now();
+      cafeEnsureSize();
+      cafe._uiKey = '';
+      cafeSyncZoneUi();
+      drawCafe();
+      drawMinimap();
+    }
+  }
+
+  function updateYoutubeMini() {
+    var shell = el('ytPlayerShell'); if (!shell) return;
+    var tEl = el('ytMiniTitle'); if (tEl) tEl.textContent = youtubeTitleText();
+    var tog = el('ytMiniToggleBtn');
+    if (tog) {
+      tog.textContent = yt.miniCollapsed ? '펼치기' : '접기';
+      tog.setAttribute('aria-expanded', yt.miniCollapsed ? 'false' : 'true');
+    }
+    shell.classList.toggle('mini-collapsed', !!yt.miniCollapsed);
+  }
+
+  /* 모달 → 🎵 미니 플레이어(BGM 모드): 모달만 닫고 같은 iframe을 좌하단 미니 바에 그대로 유지 */
+  function youtubeToMini() {
+    var info = youtubeInfo();
+    if (!info) return;
+    var modal = el('youtubeModal');
+    if (modal) modal.classList.add('hidden');
+    youtubeStopModalLoop();
+    var shell = el('ytPlayerShell');
+    if (!shell) return;
+    youtubeEnsureIframe(info);
+    yt.mode = 'mini';
+    yt.miniCollapsed = true;
+    shell.classList.remove('hidden', 'modal-mode');
+    shell.classList.add('mini-mode', 'mini-collapsed');
+    shell.setAttribute('data-mode', 'mini');
+    shell.style.left = ''; shell.style.top = ''; shell.style.width = ''; shell.style.height = '';
+    updateYoutubeMini();
+    state.tab = 'cafe';
+    syncBodyLock();
+    updateCafeHeader();
+    if (state.screen === 'cafe' && state.entered) {
+      cafe.lastT = performance.now();
+      cafeEnsureSize();
+      cafe._uiKey = '';
+      cafeSyncZoneUi();
+      drawCafe();
+      drawMinimap();
+    }
+    toast('미니 플레이어로 틀었어요! 카페를 걸어 다니며 들을 수 있어요 ♡');
+  }
+  function youtubeToggleMiniExpand() {
+    if (yt.mode !== 'mini') return;
+    yt.miniCollapsed = !yt.miniCollapsed;
+    updateYoutubeMini();
+  }
+  /* 미니 플레이어에서 모달 다시 열기 — iframe은 그대로 두고 재생 컨테이너를 모달 위로 */
+  function youtubeReopenModal() {
+    openYoutubeModal();
+  }
+  /* ✕ 끄기 / 카페 이탈 — iframe 완전 제거 */
+  function youtubeStop(quiet) {
+    youtubeStopModalLoop();
+    var modal = el('youtubeModal');
+    var wasOpen = false;
+    if (modal && !modal.classList.contains('hidden')) { modal.classList.add('hidden'); wasOpen = true; }
+    var wasClosed = yt.mode === 'closed' && !yt.iframe;
+    yt.mode = 'closed';
+    yt.miniCollapsed = true;
+    youtubeDestroyIframe();
+    youtubeHideShell();
+    if (wasOpen) {
+      state.tab = 'cafe';
+      syncBodyLock();
+      if (state.screen === 'cafe' && state.entered) { cafe._uiKey = ''; cafeSyncZoneUi(); }
+    }
+    if (state.screen === 'cafe' && state.entered) drawCafe();
+    if (!quiet && !wasClosed) toast('유튜브 스크린을 껐어요.');
+  }
+
+  /* ── 관리(⚙) → 전시·티켓 「🎬 유튜브 스크린 / BGM」 ── */
+  function youtubeAdminPreview() {
+    var box = el('youtubeUrlPreview'); if (!box) return { ok: false, reason: 'empty' };
+    var inp = el('fYoutubeUrl');
+    var raw = (inp && inp.value) || '';
+    var out = el('youtubeEmbedOut');
+    var p = youtubeParse(raw);
+    if (!raw.trim()) {
+      box.className = 'yt-admin-preview idle';
+      box.textContent = '링크를 붙여 넣으면 여기에 미리보기가 나와요.';
+      if (out) { out.textContent = ''; out.classList.add('hidden'); }
+      var sb0 = el('saveYoutubeBtn'); if (sb0) sb0.dataset.valid = '';
+      return p;
+    }
+    if (!p.ok) {
+      box.className = 'yt-admin-preview err';
+      box.textContent = '⚠️ 유튜브 링크를 찾지 못했어요. youtube.com/watch?v=… · youtu.be/… · shorts/… · playlist?list=… 형태를 붙여 넣어 주세요.';
+      if (out) { out.textContent = ''; out.classList.add('hidden'); }
+      var sb1 = el('saveYoutubeBtn'); if (sb1) sb1.dataset.valid = '0';
+      return p;
+    }
+    box.className = 'yt-admin-preview ok';
+    box.textContent = '✅ 유튜브 링크 확인 완료! 저장하면 카페 가운데 스크린에 바로 반영돼요.';
+    if (out) {
+      out.classList.remove('hidden');
+      out.textContent = (p.kind === 'playlist' ? 'PLAYLIST' : (p.kind === 'shorts' ? 'SHORTS' : 'VIDEO')) + ' · ' + (p.videoId || p.listId) + '\n' + p.embedUrl;
+    }
+    var sb2 = el('saveYoutubeBtn'); if (sb2) sb2.dataset.valid = '1';
+    return p;
+  }
+  function renderAdminYoutube() {
+    var m = state.meta || DEFAULT_META;
+    var u = el('fYoutubeUrl'), tt = el('fYoutubeTitle');
+    if (u) u.value = m.youtubeUrl || '';
+    if (tt) tt.value = m.youtubeTitle || '';
+    youtubeAdminPreview();
+  }
+  function youtubeAfterSettingChange() {
+    var info = youtubeInfo();
+    if (yt.mode === 'modal') {
+      renderYoutubeModal();
+      if (!info) closeYoutubeModal();
+      else { youtubeEnsureIframe(info); youtubeSyncShellToSlot(); }
+    } else if (yt.mode === 'mini') {
+      if (!info) youtubeStop(true);
+      else { youtubeEnsureIframe(info); updateYoutubeMini(); }
+    }
+    if (state.screen === 'cafe' && state.entered) drawCafe();
+  }
+  function saveYoutubeSetting() {
+    var m = state.meta;
+    var raw = ((el('fYoutubeUrl') && el('fYoutubeUrl').value) || '').trim();
+    var p = youtubeParse(raw);
+    if (!p.ok) {
+      youtubeAdminPreview();
+      toast('유튜브 링크를 확인해 주세요. watch?v= · youtu.be/ · shorts/ · playlist?list= 형태만 받을 수 있어요.');
+      return false;
+    }
+    m.youtubeUrl = raw.slice(0, 500);
+    m.youtubeId = p.videoId || p.listId;
+    m.youtubeKind = p.kind;
+    m.youtubeTitle = String((el('fYoutubeTitle') && el('fYoutubeTitle').value) || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    saveMetaNow();
+    youtubeAdminPreview();
+    youtubeAfterSettingChange();
+    toast('유튜브 스크린을 저장했어요! 카페 가운데 스크린에 반영됐어요 ♡');
+    return true;
+  }
+  function clearYoutubeSetting() {
+    var m = state.meta;
+    m.youtubeUrl = ''; m.youtubeId = ''; m.youtubeKind = ''; m.youtubeTitle = '';
+    saveMetaNow();
+    var u = el('fYoutubeUrl'), tt = el('fYoutubeTitle');
+    if (u) u.value = '';
+    if (tt) tt.value = '';
+    youtubeAdminPreview();
+    youtubeAfterSettingChange();
+    toast('유튜브 스크린을 비웠어요. 대기 화면으로 돌아갔어요.');
+  }
+
+  function bindYoutubeEvents() {
+    var modal = el('youtubeModal');
+    if (modal) {
+      modal.addEventListener('click', function (e) { if (e.target === modal) closeYoutubeModal(); });
+      $$('[data-close-modal="youtubeModal"]', modal).forEach(function (b) { b.addEventListener('click', closeYoutubeModal); });
+    }
+    var miniBtn = el('youtubeMiniBtn'); if (miniBtn) miniBtn.addEventListener('click', youtubeToMini);
+    var tog = el('ytMiniToggleBtn'); if (tog) tog.addEventListener('click', youtubeToggleMiniExpand);
+    var openBtn = el('ytMiniOpenBtn'); if (openBtn) openBtn.addEventListener('click', youtubeReopenModal);
+    var closeBtn = el('ytMiniCloseBtn'); if (closeBtn) closeBtn.addEventListener('click', function () { youtubeStop(false); });
+    var url = el('fYoutubeUrl');
+    if (url) {
+      url.addEventListener('input', youtubeAdminPreview);
+      url.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); saveYoutubeSetting(); } });
+    }
+    var sv = el('saveYoutubeBtn'); if (sv) sv.addEventListener('click', saveYoutubeSetting);
+    var cl = el('clearYoutubeBtn'); if (cl) cl.addEventListener('click', clearYoutubeSetting);
+    /* 모달 시트 스크롤 · 창 크기 변경 때도 재생 컨테이너를 슬롯에 계속 맞춤 */
+    var ysheet = modal && modal.querySelector('.modal-sheet');
+    if (ysheet) ysheet.addEventListener('scroll', youtubeSyncShellToSlot);
+    window.addEventListener('resize', function () { if (yt.mode === 'modal') youtubeSyncShellToSlot(); });
   }
 
   /* ─────────────────────────────────────────────
@@ -8407,6 +8959,8 @@
 
     // 구역 모달
     bindZoneModals();
+    // v4.0 · 유튜브 스크린 모달 · 미니 플레이어 · 관리 설정
+    bindYoutubeEvents();
 
     // 라이트박스
     el('lbCloseBtn').addEventListener('click', closeLightbox);
@@ -8437,7 +8991,8 @@
         return;
       }
       if (e.key === 'Escape') {
-        if (ZONE_MODAL_IDS.some(function (id) { return !el(id).classList.contains('hidden'); })) closeZoneModal();
+        if (el('youtubeModal') && !el('youtubeModal').classList.contains('hidden')) closeYoutubeModal();
+        else if (ZONE_MODAL_IDS.some(function (id) { return !el(id).classList.contains('hidden'); })) closeZoneModal();
         else if (!el('ticketModal').classList.contains('hidden')) closeTicketModal();
         else if (!el('adminModal').classList.contains('hidden')) closeAdmin();
         else if (!el('standeeModal').classList.contains('hidden')) closeModal(el('standeeModal'));
@@ -8578,6 +9133,8 @@
       updateTicketModalLabels();
       renderCookieOption(); updateOrderCta(); renderOrderPreview();
       updateCakeUi(); updateUsage();
+      if (yt.mode === 'mini') updateYoutubeMini();
+      if (yt.mode === 'modal') { renderYoutubeModal(); if (yt.iframe) yt.iframe.title = youtubeTitleText(); }
       if (state.screen === 'cafe' && state.entered) { cafe._uiKey = ''; cafeSyncZoneUi(); }
       if (themePopOpen) renderThemePopList();
     });
@@ -8747,7 +9304,23 @@
         sfThemeBuilding: sfThemeBuilding, sfThemeFrame: sfThemeFrame,
         orderPreview: orderPreview, renderOrderPreview: renderOrderPreview, updateOrderCta: updateOrderCta,
         previewPurchased: previewPurchased, PREVIEW_LOCK_MSG: PREVIEW_LOCK_MSG,
-        toggleThemePop: toggleThemePop, closeThemePop: closeThemePop, THEME_LABELS: THEME_LABELS
+        toggleThemePop: toggleThemePop, closeThemePop: closeThemePop, THEME_LABELS: THEME_LABELS,
+        /* v4.0 · 유튜브 스크린 / BGM */
+        CAFE_YT: CAFE_YT, CAFE_STANDEE: CAFE_STANDEE,
+        cafeYoutubeHit: cafeYoutubeHit,
+        youtubeParse: youtubeParse,
+        youtubeInfo: youtubeInfo,
+        youtubeTitleText: youtubeTitleText,
+        openYoutubeModal: openYoutubeModal,
+        closeYoutubeModal: closeYoutubeModal,
+        youtubeToMini: youtubeToMini,
+        youtubeReopenModal: youtubeReopenModal,
+        youtubeToggleMiniExpand: youtubeToggleMiniExpand,
+        youtubeStop: youtubeStop,
+        getYt: function () { return yt; },
+        saveYoutubeSetting: saveYoutubeSetting,
+        clearYoutubeSetting: clearYoutubeSetting,
+        renderAdminYoutube: renderAdminYoutube
       };
     } catch (err) {
       console.error('[saengka] 초기화 실패', err);

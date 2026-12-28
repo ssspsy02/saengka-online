@@ -1720,3 +1720,82 @@ canvas.goods-thumb { image-rendering: auto; }
   .nekonin-name { font-size: 7.5px; }
   .avatar-tab { font-size: 10px; padding: 8px 4px; }
 }
+
+/* ════════════════════════════════════════════
+   v4.0 · 중앙 유튜브 스크린 / BGM — 모달 플레이어 · 미니 플레이어 · 관리 미리보기
+   ════════════════════════════════════════════ */
+.youtube-sheet { max-width: 640px; }
+#youtubeEmpty { text-align: center; padding: 22px 10px 8px; }
+.youtube-empty-emoji { font-size: 34px; margin: 0 0 6px; line-height: 1; }
+.youtube-empty-title { font-family: var(--font-pix); font-size: 14px; font-weight: 800; color: var(--ink); margin: 0 0 8px; }
+.youtube-empty-desc { font-size: 11.5px; line-height: 1.6; color: var(--ink-soft); margin: 0 auto; max-width: 420px; word-break: keep-all; }
+
+.youtube-stage-wrap { margin: 0 0 8px; }
+.youtube-stage {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; background: #2a2228;
+  border: 3px solid var(--pix-out); box-shadow: 4px 4px 0 rgba(74, 53, 56, .35);
+  display: grid; place-items: center; overflow: hidden;
+}
+.youtube-stage-hint { font-size: 30px; color: rgba(255, 246, 234, .35); pointer-events: none; }
+.youtube-now { margin: 8px 0 10px; font-family: var(--font-pix9); font-size: 10.5px; font-weight: 800; color: var(--ink-soft); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.youtube-actions { display: flex; flex-direction: column; gap: 8px; margin: 0 0 10px; }
+.youtube-actions .btn { width: 100%; }
+.youtube-note { margin: 0 0 4px; font-size: 10.5px; font-weight: 700; color: var(--ink-soft); text-align: center; line-height: 1.5; word-break: keep-all; }
+.youtube-note2 { margin: 0; font-family: var(--font-pix9); font-size: 9px; font-weight: 700; color: var(--ink-soft); text-align: center; line-height: 1.5; word-break: keep-all; }
+
+/* 재생 컨테이너 — 모달 모드(모달 안 슬롯 위에 고정) */
+.yt-player-shell { position: fixed; }
+.yt-player-shell.hidden { display: none; }
+.yt-player-shell.modal-mode { z-index: 95; pointer-events: auto; }
+.yt-player-shell.modal-mode .yt-frame-box {
+  position: relative; width: 100%; height: 100%; background: #2a2228; border: 3px solid var(--pix-out);
+  box-shadow: 4px 4px 0 rgba(74, 53, 56, .35); overflow: hidden;
+}
+.yt-player-shell.modal-mode .yt-mini-bar { display: none; }
+.yt-frame-box .yt-frame { position: relative; z-index: 1; width: 100%; height: 100%; border: 0; display: block; background: #1d1719; }
+.yt-frame-fallback { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, #3c3240, #241d22); color: rgba(255, 246, 234, .3); font-size: 26px; pointer-events: none; }
+
+/* 미니 플레이어 모드 — 좌하단 · 도크(음료/쿠키·조이스틱·행동 버튼·말풍선 바)와 겹치지 않는 자리 */
+.yt-player-shell.mini-mode {
+  z-index: 88; left: 10px; bottom: calc(158px + env(safe-area-inset-bottom, 0px));
+  width: min(268px, calc(100vw - 140px));
+  display: flex; flex-direction: column; gap: 5px;
+}
+.yt-player-shell.mini-mode .yt-frame-box {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; background: #241d22;
+  border: 2.5px solid var(--pix-out); box-shadow: 3px 3px 0 rgba(74, 53, 56, .45); overflow: hidden;
+}
+.yt-player-shell.mini-mode.mini-collapsed .yt-frame-box { display: none; }
+.yt-player-shell.mini-mode .yt-mini-bar {
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  background: rgba(255, 246, 234, .97); border: 2.5px solid var(--pix-out);
+  box-shadow: 3px 3px 0 var(--pix-out); padding: 5px 6px;
+}
+.yt-mini-note { font-size: 11px; line-height: 1; flex: none; }
+.yt-mini-title { flex: 1 1 60px; min-width: 0; font-family: var(--font-pix9); font-size: 10px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yt-mini-btn {
+  appearance: none; cursor: pointer; flex: none; padding: 4px 6px;
+  font-family: var(--font-pix9); font-size: 9px; font-weight: 800; line-height: 1.2;
+  background: var(--card); color: var(--ink); border: 1.5px solid var(--pix-out);
+  box-shadow: 1.5px 1.5px 0 var(--pix-out); touch-action: manipulation; white-space: nowrap;
+}
+.yt-mini-btn:active { transform: translate(1px, 1px); box-shadow: none; }
+.yt-mini-btn.danger { background: var(--pink-deep); color: #fff; }
+@media (min-width: 820px) {
+  .yt-player-shell.mini-mode { left: 16px; bottom: calc(158px + env(safe-area-inset-bottom, 0px)); width: 300px; }
+}
+
+/* 관리 → 🎬 유튜브 스크린 / BGM 미리보기 */
+.yt-admin-preview {
+  margin: 0 0 10px; padding: 8px 10px; font-size: 11px; font-weight: 700; line-height: 1.5;
+  border: 2px solid var(--pix-out); background: var(--bg); color: var(--ink-soft); word-break: keep-all;
+}
+.yt-admin-preview.idle { color: var(--ink-soft); }
+.yt-admin-preview.ok { background: #E6F6EC; color: #2C7A52; border-color: #2C7A52; }
+.yt-admin-preview.err { background: #FDECEF; color: #B33A56; border-color: #B33A56; }
+.yt-embed-out {
+  margin: -4px 0 10px; padding: 7px 9px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.5px; line-height: 1.45; color: var(--ink); background: var(--bg);
+  border: 1.5px dashed var(--ink-soft); white-space: pre-wrap; word-break: break-all;
+}
+.yt-embed-out.hidden { display: none; }
