@@ -32,7 +32,11 @@
       <p class="entrance-revisit hidden" id="entranceRevisit"></p>
       <button id="enterBtn" class="btn btn-primary btn-big sf-enter-btn" type="button">🚪 카페 들어가기</button>
       <p class="sf-hint">문을 톡 눌러도 들어갈 수 있어요 ♡</p>
-      <p class="sf-foot">HYUNWOO ♡ NAGI · ONLINE SAENGKA · v3.6</p>
+      <p class="sf-foot">HYUNWOO ♡ NAGI · ONLINE SAENGKA · v3.7</p>
+      <p class="sf-credits">
+        <span>Character: <a href="https://pipoya.net/" target="_blank" rel="noopener noreferrer">ぴぽや (Pipoya)</a> · PIPOYA FREE RPG Character Sprites NEKONIN</span><br>
+        <span>Background: <a href="https://ahihipro.itch.io/" target="_blank" rel="noopener noreferrer">ahihipro</a> · Pastel Cozy Cafe, Bakery &amp; Boba Shop Interior Tileset (Free Sample)</span>
+      </p>
     </div>
   </section>
 
@@ -74,6 +78,10 @@
         <span class="invite-host" id="inviteHost">주최 · 현나 기념 카페 준비위원회</span>
       </div>
       <p class="entrance-revisit hidden" id="inviteRevisit"></p>
+      <div class="invite-avatar hidden" id="inviteAvatar" aria-label="내 캐릭터">
+        <canvas id="inviteAvatarCanvas" width="72" height="72" aria-hidden="true"></canvas>
+        <span class="invite-avatar-label">내 캐릭터</span>
+      </div>
       <div class="invite-actions">
         <button id="inviteTicketBtn" class="btn btn-ghost" type="button">🎟 티켓 확인하기</button>
         <button id="inviteEnterBtn" class="btn btn-primary btn-big" type="button">캐릭터 꾸미고 입장 →</button>
@@ -82,18 +90,18 @@
     </div>
   </section>
 
-  <!-- ══════════ 3. 내 동물 아바타 꾸미기 ══════════ -->
+  <!-- ══════════ 3. 내 캐릭터 아바타 꾸미기 (기존 동물 + 피포야 고양이·곰) ══════════ -->
   <section id="screen-avatar" class="avatar-screen hidden" aria-label="내 캐릭터 꾸미기">
     <div class="avatar-topbar">
       <button id="avatarBackBtn" class="btn btn-ghost small" type="button">← 초대장으로</button>
-      <span class="avatar-topbar-title">MY ANIMAL</span>
+      <span class="avatar-topbar-title">MY CHARACTER</span>
       <span class="avatar-topbar-spacer" aria-hidden="true"></span>
     </div>
     <div class="avatar-inner">
       <header class="avatar-head">
         <p class="eyebrow">DRESS UP</p>
         <h1>내 캐릭터 꾸미기</h1>
-        <p class="avatar-note">토끼 · 고양이 · 강아지 · 쥐 · 외계인 동글동글 동물 친구로 기념 카페를 걸어 다녀 보세요 ♡</p>
+        <p class="avatar-note">토끼 · 고양이 · 강아지 · 쥐 · 외계인 친구, 그리고 피포야 고양이·곰 32종과 함께 기념 카페를 걸어 다녀 보세요 ♡</p>
       </header>
 
       <div class="avatar-stage">
@@ -109,19 +117,29 @@
           <input id="avatarNick" class="text-input" type="text" maxlength="12" placeholder="예) 딸기우유" autocomplete="off">
         </label>
 
-        <div class="avatar-group">
+        <div class="avatar-tabs" role="tablist" aria-label="캐릭터 분류">
+          <button type="button" class="avatar-tab active" id="avatarTabAnimal" role="tab" aria-selected="true" aria-controls="grpSpecies">🐰 기존 동물</button>
+          <button type="button" class="avatar-tab" id="avatarTabNekonin" role="tab" aria-selected="false" aria-controls="grpNekonin">🐱 피포야 고양이·곰</button>
+        </div>
+        <div class="avatar-group" id="grpSpecies">
           <p class="mini-label">종류 <small>(5종)</small></p>
           <div class="chip-row" id="optSpecies" role="radiogroup" aria-label="동물 종류"></div>
         </div>
-        <div class="avatar-group">
+        <div class="avatar-group hidden" id="grpNekonin">
+          <p class="mini-label">피포야 캐릭터 <small>(32종)</small></p>
+          <div class="nekonin-grid" id="optNekonin" role="radiogroup" aria-label="피포야 고양이·곰 캐릭터"></div>
+          <p class="nekonin-note">마음에 드는 친구를 누르면 바로 적용돼요 · 피포야 캐릭터는 원본 색 그대로 ♡</p>
+          <p class="nekonin-credit">Character sprites by <a href="https://pipoya.net/" target="_blank" rel="noopener noreferrer">ぴぽや (Pipoya)</a> · PIPOYA FREE RPG Character Sprites NEKONIN</p>
+        </div>
+        <div class="avatar-group" id="grpBody">
           <p class="mini-label">몸 색 <small>(6종)</small></p>
           <div class="swatch-row" id="optBody" role="radiogroup" aria-label="몸 색"></div>
         </div>
-        <div class="avatar-group">
+        <div class="avatar-group" id="grpPoint">
           <p class="mini-label">귀 · 포인트 · 배 색 <small>(6종)</small></p>
           <div class="swatch-row" id="optPoint" role="radiogroup" aria-label="귀와 포인트 색"></div>
         </div>
-        <div class="avatar-group">
+        <div class="avatar-group" id="grpAcc">
           <p class="mini-label">악세사리 <small>(5종)</small></p>
           <div class="chip-row" id="optAcc" role="radiogroup" aria-label="악세사리"></div>
         </div>

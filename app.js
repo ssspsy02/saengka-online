@@ -1,7 +1,7 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 현우 ♡ 나기 온라인 기념 카페 — app.js  (v3.6 · 케이크/방명록 중앙 이동 · 좌석 10세트 · 주문 후 먹기/마시기 · 🎨테마/🌐언어 팝업 · 다국어)
+   🎂 현우 ♡ 나기 온라인 기념 카페 — app.js  (v3.7 · PIPOYA 고양이·곰 32종 아바타 · 출처 표기 · 환영 토스트 ♡ 줄바꿈 보정)
    순수 바닐라 JS · 외부 라이브러리 0 · 무료 0원
-   · 카페 외관(도트) → SSR 화이트 플래시 → 초대장 → 동물 아바타(도트 5종)
+   · 카페 외관(도트) → SSR 화이트 플래시 → 초대장 → 캐릭터 아바타(기존 동물 5종 + 피포야 고양이·곰 32종)
    · 풀스크린 + 카메라 추적 대형 카페 맵 (1600×1120 = 도트 400×280 @4x)
    · 현우·나기 NPC · 등신대 · 구역 모달 6곳 · 관리 모드
    ════════════════════════════════════════════════════════════ */
@@ -220,6 +220,48 @@
     { id: 'flower', name: '꽃' },
     { id: 'glasses', name: '동글 안경' }
   ];
+
+  /* ── v3.7 · PIPOYA NEKONIN 고양이·곰 32종 (32×32 · 4방향 × 3프레임 스프라이트 시트) ──
+     출처: ぴぽや (Pipoya) — https://pipoya.net/ · PIPOYA FREE RPG Character Sprites NEKONIN
+     시트 구성: 96×128 (3열 × 4행), 행 = down/left/right/up, 열 = 걷기1 / 정지 / 걷기2 */
+  var NEKONIN_DIR_ROW = { down: 0, left: 1, right: 2, up: 3 };
+  var NEKONIN_SPECIES = [
+    { id: 'nekonin001', num: '001', file: 'pipo-nekonin001.png', name: '크림 고양이', kind: 'cat' },
+    { id: 'nekonin002', num: '002', file: 'pipo-nekonin002.png', name: '치즈 고양이', kind: 'cat' },
+    { id: 'nekonin003', num: '003', file: 'pipo-nekonin003.png', name: '차콜 고양이', kind: 'cat' },
+    { id: 'nekonin004', num: '004', file: 'pipo-nekonin004.png', name: '스노우 고양이', kind: 'cat' },
+    { id: 'nekonin005', num: '005', file: 'pipo-nekonin005.png', name: '회색 점박이', kind: 'cat' },
+    { id: 'nekonin006', num: '006', file: 'pipo-nekonin006.png', name: '삼색 고양이', kind: 'cat' },
+    { id: 'nekonin007', num: '007', file: 'pipo-nekonin007.png', name: '브라운 고양이', kind: 'cat' },
+    { id: 'nekonin008', num: '008', file: 'pipo-nekonin008.png', name: '미드나잇 고양이', kind: 'cat' },
+    { id: 'nekonin009', num: '009', file: 'pipo-nekonin009.png', name: '마법사 고양이', kind: 'cat' },
+    { id: 'nekonin010', num: '010', file: 'pipo-nekonin010.png', name: '탐정 고양이', kind: 'cat' },
+    { id: 'nekonin011', num: '011', file: 'pipo-nekonin011.png', name: '베이지 고양이', kind: 'cat' },
+    { id: 'nekonin012', num: '012', file: 'pipo-nekonin012.png', name: '로봇 고양이', kind: 'cat' },
+    { id: 'nekonin013', num: '013', file: 'pipo-nekonin013.png', name: '마녀 고양이', kind: 'cat' },
+    { id: 'nekonin014', num: '014', file: 'pipo-nekonin014.png', name: '기사 고양이', kind: 'cat' },
+    { id: 'nekonin015', num: '015', file: 'pipo-nekonin015.png', name: '흑염 기사', kind: 'cat' },
+    { id: 'nekonin016', num: '016', file: 'pipo-nekonin016.png', name: '갈색 곰', kind: 'bear' },
+    { id: 'nekonin017', num: '017', file: 'pipo-nekonin017.png', name: '검은 곰', kind: 'bear' },
+    { id: 'nekonin018', num: '018', file: 'pipo-nekonin018.png', name: '판다', kind: 'bear' },
+    { id: 'nekonin019', num: '019', file: 'pipo-nekonin019.png', name: '천사 고양이', kind: 'cat' },
+    { id: 'nekonin020', num: '020', file: 'pipo-nekonin020.png', name: '박쥐 곰', kind: 'bear' },
+    { id: 'nekonin021', num: '021', file: 'pipo-nekonin021.png', name: '호박 고양이', kind: 'cat' },
+    { id: 'nekonin022', num: '022', file: 'pipo-nekonin022.png', name: '민트 후드 소녀', kind: 'cat' },
+    { id: 'nekonin023', num: '023', file: 'pipo-nekonin023.png', name: '숲의 소녀', kind: 'cat' },
+    { id: 'nekonin024', num: '024', file: 'pipo-nekonin024.png', name: '핑크 버니', kind: 'cat' },
+    { id: 'nekonin025', num: '025', file: 'pipo-nekonin025.png', name: '리본 고양이', kind: 'cat' },
+    { id: 'nekonin026', num: '026', file: 'pipo-nekonin026.png', name: '세라핌 고양이', kind: 'cat' },
+    { id: 'nekonin027', num: '027', file: 'pipo-nekonin027.png', name: '악마 고양이', kind: 'cat' },
+    { id: 'nekonin028', num: '028', file: 'pipo-nekonin028.png', name: '나뭇잎 고양이', kind: 'cat' },
+    { id: 'nekonin029', num: '029', file: 'pipo-nekonin029.png', name: '안전모 고양이', kind: 'cat' },
+    { id: 'nekonin030', num: '030', file: 'pipo-nekonin030.png', name: '복숭아 곰', kind: 'bear' },
+    { id: 'nekonin031', num: '031', file: 'pipo-nekonin031.png', name: '안경 고양이', kind: 'cat' },
+    { id: 'nekonin032', num: '032', file: 'pipo-nekonin032.png', name: '카우보이 고양이', kind: 'cat' }
+  ];
+  var NEKONIN_MAP = {};
+  NEKONIN_SPECIES.forEach(function (n) { n.src = 'assets/nekonin/' + n.file; NEKONIN_MAP[n.id] = n; });
+  function isNekoninId(id) { return Object.prototype.hasOwnProperty.call(NEKONIN_MAP, id); }
 
   /* ── v2 · 기념 티켓 디자인 기본값 ── */
   var TICKET_DESIGN_DEFAULTS = {
@@ -615,6 +657,7 @@
     adminTab: 'info',
     npcTab: 0,
     avatarMode: 'first',
+    avatarTab: 'animal',
     entered: false,
     order: { drink: 'strawberry', holder: 'emblem', cookie: true },
     lucky: { drawing: false },
@@ -2012,6 +2055,7 @@
     var m = state.meta;
     var title = m.title || DEFAULT_META.title;
     renderInviteEmblem();
+    drawInviteAvatar();
     /* v3.5 · 다국어: 한국어 외 언어에서는 '에 초대합니다!' 접미어를 번역해 평문으로 (카페 제목은 원문 보존) */
     var itEl = el('inviteTitle');
     var i18nNow = window.SaengkaI18N;
@@ -2336,8 +2380,9 @@
     state.entered = true;
     showScreen('cafe');
     var nick = state.visitor.nickname;
-    if (nick) toast(nick + '님, 어서 오세요! 현우 ♡ 나기 기념 카페에 온 걸 환영해요 ♡');
-    else toast('어서 오세요! 현우 ♡ 나기 기념 카페에 온 걸 환영해요 ♡');
+    /* v3.7 · 환영 문구의 마지막 ♡가 혼자 둘째 줄로 떨어지지 않도록 NBSP로 묶음 */
+    if (nick) toast(nick + '님, 어서 오세요! 현우\u00A0♡\u00A0나기 기념 카페에 온 걸 환영해요\u00A0♡');
+    else toast('어서 오세요! 현우\u00A0♡\u00A0나기 기념 카페에 온 걸 환영해요\u00A0♡');
   }
 
   function goHome() {
@@ -5140,18 +5185,23 @@
   }
 
   /* ─────────────────────────────────────────────
-     14. 동물형 아바타 (도트 스프라이트 5종)
+     14. 캐릭터 아바타 (기존 동물 도트 5종 + v3.7 PIPOYA NEKONIN 고양이·곰 32종)
      ───────────────────────────────────────────── */
   var AV_W = 32, AV_H = 36;
+  var NK_W = 32, NK_H = 32;
   var OFFSET_ANIM = 0;
 
   function defaultAvatar() {
     return { species: 'rabbit', bodyColor: 'ivory', pointColor: 'pink', acc: 'none', done: false };
   }
+  function avatarFrameSize(av) {
+    var sp = (av && av.species) || '';
+    return isNekoninId(sp) ? { w: NK_W, h: NK_H } : { w: AV_W, h: AV_H };
+  }
   function normalizeAvatar(a) {
     var d = defaultAvatar();
     if (!a || typeof a !== 'object') return d;
-    if (typeof a.species === 'string' && AVATAR_SPECIES.some(function (s) { return s.id === a.species; })) {
+    if (typeof a.species === 'string' && (isNekoninId(a.species) || AVATAR_SPECIES.some(function (s) { return s.id === a.species; }))) {
       d.species = a.species;
       if (AVATAR_BODY_COLORS.some(function (c) { return c.id === a.bodyColor; })) d.bodyColor = a.bodyColor;
       if (AVATAR_POINT_COLORS.some(function (c) { return c.id === a.pointColor; })) d.pointColor = a.pointColor;
@@ -5346,24 +5396,64 @@
     }
 
     /* ── 7. 손에 든 음료 (컵홀더) ── */
-    if (drinking) {
-      var liq = CUP_LIQUID[o.drink] || CUP_LIQUID.strawberry;
-      // 빨대
-      Q(28, 6, 1, 4, '#F26D92');
-      // 뚜껑
-      Q(23, 10, 8, 1, OUT); Q(24, 11, 6, 1, W);
-      // 컵 몸통 (v3.2 · 마신 만큼 컵 안 음료가 줄어듦)
-      Q(23, 12, 8, 10, OUT);
-      var lv = (typeof o.level === 'number') ? Math.max(0, Math.min(100, o.level)) : 100;
-      var fillH = Math.round(8 * lv / 100);
-      if (fillH > 0) { Q(24, 21 - fillH, 6, fillH, liq[0]); Q(28, 21 - fillH, 2, fillH, liq[1]); }
-      // 컵홀더 슬리브
-      Q(24, 15, 6, 3, W); Q(24, 17, 6, 1, '#EFE0D8');
-      if (o.holder === 'sd') { Q(25, 15, 1, 2, '#7FA8E0'); Q(28, 15, 1, 2, '#F6A8C0'); }
-      else { Q(26, 16, 1, 1, '#E2708F'); Q(25, 16, 1, 1, '#F6A8C0'); Q(27, 16, 1, 1, '#F6A8C0'); }
-      // 손
-      Q(24, 20, 3, 2, B); Q(24, 21, 3, 1, BD);
-    }
+    if (drinking) drawHeldCup(ctx, o, B, BD);
+  }
+
+  /* 손에 든 음료 컵 (v3.7 · 기존 동물 아바타와 피포야 아바타가 함께 사용) */
+  function drawHeldCup(ctx, o, handColor, handDark) {
+    var OUT = '#4a3538', W = '#FFFFFF';
+    function Q(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+    var liq = CUP_LIQUID[o.drink] || CUP_LIQUID.strawberry;
+    // 빨대
+    Q(28, 6, 1, 4, '#F26D92');
+    // 뚜껑
+    Q(23, 10, 8, 1, OUT); Q(24, 11, 6, 1, W);
+    // 컵 몸통 (v3.2 · 마신 만큼 컵 안 음료가 줄어듦)
+    Q(23, 12, 8, 10, OUT);
+    var lv = (typeof o.level === 'number') ? Math.max(0, Math.min(100, o.level)) : 100;
+    var fillH = Math.round(8 * lv / 100);
+    if (fillH > 0) { Q(24, 21 - fillH, 6, fillH, liq[0]); Q(28, 21 - fillH, 2, fillH, liq[1]); }
+    // 컵홀더 슬리브
+    Q(24, 15, 6, 3, W); Q(24, 17, 6, 1, '#EFE0D8');
+    if (o.holder === 'sd') { Q(25, 15, 1, 2, '#7FA8E0'); Q(28, 15, 1, 2, '#F6A8C0'); }
+    else { Q(26, 16, 1, 1, '#E2708F'); Q(25, 16, 1, 1, '#F6A8C0'); Q(27, 16, 1, 1, '#F6A8C0'); }
+    // 손
+    Q(24, 20, 3, 2, handColor); Q(24, 21, 3, 1, handDark);
+  }
+
+  /* ── v3.7 · PIPOYA NEKONIN 시트 이미지 로딩 ── */
+  var nekoninImages = {};
+  var nekoninLoadPromise = null;
+  function loadNekoninImage(info) {
+    if (nekoninImages[info.id]) return nekoninImages[info.id];
+    var img = new Image();
+    img._nkReady = false; img._nkFailed = false;
+    img.onload = function () {
+      img._nkReady = true;
+      avatarSpriteCache.clear();
+      drawTopAvatar(); drawInviteAvatar(); drawNekoninThumbs();
+    };
+    img.onerror = function () { img._nkFailed = true; };
+    img.src = './' + info.src;
+    nekoninImages[info.id] = img;
+    return img;
+  }
+  function nekoninImageReady(info) {
+    var img = nekoninImages[info.id] || loadNekoninImage(info);
+    return !!(img && img._nkReady && img.complete && img.naturalWidth === 96 && img.naturalHeight === 128);
+  }
+  function preloadNekonin() {
+    if (nekoninLoadPromise) return nekoninLoadPromise;
+    var jobs = NEKONIN_SPECIES.map(function (info) {
+      var img = nekoninImages[info.id] || loadNekoninImage(info);
+      if (img._nkReady || img._nkFailed) return Promise.resolve();
+      return new Promise(function (resolve) {
+        img.addEventListener('load', resolve, { once: true });
+        img.addEventListener('error', resolve, { once: true });
+      });
+    });
+    nekoninLoadPromise = Promise.all(jobs).then(function () { avatarSpriteCache.clear(); });
+    return nekoninLoadPromise;
   }
 
   var avatarSpriteCache = new Map();
@@ -5375,10 +5465,31 @@
   function getAvatarSprite(av, opts) {
     var a = normalizeAvatar(av);
     opts = opts || {};
+    if (isNekoninId(a.species)) {
+      var info = NEKONIN_MAP[a.species];
+      var img = nekoninImages[info.id] || loadNekoninImage(info);
+      var dir = Object.prototype.hasOwnProperty.call(NEKONIN_DIR_ROW, opts.dir) ? opts.dir : 'down';
+      var col = (opts.col === 0 || opts.col === 1 || opts.col === 2) ? opts.col : 1;
+      var ready = nekoninImageReady(info);
+      var nkey = 'nk|' + info.id + '|' + dir + '|' + col + '|' + (opts.drink || '-') + '|' + (opts.holder || '-') + '|' + (opts.level == null ? 100 : opts.level) + '|' + (ready ? 1 : 0);
+      var nhit = avatarSpriteCache.get(nkey);
+      if (nhit) return nhit;
+      if (avatarSpriteCache.size > 480) avatarSpriteCache.clear();
+      var nc = document.createElement('canvas');
+      nc.width = NK_W; nc.height = NK_H;
+      var nctx = nc.getContext('2d');
+      nctx.imageSmoothingEnabled = false;
+      if (ready) {
+        nctx.drawImage(img, col * NK_W, NEKONIN_DIR_ROW[dir] * NK_H, NK_W, NK_H, 0, 0, NK_W, NK_H);
+        if (opts.drink) drawHeldCup(nctx, opts, '#F5D9BD', '#D6B48E');
+      }
+      avatarSpriteCache.set(nkey, nc);
+      return nc;
+    }
     var key = avatarSpriteKey(a, opts);
     var hit = avatarSpriteCache.get(key);
     if (hit) return hit;
-    if (avatarSpriteCache.size > 360) avatarSpriteCache.clear();
+    if (avatarSpriteCache.size > 480) avatarSpriteCache.clear();
     var c = document.createElement('canvas');
     c.width = AV_W; c.height = AV_H;
     var ctx = c.getContext('2d');
@@ -5389,7 +5500,9 @@
   /* ctx: 임의 캔버스, (cx, feetY) 발밑 중앙, hPx: 스프라이트 높이(픽셀), pixelated 정수배 */
   function drawAvatarAt(ctx, av, opts, cx, feetY, hPx) {
     var spr = getAvatarSprite(av, opts);
-    var w = hPx * AV_W / AV_H;
+    var na = normalizeAvatar(av);
+    var dim = avatarFrameSize(na);
+    var w = hPx * dim.w / dim.h;
     var prev = ctx.imageSmoothingEnabled;
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(spr, Math.round(cx - w / 2), Math.round(feetY - hPx), Math.round(w), Math.round(hPx));
@@ -5415,14 +5528,25 @@
     ctx.clearRect(0, 0, c.width, c.height);
     var av = normalizeAvatar(state.visitor.avatar);
     var t = nowMs / 1000;
-    var blink = (nowMs % 3600) > 3400;
-    var ear = (Math.floor(t * 2.4) % 2) === 1;
-    var tail = (Math.floor(t * 3.4) % 2) === 1;
-    var hop = (Math.floor(t * 2.4) % 2) === 1 ? -6 : 0;
+    var nk = isNekoninId(av.species);
     // 그림자
     ctx.fillStyle = 'rgba(74,53,56,0.16)';
-    ctx.beginPath(); ctx.ellipse(c.width / 2, 562, 104, 16, 0, 0, Math.PI * 2); ctx.fill();
-    drawAvatarAt(ctx, av, { blink: blink, ear: ear, tail: tail }, c.width / 2, 560 + hop, 420);
+    ctx.beginPath(); ctx.ellipse(c.width / 2, 562, nk ? 116 : 104, 16, 0, 0, Math.PI * 2); ctx.fill();
+    if (nk) {
+      /* v3.7 · 피포야 캐릭터: 4방향을 돌아가며 걷기 3프레임([걷기1·정지·걷기2·정지]) 미리보기 */
+      var dirs = ['down', 'right', 'up', 'left'];
+      var dir = dirs[Math.floor(t / 1.5) % dirs.length];
+      var col = [0, 1, 2, 1][Math.floor(t * 6.5) % 4];
+      drawAvatarAt(ctx, av, { dir: dir, col: col }, c.width / 2, 560, 420);
+      c.dataset.avatarDir = dir; c.dataset.avatarFrame = String(col);
+    } else {
+      var blink = (nowMs % 3600) > 3400;
+      var ear = (Math.floor(t * 2.4) % 2) === 1;
+      var tail = (Math.floor(t * 3.4) % 2) === 1;
+      var hop = (Math.floor(t * 2.4) % 2) === 1 ? -6 : 0;
+      drawAvatarAt(ctx, av, { blink: blink, ear: ear, tail: tail }, c.width / 2, 560 + hop, 420);
+      delete c.dataset.avatarDir; delete c.dataset.avatarFrame;
+    }
     c.dataset.avatarSpecies = av.species;
     c.dataset.avatarBody = av.bodyColor;
     c.dataset.avatarPoint = av.pointColor;
@@ -5445,11 +5569,43 @@
     var c = el('topAvatarCanvas'); if (!c) return;
     var ctx = c.getContext('2d');
     ctx.clearRect(0, 0, c.width, c.height);
-    drawAvatarAt(ctx, state.visitor.avatar, {}, c.width / 2, 92, 86);
+    drawAvatarAt(ctx, state.visitor.avatar, { dir: 'down', col: 1 }, c.width / 2, 92, 86);
+    c.dataset.avatarSpecies = normalizeAvatar(state.visitor.avatar).species;
+  }
+  /* v3.7 · 초대 카드에 내 캐릭터 아이콘 표시 (아바타를 꾸민 뒤 다시 방문했을 때) */
+  function drawInviteAvatar() {
+    var wrap = el('inviteAvatar'); if (!wrap) return;
+    var av = normalizeAvatar(state.visitor && state.visitor.avatar);
+    if (!av.done) { wrap.classList.add('hidden'); return; }
+    wrap.classList.remove('hidden');
+    var c = el('inviteAvatarCanvas'); if (!c) return;
+    var ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    drawAvatarAt(ctx, av, { dir: 'down', col: 1 }, c.width / 2, c.height - 4, c.height - 12);
+    c.dataset.avatarSpecies = av.species;
+  }
+  /* v3.7 · 피포야 캐릭터 그리드 썸네일(시트에서 정면 정지 프레임만 보여 주는 <img>) 로드 상태 표시 */
+  function drawNekoninThumbs() {
+    var imgs = document.querySelectorAll('#optNekonin img.nekonin-thumb');
+    Array.prototype.forEach.call(imgs, function (img) {
+      if (img.complete && img.naturalWidth) img.classList.add('is-loaded');
+    });
+  }
+  function setAvatarTab(tab) {
+    state.avatarTab = (tab === 'nekonin') ? 'nekonin' : 'animal';
+    renderAvatarOptions();
   }
   function renderAvatarOptions() {
     var av = normalizeAvatar(state.visitor.avatar);
     state.visitor.avatar = av;
+    var nkSel = isNekoninId(av.species);
+    var tab = (state.avatarTab === 'nekonin') ? 'nekonin' : (state.avatarTab === 'animal' ? 'animal' : (nkSel ? 'nekonin' : 'animal'));
+    var tabA = el('avatarTabAnimal'), tabN = el('avatarTabNekonin');
+    if (tabA) { tabA.classList.toggle('active', tab === 'animal'); tabA.setAttribute('aria-selected', tab === 'animal' ? 'true' : 'false'); }
+    if (tabN) { tabN.classList.toggle('active', tab === 'nekonin'); tabN.setAttribute('aria-selected', tab === 'nekonin' ? 'true' : 'false'); }
+    var showAnimal = tab === 'animal';
+    ['grpSpecies', 'grpBody', 'grpPoint', 'grpAcc'].forEach(function (gid) { var g = el(gid); if (g) g.classList.toggle('hidden', !showAnimal); });
+    var grpNk = el('grpNekonin'); if (grpNk) grpNk.classList.toggle('hidden', showAnimal);
     var spBox = el('optSpecies');
     if (spBox) {
       spBox.textContent = '';
@@ -5512,6 +5668,38 @@
         accBox.appendChild(b);
       });
     }
+    /* v3.7 · 피포야 고양이·곰 32종 그리드 */
+    var nkBox = el('optNekonin');
+    if (nkBox) {
+      nkBox.textContent = '';
+      NEKONIN_SPECIES.forEach(function (n) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'nekonin-btn' + (av.species === n.id ? ' active' : '');
+        b.dataset.group = 'species'; b.dataset.val = n.id;
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', av.species === n.id ? 'true' : 'false');
+        b.setAttribute('aria-label', n.name);
+        b.title = n.name;
+        var wrap = document.createElement('span');
+        wrap.className = 'nekonin-thumb-wrap';
+        var img = document.createElement('img');
+        img.className = 'nekonin-thumb';
+        img.src = './' + n.src;
+        img.alt = '';
+        img.width = 144; img.height = 192;
+        img.draggable = false;
+        img.dataset.nek = n.id;
+        wrap.appendChild(img);
+        var nm = document.createElement('span');
+        nm.className = 'nekonin-name';
+        nm.textContent = n.name;
+        b.appendChild(wrap); b.appendChild(nm);
+        b.addEventListener('click', function () { setAvatarField('species', n.id); });
+        nkBox.appendChild(b);
+      });
+      drawNekoninThumbs();
+    }
   }
   function setAvatarField(group, val) {
     var av = normalizeAvatar(state.visitor.avatar);
@@ -5524,6 +5712,8 @@
   }
   function openAvatarScreen(mode) {
     state.avatarMode = mode || (state.entered ? 'edit' : 'first');
+    var curAv = normalizeAvatar(state.visitor.avatar);
+    state.avatarTab = isNekoninId(curAv.species) ? 'nekonin' : 'animal';
     el('avatarNick').value = state.visitor.nickname || '';
     el('avatarBackBtn').textContent = state.avatarMode === 'edit' ? '← 카페로' : '← 초대장으로';
     el('avatarEnterBtn').textContent = state.avatarMode === 'edit' ? '꾸미고 카페로 돌아가기 →' : '카페 입장하기 →';
@@ -5618,7 +5808,7 @@
 
   var cafe = {
     raf: 0, running: false, lastT: 0, time: 0,
-    player: { x: CAFE_START.x, y: CAFE_START.y, facing: 1, walk: 0, moving: false, bubble: null, stuckT: 0, step: 0 },
+    player: { x: CAFE_START.x, y: CAFE_START.y, facing: 1, dir: 'down', walk: 0, moving: false, bubble: null, stuckT: 0, step: 0 },
     path: [],
     pathGoal: null,
     joy: { x: 0, y: 0 },
@@ -6136,6 +6326,11 @@
       }
       if (ix > 0.12) p.facing = 1;
       else if (ix < -0.12) p.facing = -1;
+      /* v3.7 · 피포야 4방향 스프라이트용 이동 방향 (세로 이동이 우세하면 up/down) */
+      if (Math.abs(ix) > 0.12 || Math.abs(iy) > 0.12) {
+        if (Math.abs(iy) >= Math.abs(ix) * 1.05) p.dir = iy > 0 ? 'down' : 'up';
+        else p.dir = ix > 0 ? 'right' : 'left';
+      }
     }
     p.moving = moving;
     if (moving) {
@@ -6815,19 +7010,50 @@
     var p = cafe.player;
     var held = currentHeldDrink();
     var seated = !!cafe.sit;
-    var blink = (t % 3.9) > 3.65;
-    var frame = (p.moving && !seated) ? (Math.floor(p.walk * 1.1) % 2) : 0;
-    var hop = (p.moving && !seated) ? (frame === 1 ? 3 : 0) : 0;
+    var av = normalizeAvatar(state.visitor.avatar);
+    var nk = isNekoninId(av.species);
+    var dim = avatarFrameSize(av);
     // 발밑 그림자
     ctx.save();
     ctx.fillStyle = 'rgba(60,40,30,0.22)';
     ctx.beginPath(); ctx.ellipse(p.x, p.y + 1, seated ? 26 : 34, seated ? 7 : 9, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    var spr = getAvatarSprite(state.visitor.avatar, {
+    if (nk) {
+      /* v3.7 · 피포야 4방향 걷기 3프레임 (행 down/left/right/up · 열 걷기1/정지/걷기2) */
+      var dir = 'down', col = 1;
+      if (seated) {
+        /* 앉을 때는 깨끗한 정면 정지 프레임 */
+        dir = 'down'; col = 1;
+      } else {
+        dir = p.dir || (p.facing === -1 ? 'left' : 'down');
+        if (p.moving) col = [0, 1, 2, 1][Math.floor(p.walk * 0.7) % 4];
+      }
+      var nkSpr = getAvatarSprite(av, {
+        dir: dir, col: col,
+        drink: held ? held.drink : '', holder: held ? held.holder : '', level: held ? heldDrinkLevel() : 0
+      });
+      var nhPx = 108, nwPx = nhPx * dim.w / dim.h;
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.translate(p.x, p.y + (seated ? 10 : 0));
+      if (seated) ctx.scale(1, 0.82);
+      ctx.drawImage(nkSpr, -nwPx / 2, -nhPx, nwPx, nhPx);
+      ctx.restore();
+      ctx.imageSmoothingEnabled = true;
+      p._drawnDir = dir; p._drawnCol = col;
+      if (p.bubble && p.bubble.until > cafe.time) {
+        cafe.bubbles.push({ x: p.x, y: p.y - (seated ? 84 : 108) - 14, text: p.bubble.text, isMe: true });
+      }
+      return;
+    }
+    var blink = (t % 3.9) > 3.65;
+    var frame = (p.moving && !seated) ? (Math.floor(p.walk * 1.1) % 2) : 0;
+    var hop = (p.moving && !seated) ? (frame === 1 ? 3 : 0) : 0;
+    var spr = getAvatarSprite(av, {
       frame: frame, blink: blink && !p.moving, ear: (Math.floor(t * 2.2) % 2) === 1,
       drink: held ? held.drink : '', holder: held ? held.holder : '', level: held ? heldDrinkLevel() : 0
     });
-    var hPx = 108, wPx = 108 * AV_W / AV_H;
+    var hPx = 108, wPx = 108 * dim.w / dim.h;
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.translate(p.x, p.y + (seated ? 10 : -hop));
@@ -7389,6 +7615,8 @@
     var av = normalizeAvatar(state.visitor.avatar);
     var held = currentHeldDrink();
     var nick = (state.visitor.nickname || '').trim() || 'GUEST';
+    /* v3.7 · 피포야 아바타면 시트 이미지 로드 완료 후 합성 */
+    if (isNekoninId(av.species)) await preloadNekonin();
 
     /* ── 1) 도트 배경 (하늘/벽 밴드 · 가랜드 · 나무 바닥 · 러그 · 폭죽) ── */
     R(ctx, 0, 0, A, 34, '#FFD3E1');
@@ -7489,11 +7717,16 @@
     };
 
     /* 내 동물 아바타(음료 포함) — 2명: 두 등신대 사이 정중앙 앞쪽 / 1명: 등신대 옆·앞에 자연스럽게 */
-    var spr = getAvatarSprite(av, {
+    var avNk = isNekoninId(av.species);
+    var avDim = avatarFrameSize(av);
+    var spr = getAvatarSprite(av, avNk ? {
+      dir: 'down', col: 1,
+      drink: held ? held.drink : '', holder: held ? held.holder : '', level: held ? heldDrinkLevel() : 0
+    } : {
       ear: true, tail: true, blink: false,
       drink: held ? held.drink : '', holder: held ? held.holder : '', level: held ? heldDrinkLevel() : 0
     });
-    var avH = 286, avW = Math.round(avH * AV_W / AV_H);
+    var avH = 286, avW = Math.round(avH * avDim.w / avDim.h);
     var avCX = single ? 786 : 540, avFeet = 954;
     octx.save();
     octx.fillStyle = 'rgba(60,40,30,0.22)';
@@ -7844,6 +8077,9 @@
     el('avatarBackBtn').addEventListener('click', backFromAvatar);
     el('avatarEnterBtn').addEventListener('click', confirmAvatar);
     el('avatarTicketLink').addEventListener('click', openTicketModal);
+    /* v3.7 · 아바타 분류 탭 (기존 동물 / 피포야 고양이·곰) */
+    if (el('avatarTabAnimal')) el('avatarTabAnimal').addEventListener('click', function () { setAvatarTab('animal'); });
+    if (el('avatarTabNekonin')) el('avatarTabNekonin').addEventListener('click', function () { setAvatarTab('nekonin'); });
     el('avatarNick').addEventListener('input', function () {
       state.visitor.nickname = (el('avatarNick').value || '').slice(0, 12);
       scheduleVisitorSave(220);
@@ -8233,6 +8469,7 @@
       bindEvents();
       renderAll();
       showScreen('entrance');
+      preloadNekonin();
       ensurePixelFonts();
       sfEnsureImages().then(function () { if (state.screen === 'entrance') sfBuildStatic(); });
       registerServiceWorker();
@@ -8246,6 +8483,11 @@
         cafeFindPath: cafeFindPath,
         getAvatarSprite: getAvatarSprite,
         drawAvatarAt: drawAvatarAt,
+        NEKONIN_SPECIES: NEKONIN_SPECIES,
+        isNekoninId: isNekoninId,
+        preloadNekonin: preloadNekonin,
+        setAvatarTab: setAvatarTab,
+        drawInviteAvatar: drawInviteAvatar,
         buildTicketCanvas: buildTicketCanvas,
         buildStandeePhotoCanvas: buildStandeePhotoCanvas,
         openAvatarScreen: openAvatarScreen,

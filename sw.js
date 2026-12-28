@@ -1,11 +1,12 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 현우 ♡ 나기 온라인 기념 카페 — sw.js (오프라인 PWA) v3.6
+   🎂 현우 ♡ 나기 온라인 기념 카페 — sw.js (오프라인 PWA) v3.7
    · 모든 경로는 상대 경로('./') — GitHub Pages 서브경로(/saengka-online/)에서도 안전
    · 정적 파일은 cache-first, 내비게이션은 network-first + 캐시 폴백
+   · v3.7: PIPOYA NEKONIN 고양이·곰 32종 아바타(4방향 걷기 3프레임) · 출처 표기(ぴぽや · ahihipro) · 환영 토스트 ♡ 줄바꿈 보정
    · v3.6: 케이크 & GUEST BOARD 세트 맵 가로 중앙 이동 · 좌석 4세트 추가(총 10세트/28석) · 주문(구매) 전 미리보기 잠금 안내 · 주문 후 미리보기·도크 양쪽 한입/한모금 연동 + 다시 주문 시 100% 복원
    · v3.5: 외관 모바일 세로 중앙 정렬 · 입간판 테마 연동(칠판Bg/테두리/문구) · 풍선 7개 재배치(케이크 옆 통로 뚫음) · 주문 쿠키 단독+큰 미리보기 한입/한모금 · 🎨 테마 목록 팝업(외관에도 추가) · 🌐 다국어(한/영/일/중, i18n.js) · 외관 테마 팔레트 리컬러 · 손그림 외곽선 코코아 보정
    ════════════════════════════════════════════════════════════ */
-var CACHE_VERSION = 'saengka-v9';
+var CACHE_VERSION = 'saengka-v10';
 var CACHE_NAME = 'saengka-online-' + CACHE_VERSION;
 
 var CORE_ASSETS = [
@@ -67,7 +68,40 @@ var CORE_ASSETS = [
   './assets/parts/plant_a.png',
   './assets/parts/plant_b.png',
   './assets/parts/table_4.png',
-  './assets/parts/table_2.png'
+  './assets/parts/table_2.png',
+  /* v3.7 · PIPOYA NEKONIN 고양이·곰 32종 스프라이트 시트 (96×128) */
+  './assets/nekonin/pipo-nekonin001.png',
+  './assets/nekonin/pipo-nekonin002.png',
+  './assets/nekonin/pipo-nekonin003.png',
+  './assets/nekonin/pipo-nekonin004.png',
+  './assets/nekonin/pipo-nekonin005.png',
+  './assets/nekonin/pipo-nekonin006.png',
+  './assets/nekonin/pipo-nekonin007.png',
+  './assets/nekonin/pipo-nekonin008.png',
+  './assets/nekonin/pipo-nekonin009.png',
+  './assets/nekonin/pipo-nekonin010.png',
+  './assets/nekonin/pipo-nekonin011.png',
+  './assets/nekonin/pipo-nekonin012.png',
+  './assets/nekonin/pipo-nekonin013.png',
+  './assets/nekonin/pipo-nekonin014.png',
+  './assets/nekonin/pipo-nekonin015.png',
+  './assets/nekonin/pipo-nekonin016.png',
+  './assets/nekonin/pipo-nekonin017.png',
+  './assets/nekonin/pipo-nekonin018.png',
+  './assets/nekonin/pipo-nekonin019.png',
+  './assets/nekonin/pipo-nekonin020.png',
+  './assets/nekonin/pipo-nekonin021.png',
+  './assets/nekonin/pipo-nekonin022.png',
+  './assets/nekonin/pipo-nekonin023.png',
+  './assets/nekonin/pipo-nekonin024.png',
+  './assets/nekonin/pipo-nekonin025.png',
+  './assets/nekonin/pipo-nekonin026.png',
+  './assets/nekonin/pipo-nekonin027.png',
+  './assets/nekonin/pipo-nekonin028.png',
+  './assets/nekonin/pipo-nekonin029.png',
+  './assets/nekonin/pipo-nekonin030.png',
+  './assets/nekonin/pipo-nekonin031.png',
+  './assets/nekonin/pipo-nekonin032.png'
 ];
 
 self.addEventListener('install', function (event) {

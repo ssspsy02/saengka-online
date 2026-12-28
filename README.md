@@ -1,13 +1,31 @@
-# 🎂 현우 ♡ 나기 온라인 기념 카페 — `saengka-online` v3.6 (케이크·방명록 중앙 이동 · 좌석 10세트 · 주문 후 먹기/마시기)
+# 🎂 현우 ♡ 나기 온라인 기념 카페 — `saengka-online` v3.7 (PIPOYA 고양이·곰 32종 아바타 · 출처 표기 · 환영 토스트 ♡ 줄바꿈 보정)
 
 최애캐 · 자캐 **온라인 생카(기념 카페)** 웹사이트입니다.
 순수 HTML / CSS / JS + Canvas 도트 렌더링 + 로컬 WebP 에셋 + IndexedDB + 오프라인 PWA. 외부 라이브러리·유료 API·AI 생성 이미지 0개(무료 0원).
 폰트는 무료 픽셀 폰트 **Galmuri**(11 / 9 / 7, OFL)를 로컬 번들(`assets/fonts/`)로 넣어 오프라인에서도 동작하고, 실패해도 시스템 폰트로 안전하게 폴백합니다.
 
-- **라이브**: https://ssspsy02.github.io/saengka-online/ (2026-12-28 v3.6 · `sw.js` `saengka-v9`)
+- **라이브**: https://ssspsy02.github.io/saengka-online/ (2026-12-29 v3.7 · `sw.js` `saengka-v10`)
 - **저장소**: https://github.com/ssspsy02/saengka-online (PUBLIC · GitHub Pages `main` / `/ (root)` · `.nojekyll`)
 - **로컬 실행**: 아래 [▶️ 실행 방법](#️-실행-방법) 참고 (설치 없이 정적 서버 1줄)
 - 모든 경로가 `./` 상대 경로라 루트 배포든 서브경로(`/saengka-online/`) 배포든 그대로 동작합니다.
+
+---
+
+## ✨ v3.7 업데이트 — PIPOYA NEKONIN 고양이·곰 32종 아바타 · 출처 표기(ぴぽや · ahihipro) · 환영 토스트 ♡ 줄바꿈 보정
+
+1. **PIPOYA `NEKONIN` 고양이·곰 32종 아바타 추가** (`https://pipoya.itch.io/pipoya-free-rpg-character-sprites-nekonin`)
+   - itch.io 무료 배포 `PIPOYA FREE RPG Character Sprites NEKONIN.zip`(72,171 bytes · SHA-256 `e01ecb32c0aeba927d23bab20ecaa558ca7d328dbaa85ed9aecba3f74a8f7749`)을 브라우저로 내려받아 해제했습니다. 패키지 안에는 페이지 표기(20종)보다 많은 **총 32장의 스프라이트 시트**(`pipo-nekonin001.png` ~ `pipo-nekonin032.png`, 각 96×128 = 32×32 · 3열 × 4행)가 들어 있고, **32종 전부**를 `assets/nekonin/`에 정리했습니다.
+   - 시트 레이아웃 · 동물 계열: `nekonin001~015`, `019`, `021~029`, `031~032`은 고양이/고양이 계열(마법사·탐정·마녀·기사·천사·악마·호박·로봇·민트 후드 소녀 등 포함), `016~018`, `020`, `030`은 곰/곰 계열(갈색 곰 · 검은 곰 · 판다 · 박쥐 곰 · 복숭아 곰).
+   - **행 = down / left / right / up**, **열 = 걷기1 / 정지 / 걷기2** — 카페 이동 시 4방향 3프레임(`[걷기1 · 정지 · 걷기2 · 정지]`) 애니메이션을 `imageSmoothingEnabled=false`(도트 선명) + 정수배 렌더로 재생, 바운스(hop) 없는 부드러운 이동으로 떨림을 없앴습니다. 앉기(`🪑 여기 앉기`) 중에는 **down 행의 정지 프레임**으로 깨끗한 정면 자세를 유지합니다.
+   - 아바타 꾸미기 화면에 **`🐰 기존 동물` / `🐱 피포야 고양이·곰` 탭**을 추가했습니다. 기존 동물 탭은 v3.6 그대로(`토끼 · 고양이 · 강아지 · 쥐 · 외계인` 5종 + 몸 색 6 · 포인트 색 6 · 악세사리 5) 동작하고, 피포야 탭은 4열 캐릭터 그리드(아래 정면 정지 프레임 썸네일 + 이름)에서 32종 중 하나를 바로 고르며 원본 색·악세사리를 그대로 유지합니다(색/악세사리 세트는 숨김).
+   - 피포야 아바타 연동: 카페 4방향 걸어 다니기 · 앉기 정면 프레임 · 주문한 음료를 손에 든 컵홀더 음료 오버레이 · **1080×1080 등신대 기념샷 합성** · 아바타 저장(`IndexedDB visitor.avatar.species = 'nekoninNNN'`) 및 새로고침 유지 · **HUD 상단 아바타 아이콘**(`topAvatarCanvas`) · **초대장의 내 캐릭터 아이콘**(`inviteAvatar`) · 미리보기에서 4방향·3프레임 미리보기.
+   - `i18n.js` 4개 언어(`ko`/`en`/`ja`/`zh`)에 새 UI 라벨(탭 · 섹션 · 안내 · 초대장 `내 캐릭터`)과 **피포야 캐릭터 이름 32종**을 추가했습니다.
+2. **출처 표기 추가 (피포야 + `ahihipro` 벽·바닥)** — 외관 하단(`.sf-credits`, `index.html`)과 이 README의 [🏷 출처 · Credits](#-출처--credits-v37) 양쪽에 명시했습니다.
+   - 캐릭터 아바타: **`ぴぽや (Pipoya)`** (https://pipoya.net/) — `PIPOYA FREE RPG Character Sprites NEKONIN` (무료 이용·출처 표기 · 상업/개인 이용·수정 자유 · 재배포/재판매 금지, 원본 팩 재판매 없음)
+   - 벽·바닥 배경: **`ahihipro`** — `Pastel Cozy Cafe, Bakery & Boba Shop Interior Tileset (Free Sample)` (https://ahihipro.itch.io/) ※ 원본 타일 PNG 개별 미업로드, 단일 베이킹 배경 `assets/cafe_interior_bg.png`만 포함 유지
+   - 외관 하단: `HYUNWOO ♡ NAGI · ONLINE SAENGKA · v3.7` 아래에 캐릭터/배경 두 줄 출처 + `ぴぽや (Pipoya)` · `ahihipro` 링크(새 탭)가 항상 보이도록 넣었고, 외관 세로 중앙 정렬은 하단 UI 높이에 맞춰 자동 재계산됩니다(390 · 320 · 1280 레이아웃 모두 건물/입간판 비침 0).
+3. **환영 토스트 ♡ 혼자 줄바꿈 보정** — 카페 입장 환영 토스트(`"{닉}님, 어서 오세요! 현우 ♡ 나기 기념 카페에 온 걸 환영해요 ♡"`)의 끝부분을 **NBSP(` `)**로 묶어 `현우 ♡ 나기` · `환영해요 ♡`가 줄바꿈으로 떨어지지 않게 했고 `i18n.js`의 대응 사전/템플릿 3개 언어에도 같은 ` ♡`를 적용했습니다. `.toast`에 `word-break: keep-all; text-wrap: balance;` + 모바일(≤560px) `max-width: calc(100vw - 24px) · font-size: 10px · padding: 8px 12px` 미세 조정으로, 390px에서 보통 닉네임은 **1줄**, 12자 긴 닉네임은 `…어서 오세요!` / `현우 ♡ 나기 기념 카페에 온 걸 환영해요 ♡` **어절 단위 2줄**로 예쁘게 접히며 `♡` 단독 줄바꿈은 0입니다.
+4. **`sw.js` `CACHE_VERSION = 'saengka-v10'`** — `assets/nekonin/*.png` 32장을 `CORE_ASSETS` precache에 추가. v3.6 기능(케이크·`GUEST BOARD` 중앙 배치, 좌석 10세트 28석, 주문 완료 후에만 먹기/마시기, 외관 중앙 정렬, 영역별 테마 6종 팔레트, 입간판 테마 연동+문구 편집, 첫 화면 🎨/🌐, 4개 언어 i18n, 풍선 7곳, 쿠키 단독 주문, 코코아 브라운 외곽선 보정, 1080×1080 등신대샷, 방명록 8개 페이지네이션) 전부 보존.
 
 ---
 
@@ -124,6 +142,7 @@
 - 커스텀: **종류 5종** · **몸 색 6종** · **귀/포인트/배 색 6종** · **악세사리 5종**(없음 / 작은 리본 / 하트 핀 / 꽃 / 동글 안경) · **닉네임**(티켓 자동 연동)
 - 따뜻한 브라운 외곽선(`#4a3538`), 하이라이트·섀도우 도트 셰이딩
 - 실시간 큰 미리보기(눈 깜빡임 · 귀 살랑임 · 통통 바운스), **2프레임 걷기 애니메이션**(발 교차 + 살짝 바운스), **주문한 컵홀더 음료를 손에 들고 걷기**, **등신대 기념샷 PNG에도 도트 아바타 합성**
+- **v3.7 · PIPOYA NEKONIN 고양이·곰 32종** (`assets/nekonin/pipo-nekonin001.png`~`032.png`) — 아바타 꾸미기 화면의 `기존 동물 / 피포야 고양이·곰` 탭에서 선택, 4방향 3프레임 걷기 · 앉기 정면 프레임 · HUD/초대장 아이콘 · 1080×1080 기념샷까지 연동 (아래 [Credits](#-출처--credits-v37))
 
 ### ④ 카페를 돌아다니는 현우·나기 NPC — 네모 박스 제거(컷아웃) + 주최자 커스텀
 - `sd-hyunwoo.webp` / `sd-nagi-uniform.webp` / `hyunwoo-casual.webp` / `nagi-uniform.webp` 의 흰 배경을 **Python PIL 플러드필(테두리에서 연결된 흰 배경만)로 투명화** → `*-cutout.webp` 로 저장(원본 보존). `sw.js` 프리캐시 등록.
@@ -147,9 +166,9 @@ saengka-online/
 ├── app.js                # 도트 렌더러(외관/카페 배경/아바타 스프라이트/NPC 컷아웃) · 맵 엔진(카메라·BFS·미니맵) · 전체 기능
 ├── db.js                 # IndexedDB 저장소 + storageAdapter 추상화 (+ 메모리 폴백)
 ├── manifest.json         # PWA 매니페스트
-├── sw.js                 # 서비스 워커 (CACHE_VERSION = 'saengka-v9', 상대 경로)
+├── sw.js                 # 서비스 워커 (CACHE_VERSION = 'saengka-v10', 상대 경로)
 ├── icon-192.png / icon-512.png / apple-touch-icon.png
-├── assets/               # WebP 이미지 28장(컷아웃 4장 포함) + fonts/ Galmuri 4종
+├── assets/               # WebP 이미지 28장(컷아웃 4장 포함) + fonts/ Galmuri 4종 + nekonin/ PIPOYA 시트 32장
 └── README.md
 ```
 
@@ -161,6 +180,17 @@ saengka-online/
 | `assets/fonts/Galmuri11.woff2` / `Galmuri11-Bold.woff2` / `Galmuri9.woff2` / `Galmuri7.woff2` | 무료 픽셀 폰트 Galmuri 서브셋(한글 전체 + 영문/기호) |
 
 ---
+
+## 🏷 출처 · Credits (v3.7)
+
+| 구분 | 출처 | 에셋 / 라이선스 | 사이트 포함 |
+|---|---|---|---|
+| 캐릭터 아바타 | **ぴぽや (Pipoya)** — https://pipoya.net/ | **`PIPOYA FREE RPG Character Sprites NEKONIN`** (https://pipoya.itch.io/pipoya-free-rpg-character-sprites-nekonin) · 무료 이용(출처 표기) · 상업/개인 이용·수정 자유 · 재배포/재판매 금지 | 원본 스프라이트 시트 32장(`assets/nekonin/pipo-nekonin001.png`~`032.png`, 96×128)을 무료 생카에서 출처 표기 하에 사용(원본 팩 재판매 없음) |
+| 벽·바닥 배경 | **ahihipro** — https://ahihipro.itch.io/ | **`Pastel Cozy Cafe, Bakery & Boba Shop Interior Tileset (Free Sample)`** (https://ahihipro.itch.io/) | **원본 타일 PNG 개별 미업로드** — 합성된 단일 베이킹 배경 `assets/cafe_interior_bg.png`(1600×1840) 한 장만 포함 |
+| 픽셀 폰트 | Galmuri (OFL) | Galmuri 11 / 9 / 7 | `assets/fonts/` 로컬 번들 |
+
+- 외관 하단(`index.html`의 `.sf-credits`)과 아바타 꾸미기 피포야 섹션(`.nekonin-credit`)에도 같은 출처와 링크를 표시합니다.
+- `sw.js` precache에 `assets/nekonin/*.png` 32장이 포함되며, `README` / `index.html` footer 버전은 **v3.7**, 캐시 버전은 **`saengka-v10`**입니다.
 
 ## ▶️ 실행 방법
 
@@ -213,7 +243,7 @@ python3 -m http.server 8080
 | `kv` | `'meta'` | 기념 카페 기본 정보 · 테마 · `nextTicketNo` · `ticketDesign` · `charCount`(1|2) · **`npcs`** `[{id, name, img, standeeImg, standeeScale(60~130), lines[]}]` · `holders[]` · `perks[]`(grade·dynamic) · `luckyItems[]`(grade) · `cookieImg` · `cakeToppers[]`(최대 4) · `photoBgs[]` · **`signboardImg`**(v3.3 입간판 사진) |
 | `gallery` | `id` | `{id, src, caption, order, addedAt, custom}` |
 | `guestbook` | `id` | `{id, nickname, message, color, createdAt}` |
-| `visitor` | `'default'` | `{nickname, ticketNo, ticketIssuedAt, tickets[], orders[], dex{}, draws[], avatar, cakeToppers[], consumption}` · `avatar` `{species, bodyColor, pointColor, acc, done}` · `cakeToppers` `[{topperId, x, y, scale, rot}]` · `consumption` `{orderId, drink(0~100), cookie(0~100)}` |
+| `visitor` | `'default'` | `{nickname, ticketNo, ticketIssuedAt, tickets[], orders[], dex{}, draws[], avatar, cakeToppers[], consumption}` · `avatar` `{species, bodyColor, pointColor, acc, done}` (v3.7 `species`는 기존 동물 5종 또는 `nekonin001`~`nekonin032`) · `cakeToppers` `[{topperId, x, y, scale, rot}]` · `consumption` `{orderId, drink(0~100), cookie(0~100)}` |
 
 - `localStorage` 5MB 벽 없음. IndexedDB를 못 쓰는 환경에서는 `db.js`가 자동으로 메모리 어댑터로 폴백합니다.
 - `db.js`의 `window.SaengkaDB` 가 `storageAdapter` 인터페이스(`getMeta` · `getGallery` · `getGuestbook` · `getVisitor` · `exportAll` · `importAll` · `usageBytes` …)를 제공하고, `app.js`는 이 어댑터만 호출합니다.
@@ -221,5 +251,5 @@ python3 -m http.server 8080
 ---
 
 ## 📴 오프라인 PWA
-- `sw.js`의 `CACHE_VERSION = 'saengka-v9'` — 코어 파일(HTML/CSS/JS + WebP 28장 + 컷아웃 4장 + Galmuri 폰트 4종 + 아이콘) 설치 시 캐시. (v3.2~v3.3에서 새 이미지 파일 추가 없이 런타임 캔버스로 토퍼·쿠키를 그리고, 입간판 사진·티켓 이미지는 IndexedDB에 저장)
+- `sw.js`의 `CACHE_VERSION = 'saengka-v10'` — 코어 파일(HTML/CSS/JS + WebP 28장 + 컷아웃 4장 + Galmuri 폰트 4종 + 아이콘 + **`assets/nekonin/*.png` 32장**) 설치 시 캐시. (v3.2~v3.3에서 새 이미지 파일 추가 없이 런타임 캔버스로 토퍼·쿠키를 그리고, 입간판 사진·티켓 이미지는 IndexedDB에 저장)
 - 내비게이션은 network-first + 캐시 폴백, 정적 자원은 cache-first. 버전만 올리면 이전 캐시 자동 정리.
