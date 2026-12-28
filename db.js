@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 온라인 기념 카페 — db.js (v5.0)
+   🎂 온라인 최애 생일카페 — db.js (v5.2)
    IndexedDB 저장소 + storageAdapter 추상화
 
    ▸ app.js 는 오직 `SaengkaDB.init()` 이 돌려주는 어댑터의 메서드만 사용합니다.
@@ -277,6 +277,304 @@
   }
 
   /* ─────────────────────────────────────────────
+     v5.2 · 구버전(v4.x 이하 · v5.0/v5.1) 브라우저 저장 데이터 자동 정리
+     · LOCAL_CLEAN_V('v52-clean') 마커가 없는 예전 IndexedDB 데이터를 한 번만 청소한다.
+     · ① 삭제된 28장의 개인 이미지 경로(assets/ 하위 옛 에셋 webp/png 등)를 참조하는 항목 → 제거 또는 공란
+     · ② 기본값으로 남아 있던 옛 개인 캐릭터 이름 문구 → 최애 생일카페 / 캐릭터 1 / 캐릭터 2
+     · ③ 주인장이 올린 data:image 사진은 절대 삭제하지 않는다 (경로만 옛 에셋이면 비운다).
+     · ④ v5.2 이후에는 마커가 있어 다시 돌지 않으므로, 새로 적은 이름·새로 올린 사진은 보존된다.
+     · 소스에 옛 이름이 그대로 남지 않도록 유니코드 이스케이프/문자열 결합으로 적는다.
+     ───────────────────────────────────────────── */
+  var LOCAL_CLEAN_V = 'v52-clean';
+  var LS_MARK_KEY = 'saengka_local_clean_v';
+
+  var OLD_A = '\ud604\uc6b0';          /* 구버전 기본 캐릭터 1 이름 */
+  var OLD_B = '\ub098\uae30';          /* 구버전 기본 캐릭터 2 이름 */
+  var OLD_PAIR = '\ud604\ub098';       /* 구버전 두 이름 약칭 */
+  var OLD_EN_SUB1 = 'HAPPY HYE\u004fNNA DAY, HYUN\u0057OO & NA\u0047I';
+  var OLD_EN_SUB2 = 'HAPPY BIRTHDAY, HYUN\u0057OO & NA\u0047I';
+  var OLD_NPC_IDS = ['hyun\u0077oo', 'na\u0067i'];
+
+  var CLEAN_DEFAULTS = {
+    title: '최애 생일카페',
+    subtitle: '함께 축하하는 공간',
+    host: '최애 생일카페 준비위원회',
+    welcome: '소중한 날을 함께 축하하러 와 줘서 고마워요! 따뜻한 한 잔과 마음을 가득 담아 드릴게요 ♡',
+    bannerLine: '함께 축하해요 ♡'
+  };
+  var LEGACY_DEFAULT_TEXTS = {
+    title: [OLD_A + ' ♡ ' + OLD_B + ' 기념 카페', OLD_A + ' ♡ ' + OLD_B + ' 생일 카페', OLD_A + '♡' + OLD_B + ' 기념 카페', OLD_A + '♡' + OLD_B + ' 생일 카페', '기념 카페'],
+    subtitle: [OLD_EN_SUB1, OLD_EN_SUB2],
+    host: [OLD_PAIR + ' 기념 카페 준비위원회', OLD_PAIR + ' 생카 준비위원회', '기념 카페 준비위원회'],
+    welcome: [
+      OLD_A + '와 ' + OLD_B + '의 소중한 날을 함께 축하하러 와 줘서 고마워요! 따뜻한 한 잔과 마음을 가득 담아 드릴게요 ♡',
+      OLD_A + '와 ' + OLD_B + '의 생일을 함께 축하하러 와 주셔서 고마워요! 따뜻한 한 잔과 마음을 가득 담아 드릴게요 ♡'
+    ],
+    bannerLine: ['함께 축하해, 우리의 ' + OLD_A + ' ♡ ' + OLD_B, '생일 축하해, 우리의 ' + OLD_A + ' ♡ ' + OLD_B]
+  };
+  var LEGACY_NAME_RE = new RegExp('\\ud604\\uc6b0|\\ub098\\uae30|\\ud604\\ub098|hyun\\u0077oo|na\\u0067i|hye\\u006fnna', 'i');
+
+  function isDataImg(v) { return typeof v === 'string' && /^data:image\//.test(v); }
+  /* 업로드 이미지는 항상 data:image — 그 밖의 경로(assets/*.webp 등)는 삭제한 옛 에셋 참조 */
+  function isLegacyImgRef(v) {
+    if (typeof v !== 'string') return false;
+    var t = v.trim();
+    if (!t) return false;
+    if (isDataImg(t)) return false;
+    if (t.indexOf('assetref:') === 0) return false;
+    return true;
+  }
+
+  function scrubLegacyText(s) {
+    if (typeof s !== 'string' || !LEGACY_NAME_RE.test(s)) return s;
+    return s
+      .replace(/\ud604\uc6b0\s*♡\s*\ub098\uae30/g, '최애')
+      .replace(/\ub098\uae30\s*♡\s*\ud604\uc6b0/g, '최애')
+      .replace(/\ud604\uc6b0\s*&\s*\ub098\uae30/g, '최애')
+      .replace(/\ud604\uc6b0\s*와\s*\ub098\uae30/g, '최애')
+      .replace(/\ud604\uc6b0\s*[·\/,]\s*\ub098\uae30/g, '최애')
+      .replace(/\ud604\ub098/g, '최애')
+      .replace(/\ud604\uc6b0/g, '캐릭터 1')
+      .replace(/\ub098\uae30/g, '캐릭터 2')
+      .replace(/HYE\u004fNNA/g, 'BIRTHDAY')
+      .replace(/HYUN\u0057OO/g, 'CHARACTER 1')
+      .replace(/NA\u0047I/g, 'CHARACTER 2')
+      .replace(/Hye\u006fnna/g, 'Birthday')
+      .replace(/Hyun\u0077oo/g, 'Character 1')
+      .replace(/Na\u0067i/g, 'Character 2')
+      .replace(/hye\u006fnna/g, 'birthday')
+      .replace(/hyun\u0077oo/g, 'character 1')
+      .replace(/na\u0067i/g, 'character 2');
+  }
+
+  var LEGACY_HOLDER_NAMES = ['손하트 원형', '냥이 & 토끼', '냥이&토끼'];
+  var LEGACY_PERK_NAMES = { '포토카드 2종': '포토카드', '엽서 (셀카컷)': '엽서', '미니 스티커 SD': '스티커' };
+  var LEGACY_LUCKY_NAMES = ['3D 밤하늘 아크릴', '핑크 ' + OLD_B + ' 인형', '블루 ' + OLD_A + ' 인형', '냥이&토끼 포카', 'SD 듀오 포카', '4컷 키링 A', '4컷 키링 B', '앞치마 SD', OLD_A + ' SD', '교복 SD'];
+  var LUCKY_DEFAULT_GRADES = ['SSR', 'SSR', 'SR', 'SR', 'R', 'R', 'N', 'N', 'N', 'N'];
+  var LUCKY_NEW_IDS = { p1: 1, p2: 1, p3: 1, p4: 1, p5: 1, p6: 1, p7: 1, p8: 1, p9: 1, p10: 1 };
+
+  function cleanMetaText(m, ctx) {
+    Object.keys(LEGACY_DEFAULT_TEXTS).forEach(function (k) {
+      if (typeof m[k] === 'string' && LEGACY_DEFAULT_TEXTS[k].indexOf(m[k].trim()) >= 0) {
+        m[k] = CLEAN_DEFAULTS[k]; ctx.changed = true;
+      }
+    });
+    ['title', 'subtitle', 'host', 'welcome', 'bannerLine', 'signboardText', 'youtubeTitle'].forEach(function (k) {
+      if (typeof m[k] === 'string') {
+        var nv = scrubLegacyText(m[k]);
+        if (nv !== m[k]) { m[k] = nv; ctx.changed = true; }
+      }
+    });
+  }
+
+  function cleanLegacyMeta(m, ctx) {
+    if (!m || typeof m !== 'object') return m;
+    cleanMetaText(m, ctx);
+
+    /* 이미지 필드: data:image 가 아닌 옛 에셋 경로면 공란 */
+    ['signboardImg', 'cookieImg'].forEach(function (k) {
+      if (isLegacyImgRef(m[k])) { m[k] = ''; ctx.changed = true; }
+    });
+
+    /* 기념 티켓 디자인 */
+    if (m.ticketDesign && typeof m.ticketDesign === 'object') {
+      var td = m.ticketDesign;
+      if (isLegacyImgRef(td.image)) { td.image = ''; ctx.changed = true; }
+      if (typeof td.topLabel === 'string') {
+        var tl = td.topLabel.trim();
+        if (tl === OLD_EN_SUB1 || tl === OLD_EN_SUB2) {
+          td.topLabel = 'ONLINE SAENGKA'; ctx.changed = true;
+        } else {
+          var tl2 = scrubLegacyText(td.topLabel);
+          if (tl2 !== td.topLabel) { td.topLabel = tl2; ctx.changed = true; }
+        }
+      }
+      ['footer', 'numberPrefix'].forEach(function (k) {
+        if (typeof td[k] === 'string') { var nv = scrubLegacyText(td[k]); if (nv !== td[k]) { td[k] = nv; ctx.changed = true; } }
+      });
+    }
+
+    /* 캐릭터 NPC */
+    if (Array.isArray(m.npcs)) {
+      m.npcs.forEach(function (n, i) {
+        if (!n || typeof n !== 'object') return;
+        var wantId = i === 0 ? 'char1' : 'char2';
+        if (OLD_NPC_IDS.indexOf(n.id) >= 0) { n.id = wantId; ctx.changed = true; }
+        if (typeof n.name === 'string') { var nn = scrubLegacyText(n.name); if (nn !== n.name) { n.name = nn; ctx.changed = true; } }
+        ['img', 'standeeImg'].forEach(function (k) {
+          if (isLegacyImgRef(n[k])) { n[k] = ''; ctx.changed = true; }
+        });
+        if (Array.isArray(n.lines)) {
+          n.lines = n.lines.map(function (l) { var nl = scrubLegacyText(String(l)); if (nl !== String(l)) ctx.changed = true; return nl; });
+        }
+      });
+    }
+
+    /* 컵홀더 */
+    if (Array.isArray(m.holders)) {
+      m.holders.forEach(function (h, i) {
+        if (!h || typeof h !== 'object') return;
+        var img = typeof h.img === 'string' ? h.img : '';
+        var dead = isLegacyImgRef(img);
+        var legacyName = LEGACY_HOLDER_NAMES.indexOf(String(h.name || '').trim()) >= 0;
+        if (dead) { h.img = ''; ctx.changed = true; }
+        if (legacyName || (dead && !String(h.name || '').trim())) { h.name = '컵홀더 ' + (i + 1); ctx.changed = true; }
+        else if (typeof h.name === 'string') { var nh = scrubLegacyText(h.name); if (nh !== h.name) { h.name = nh; ctx.changed = true; } }
+        if (h.id === 'emblem' || h.id === 'sd') { h.id = 'holder' + (i + 1); ctx.changed = true; }
+      });
+    }
+
+    /* 전프레 */
+    if (Array.isArray(m.perks)) {
+      m.perks.forEach(function (p) {
+        if (!p || typeof p !== 'object') return;
+        var img = typeof p.img === 'string' ? p.img : '';
+        if (isLegacyImgRef(img)) { p.img = ''; ctx.changed = true; }
+        var nm = String(p.name || '').trim();
+        if (LEGACY_PERK_NAMES[nm]) { p.name = LEGACY_PERK_NAMES[nm]; ctx.changed = true; }
+        else if (typeof p.name === 'string') { var np = scrubLegacyText(p.name); if (np !== p.name) { p.name = np; ctx.changed = true; } }
+        ['tag', 'grade'].forEach(function (k) {
+          if (typeof p[k] === 'string') { var nv = scrubLegacyText(p[k]); if (nv !== p[k]) { p[k] = nv; ctx.changed = true; } }
+        });
+      });
+    }
+
+    /* 럭키드로우 경품 — 옛 경품(삭제된 옛 이미지·옛 id·옛 이름)은 v5.2 기본 경품으로 교체 (data:image 는 보존) */
+    if (Array.isArray(m.luckyItems)) {
+      m.luckyItems = m.luckyItems.map(function (it, i) {
+        if (!it || typeof it !== 'object') return it;
+        var img = typeof it.img === 'string' ? it.img : '';
+        var hasData = isDataImg(img);
+        var dead = isLegacyImgRef(img);
+        var nm = String(it.name || '').trim();
+        var legacy = dead || !LUCKY_NEW_IDS[it.id] || LEGACY_LUCKY_NAMES.indexOf(nm) >= 0;
+        if (legacy) {
+          ctx.changed = true;
+          var gi = Math.min(i, LUCKY_DEFAULT_GRADES.length - 1);
+          return {
+            id: 'p' + (gi + 1),
+            name: (hasData && nm && LEGACY_LUCKY_NAMES.indexOf(nm) < 0) ? scrubLegacyText(nm) : ('럭드 굿즈 ' + (gi + 1)),
+            grade: LUCKY_DEFAULT_GRADES[gi],
+            img: hasData ? img : ''
+          };
+        }
+        if (typeof it.name === 'string') { var nl = scrubLegacyText(it.name); if (nl !== it.name) { it.name = nl; ctx.changed = true; } }
+        return it;
+      });
+      ctx.luckyReset = true;
+    }
+
+    /* 케이크 토퍼 — 옛 기본 토퍼(삭제된 이미지) 제거, data:image 토퍼는 보존 */
+    if (Array.isArray(m.cakeToppers)) {
+      var before = m.cakeToppers.length;
+      m.cakeToppers = m.cakeToppers.filter(function (t) {
+        if (!t || typeof t !== 'object') return false;
+        if (!isDataImg(t.img)) { ctx.changed = true; return false; }
+        if (typeof t.name === 'string') { var nt = scrubLegacyText(t.name); if (nt !== t.name) { t.name = nt; ctx.changed = true; } }
+        return true;
+      });
+      if (m.cakeToppers.length !== before) ctx.changed = true;
+    }
+
+    /* 예절샷 포토존 배경 — 옛 절차적 기본 배경(현수막/3D 밤하늘/카페 벽면) 제거, data:image 배경은 보존 */
+    if (Array.isArray(m.photoBgs)) {
+      var beforeB = m.photoBgs.length;
+      m.photoBgs = m.photoBgs.filter(function (b) {
+        if (!b || typeof b !== 'object') return false;
+        if (!isDataImg(b.img)) { ctx.changed = true; return false; }
+        if (typeof b.name === 'string') { var nb = scrubLegacyText(b.name); if (nb !== b.name) { b.name = nb; ctx.changed = true; } }
+        return true;
+      });
+      if (m.photoBgs.length !== beforeB) ctx.changed = true;
+    }
+
+    return m;
+  }
+
+  function cleanVisitor(v, meta, ctx) {
+    if (!v || typeof v !== 'object') return v;
+    /* 배치된 케이크 토퍼: 사라진 토퍼를 가리키면 제거 */
+    var ids = {};
+    (Array.isArray(meta && meta.cakeToppers) ? meta.cakeToppers : []).forEach(function (t) { if (t && t.id) ids[t.id] = 1; });
+    if (Array.isArray(v.cakeToppers)) {
+      var before = v.cakeToppers.length;
+      v.cakeToppers = v.cakeToppers.filter(function (t) { return t && ids[t.topperId]; });
+      if (v.cakeToppers.length !== before) ctx.changed = true;
+    }
+    /* 옛 럭드 도감·뽑기 기록은 경품 목록이 바뀌었으므로 비운다 */
+    if (ctx.luckyReset) {
+      if (v.dex && typeof v.dex === 'object' && Object.keys(v.dex).length) { v.dex = {}; ctx.changed = true; }
+      if (Array.isArray(v.draws) && v.draws.length) { v.draws = []; ctx.changed = true; }
+    }
+    return v;
+  }
+
+  function cleanGallery(list, ctx) {
+    var arr = Array.isArray(list) ? list : [];
+    var out = arr.filter(function (it) {
+      if (!it || typeof it !== 'object') { ctx.changed = true; return false; }
+      var src = typeof it.src === 'string' ? it.src : '';
+      if (!isDataImg(src)) { ctx.changed = true; return false; }
+      return true;
+    });
+    if (out.length !== arr.length) ctx.changed = true;
+    return out;
+  }
+
+  function cleanGuestbook(list, ctx) {
+    var arr = Array.isArray(list) ? list : [];
+    var out = arr.filter(function (en) {
+      if (!en || typeof en !== 'object') { ctx.changed = true; return false; }
+      var id = String(en.id || '');
+      /* v4.x 기본 데모 방명록(하루·모모·린·달빛)은 기본값이므로 제거 */
+      if (id.indexOf('gb-demo') === 0) { ctx.changed = true; return false; }
+      if (!String(en.message || '').trim()) { ctx.changed = true; return false; }
+      return true;
+    });
+    if (out.length !== arr.length) ctx.changed = true;
+    return out;
+  }
+
+  function migrateLegacyData(bundle) {
+    var src = bundle || {};
+    var ctx = { changed: false, luckyReset: false };
+    var out = {
+      meta: clone(src.meta) || null,
+      gallery: clone(src.gallery) || [],
+      guestbook: clone(src.guestbook) || [],
+      visitor: clone(src.visitor) || null
+    };
+    if (out.meta && typeof out.meta === 'object') {
+      cleanLegacyMeta(out.meta, ctx);
+      cleanVisitor(out.visitor, out.meta, ctx);
+      if (out.meta.localCleanV !== LOCAL_CLEAN_V) { out.meta.localCleanV = LOCAL_CLEAN_V; ctx.changed = true; }
+    }
+    out.gallery = cleanGallery(out.gallery, ctx);
+    out.guestbook = cleanGuestbook(out.guestbook, ctx);
+    return { changed: ctx.changed, meta: out.meta, gallery: out.gallery, guestbook: out.guestbook, visitor: out.visitor, version: LOCAL_CLEAN_V };
+  }
+
+  /* localStorage 에 남은 옛 생카 흔적(있다면)도 정리 — 언어 설정(saengka_lang)은 보존 */
+  function cleanLegacyLocalStorage() {
+    try {
+      var ls = global.localStorage;
+      if (!ls) return false;
+      var removed = false;
+      for (var i = ls.length - 1; i >= 0; i--) {
+        var k = ls.key(i);
+        if (!k || k.indexOf('saengka') !== 0) continue;
+        if (k === 'saengka_lang' || k === LS_MARK_KEY) continue;
+        var v = ls.getItem(k) || '';
+        if (LEGACY_NAME_RE.test(v) || /assets\/[\w./-]+\.(?:webp|png|jpe?g|gif)/i.test(v)) {
+          ls.removeItem(k); removed = true;
+        }
+      }
+      ls.setItem(LS_MARK_KEY, LOCAL_CLEAN_V);
+      return removed;
+    } catch (e) { return false; }
+  }
+
+  /* ─────────────────────────────────────────────
      싱글턴 파사드
      ───────────────────────────────────────────── */
   var activeAdapter = null;
@@ -312,6 +610,11 @@
     setAdapter: setAdapter,
     getAdapter: function () { return activeAdapter; },
     createMemoryAdapter: createMemoryAdapter,
-    validateBackup: validateBackup
+    validateBackup: validateBackup,
+    /* v5.2 · 구버전 저장 데이터 자동 정리 */
+    LOCAL_CLEAN_V: LOCAL_CLEAN_V,
+    migrateLegacyData: migrateLegacyData,
+    cleanLegacyLocalStorage: cleanLegacyLocalStorage,
+    scrubLegacyText: scrubLegacyText
   };
 })(window);

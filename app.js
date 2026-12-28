@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 온라인 기념 카페 — app.js  (v5.0 · 공개 클린 템플릿 · 저장 방지 · 무료 Firebase 실시간 온라인 · 최대 5명 단체샷)
+   🎂 온라인 최애 생일카페 — app.js  (v5.2 · 기본 이름 최애 생일카페 · 구버전 저장 데이터 자동 정리 · 공개 클린 템플릿 · 저장 방지 · 무료 Firebase 실시간 온라인 · 최대 5명 단체샷)
    순수 바닐라 JS · 외부 라이브러리 0 · 무료 0원
    · 카페 외관(도트) → SSR 화이트 플래시 → 초대장 → 캐릭터 아바타(피포야 고양이·곰 32종)
    · 풀스크린 + 카메라 추적 대형 카페 맵 (1600×1840 = 도트 400×460 @4x)
@@ -77,7 +77,7 @@
       var raw = Array.isArray(src.lines) ? src.lines : (typeof src.lines === 'string' ? src.lines.split(/\r?\n/) : null);
       if (raw) {
         var lines = raw.map(function (s) { return String(s == null ? '' : s).trim().slice(0, 40); }).filter(Boolean).slice(0, 20);
-        /* v3.1: 옛 기본 대사('생일 축하해...')는 기념 카페 톤으로 교체 */
+        /* v3.1: 옛 기본 대사('생일 축하해...')는 최애 생일카페 톤으로 교체 */
         lines = lines.map(function (l) { return LEGACY_NPC_LINES[l] || l; });
         if (lines.length) o.lines = lines;
       }
@@ -86,9 +86,9 @@
   }
 
   var DEFAULT_META = {
-    title: '기념 카페',
+    title: '최애 생일카페',
     subtitle: '함께 축하하는 공간',
-    dates: '2026.12.20 — 2027.01.03',    host: '기념 카페 준비위원회',
+    dates: '2026.12.20 — 2027.01.03',    host: '최애 생일카페 준비위원회',
     welcome: '소중한 날을 함께 축하하러 와 줘서 고마워요! 따뜻한 한 잔과 마음을 가득 담아 드릴게요 ♡',
     bannerLine: '함께 축하해요 ♡',
     theme: 'strawberry',
@@ -905,7 +905,7 @@
     var ytP0 = youtubeParse(out.youtubeUrl);
     out.youtubeId = ytP0.ok ? (ytP0.videoId || ytP0.listId) : '';
     out.youtubeKind = ytP0.ok ? ytP0.kind : '';
-    /* v3.1 마이그레이션: 저장된 문구가 옛 기본값 그대로면 새 '기념 카페' 기본값으로 교체 */
+    /* v3.1 마이그레이션: 저장된 문구가 옛 기본값 그대로면 새 '최애 생일카페' 기본값으로 교체 */
     Object.keys(LEGACY_META_VALUES).forEach(function (k) {
       if (out[k] === LEGACY_META_VALUES[k]) out[k] = DEFAULT_META[k];
     });
@@ -2404,7 +2404,7 @@
     showScreen('cafe');
     var nick = state.visitor.nickname;
     var cafeTitle = (state.meta && state.meta.title) || DEFAULT_META.title;
-    /* v5.0 · 환영 문구는 카페 제목을 따라간다 (클린 템플릿 기본값: 기념 카페) */
+    /* v5.0 · 환영 문구는 카페 제목을 따라간다 (클린 템플릿 기본값: 최애 생일카페) */
     if (nick) toast(nick + '님, 어서 오세요! ' + cafeTitle + '에 온 걸 환영해요 ♡');
     else toast('어서 오세요! ' + cafeTitle + '에 온 걸 환영해요 ♡');
   }
@@ -4451,6 +4451,7 @@
       meta.npcs = defaultNpcs();
       meta.ticketDesign = defaultTicketDesign();
       meta = normalizeMeta(meta);
+      meta.localCleanV = SaengkaDB.LOCAL_CLEAN_V;
       await storage.saveMeta(meta);
       notifyOnlineMeta();
       var now = Date.now();
@@ -4595,6 +4596,17 @@
       var data = JSON.parse(text);
       SaengkaDB.validateBackup(data);
       await storage.importAll(data);
+      /* v5.2 · 예전 버전 백업 JSON 을 불러와도 옛 문구·삭제 이미지가 살아나지 않게 자동 정리 */
+      if (SaengkaDB.migrateLegacyData && !(data.meta && data.meta.localCleanV === SaengkaDB.LOCAL_CLEAN_V)) {
+        var rb = await storage.exportAll();
+        var cb = SaengkaDB.migrateLegacyData(rb);
+        if (cb.changed) {
+          await storage.saveMeta(cb.meta);
+          await storage.replaceGallery(cb.gallery);
+          await storage.replaceGuestbook(cb.guestbook);
+          if (cb.visitor) await storage.saveVisitor(cb.visitor);
+        }
+      }
       await reloadState();
       applyTheme(state.meta.theme, false);
       buildNpcs();
@@ -4808,8 +4820,8 @@
     if (t) t.textContent = cnt === 1 ? n0 + ' 등신대 기념샷' : n0 + ' & ' + n1 + ' 등신대 기념샷';
     var note = el('standeeNote');
     if (note) note.textContent = cnt === 1
-      ? n0 + ' 등신대 이미지 + 내 캐릭터(음료 포함!) + 기념 카페 프레임·날짜·닉네임이 담긴 1080×1080 기념샷이에요 ♡'
-      : '등신대 이미지 + 내 캐릭터(음료 포함!) + 기념 카페 프레임·날짜·닉네임이 담긴 1080×1080 기념샷이에요 ♡';
+      ? n0 + ' 등신대 이미지 + 내 캐릭터(음료 포함!) + 최애 생일카페 프레임·날짜·닉네임이 담긴 1080×1080 기념샷이에요 ♡'
+      : '등신대 이미지 + 내 캐릭터(음료 포함!) + 최애 생일카페 프레임·날짜·닉네임이 담긴 1080×1080 기념샷이에요 ♡';
   }
 
   function applyCharMode() {
@@ -9239,7 +9251,14 @@
   /* ── 온라인에서 받은 데이터를 앱에 적용 ── */
   function applyOnlineMeta(remoteMeta) {
     if (!remoteMeta || typeof remoteMeta !== 'object') return;
-    var m = normalizeMeta(remoteMeta);
+    /* v5.2 · 예전 버전 방에서 올라온 옛 문구·삭제 이미지 경로도 정리한 뒤 적용 */
+    var incoming = remoteMeta;
+    try {
+      if (SaengkaDB.migrateLegacyData && remoteMeta.localCleanV !== SaengkaDB.LOCAL_CLEAN_V) {
+        incoming = SaengkaDB.migrateLegacyData({ meta: remoteMeta }).meta;
+      }
+    } catch (eOnlineClean) { incoming = remoteMeta; }
+    var m = normalizeMeta(incoming);
     state.meta = m;
     if (storage && storage.saveMeta) storage.saveMeta(m).catch(function (e) { console.warn(e); });
     applyTheme(m.theme, false);
@@ -9704,9 +9723,28 @@
       var guestbook = await storage.getGuestbook();
       var visitor = await storage.getVisitor();
 
+      /* v5.2 · 구버전(v4.x 이하 · v5.0/v5.1) 브라우저 저장 데이터 자동 정리 — LOCAL_CLEAN_V 마커가 없을 때 한 번만
+         · 삭제된 28장 경로를 참조하는 전시·NPC·등신대·토퍼·럭드 → 제거/공란
+         · 기본값으로 남아 있던 구버전 개인 캐릭터 이름 문구 → 최애 생일카페 / 캐릭터 1 / 캐릭터 2
+         · data:image 로 직접 올린 사진은 그대로 보존 */
+      try {
+        if (SaengkaDB.cleanLegacyLocalStorage) SaengkaDB.cleanLegacyLocalStorage();
+        if (meta && SaengkaDB.migrateLegacyData && meta.localCleanV !== SaengkaDB.LOCAL_CLEAN_V) {
+          var cleaned = SaengkaDB.migrateLegacyData({ meta: meta, gallery: gallery, guestbook: guestbook, visitor: visitor });
+          if (cleaned.changed) {
+            meta = cleaned.meta; gallery = cleaned.gallery; guestbook = cleaned.guestbook; visitor = cleaned.visitor;
+            await storage.saveMeta(meta);
+            await storage.replaceGallery(gallery);
+            await storage.replaceGuestbook(guestbook);
+            if (visitor) await storage.saveVisitor(visitor);
+          }
+        }
+      } catch (eMig) { console.warn('[saengka] 구버전 데이터 정리', eMig); }
+
       if (!meta) {
         /* v3.2 · 첫 실행부터 모든 신규 필드를 포함한 기본 meta 저장 */
         meta = normalizeMeta(null);
+        meta.localCleanV = SaengkaDB.LOCAL_CLEAN_V;
         await storage.saveMeta(meta);
         notifyOnlineMeta();
         var now = Date.now();

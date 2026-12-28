@@ -1,10 +1,10 @@
-# 🎂 온라인 기념 카페 — `saengka-online` v5.1 (공개 클린 템플릿 · 저장 방지 · 전용 Firebase 실시간 온라인 · 최대 5명 단체샷)
+# 🎂 온라인 최애 생일카페 — `saengka-online` v5.2 (기본 이름 최애 생일카페 · 구버전 저장 데이터 자동 정리 · 공개 클린 템플릿 · 저장 방지 · 전용 Firebase 실시간 온라인 · 최대 5명 단체샷)
 
-소중한 날·기념일을 함께 축하하는 **온라인 기념 카페** 웹사이트입니다.
+소중한 날·기념일을 함께 축하하는 **온라인 최애 생일카페** 웹사이트입니다.
 순수 HTML / CSS / JS + Canvas 도트 렌더링 + 로컬 에셋 + IndexedDB + 오프라인 PWA + 무료 Firebase 실시간 온라인.
 외부 라이브러리·유료 API·AI 생성 이미지 0개(무료 0원)로 동작합니다.
 
-- **라이브**: https://ssspsy02.github.io/saengka-online/ (v5.1 · `sw.js` `CACHE_VERSION = 'saengka-v17'`)
+- **라이브**: https://ssspsy02.github.io/saengka-online/ (v5.2 · `sw.js` `CACHE_VERSION = 'saengka-v18'`)
 - **저장소**: https://github.com/ssspsy02/saengka-online (GitHub Pages `main` / `/ (root)` · `.nojekyll`)
 - 모든 경로가 `./` 상대 경로라 루트 배포든 서브경로(`/saengka-online/`) 배포든 그대로 동작합니다.
 
@@ -12,6 +12,21 @@
 > 이미지가 들어가야 할 모든 자리(액자·등신대·NPC·굿즈·전프레·컵홀더·토퍼·티켓·입간판 사진·포토존 배경 등)는
 > **깔끔한 점선 빈 슬롯(＋ 안내)** 으로 비어 있고, 주인장 관리(⚙)에서 사진을 올리면 그 즉시 반영됩니다.
 > AI 로 만든 기본 이미지·더미 이미지는 넣지 않았습니다.
+
+---
+
+## ✨ v5.2 업데이트
+
+1. **기본 카페 이름 `최애 생일카페`** — `기념 카페` → `최애 생일카페` 로 통일했습니다.
+   - `<title>`, PWA 매니페스트(`manifest.json`), 외관 간판 기본값 · `DEFAULT_META.title` · `DEFAULT_META.host`(최애 생일카페 준비위원회) · 초대장 제목(`최애 생일카페에 초대합니다!`) · 티켓 · 기념샷 기본 제목까지 반영.
+   - 캐릭터 기본값은 `캐릭터 1` / `캐릭터 2`, 부제는 `함께 축하하는 공간` 유지. `i18n.js` 4개 언어(`ko`/`en`/`ja`/`zh`) 대칭 반영.
+2. **구버전(v4.x 이하 · v5.0/v5.1) 브라우저 저장 데이터 자동 정리 (`LOCAL_CLEAN_V = 'v52-clean'`)** — `db.js` `SaengkaDB.migrateLegacyData()` + `app.js` 초기화.
+   - 예전에 사이트를 방문했던 브라우저의 IndexedDB(`saengka-online`)에 남아 있던 옛 `meta` · 전시 사진 · NPC/등신대 · 방명록 데모 · 굿즈/전프레/럭드/토퍼/포토존 배경을 첫 로드 때 한 번만 자동으로 청소합니다.
+   - ① 삭제된 28장 개인 이미지 경로(`assets/…`)를 참조하는 항목은 제거/공란 → 옛 이미지 404 · 깨진 슬롯 0.
+   - ② 기본값으로 남아 있던 옛 개인 캐릭터 이름 문구는 `최애 생일카페` / `캐릭터 1` / `캐릭터 2` 로 교체.
+   - ③ 주인장이 직접 올린 `data:image` 사진은 절대 지우지 않고 보존하며, 정리가 끝나면 `localCleanV = 'v52-clean'` 마커를 저장해 다시 돌지 않습니다. 이후 v5.2 에서 새로 올린 사진·직접 적은 이름은 새로고침 후에도 그대로 남습니다.
+   - 예전 버전 백업 JSON 불러오기·온라인 방의 옛 `meta` 수신 때도 같은 정리를 거칩니다.
+3. **버전·캐시** — `index.html` 자산 쿼리 `?v=5.2` · footer `v5.2` · `sw.js` `CACHE_VERSION = 'saengka-v18'` (network-first 유지) · `firebase-config.js` 전용 프로젝트 `saengka-online` 그대로.
 
 ---
 
@@ -25,7 +40,7 @@
 
 1. **공개 클린 템플릿** — 개인 이미지 28장을 제거하고 공용 템플릿 에셋만 남겼습니다.
    - 남긴 에셋: `assets/storefront_user.png`(손그림 외관) · `assets/cafe_interior_bg.png`(내부 배경) · `assets/sign_frame.png`(입간판 프레임) · `assets/parts/`(손그림 파츠 13종) · `assets/nekonin/`(피포야 고양이·곰 32종) · `assets/fonts/`(Galmuri 4종).
-   - 기본 문구 중립화: 카페 이름 `기념 카페`, 부제 `함께 축하하는 공간`, 캐릭터 1/2 `캐릭터 1` / `캐릭터 2`, 작은 입간판 기본 문구 `OPEN`, 유튜브 제목 라벨 `PLAYLIST`, 기본 전시 0장 · 기본 방명록 0장 · 기본 토퍼 0개 · 기본 포토존 배경 공란.
+   - 기본 문구 중립화: 카페 이름 `최애 생일카페`, 부제 `함께 축하하는 공간`, 캐릭터 1/2 `캐릭터 1` / `캐릭터 2`, 작은 입간판 기본 문구 `OPEN`, 유튜브 제목 라벨 `PLAYLIST`, 기본 전시 0장 · 기본 방명록 0장 · 기본 토퍼 0개 · 기본 포토존 배경 공란.
    - 빈 슬롯 UI: 액자(갤러리 모달 + 카페 벽면 5개) · 등신대(카페 무대 + 기념샷) · SD NPC · 컵홀더 · 전프레 · 럭드 · 케이크 토퍼 · 티켓 엠블럼 · 입간판 사진 · 포토존 배경까지 모두 기본값이 공란이어도 오류 없이 점선 프레임 + 안내 문구가 뜹니다. 사진을 올리면 즉시 표시됩니다.
 2. **꾹 눌러도 저장·우클릭 저장 방지 (`SaengkaProtect`)** — `styles.css` + `app.js`.
    - 이미지·캔버스: `user-select:none`, `-webkit-touch-callout:none`, `-webkit-user-drag:none` + 모든 `<img draggable="false">`(동적 이미지 포함).
@@ -103,7 +118,7 @@ python3 -m http.server 8080
 - **주인장 관리(⚙)**: 카페 정보·캐릭터·굿즈·전프레·럭드·토퍼·포토존 배경·전시·티켓 디자인·유튜브·방명록·백업/복원/초기화.
 - **테마 6종**(딸기 밀크 · 민트 소다 · 스카이 블루 · 라벤더 밀크 · 레트로 喫茶 · 화이트 갤러리) — 외관·내부·파츠·간판 색이 함께 변화.
 - **4개 언어**(한국어 · English · 日本語 · 中文) — `i18n.js`, 브라우저 언어 자동 감지, 첫 화면/내부 🌐 버튼.
-- **오프라인 PWA** — `sw.js` (`saengka-v17`) · HTML/JS/CSS/JSON 은 network-first, 이미지·폰트는 cache-first.
+- **오프라인 PWA** — `sw.js` (`saengka-v18`) · HTML/JS/CSS/JSON 은 network-first, 이미지·폰트는 cache-first.
 - **데이터 저장** — 이 기기 IndexedDB (`saengka-online`) · JSON 백업/복원.
 
 ---
@@ -119,8 +134,8 @@ saengka-online/
 ├── firebase-config.js   window.SAENGKA_FIREBASE_CONFIG (saengka-online 전용 프로젝트 공개 설정)
 ├── firestore.rules      Firestore 보안 규칙 전용본 (saengka/{cafeCode} + assets/{assetKey})
 ├── i18n.js              ko / en / ja / zh 번역 사전 + DOM 자동 번역
-├── db.js                IndexedDB 저장소 (storageAdapter)
-├── sw.js                오프라인 PWA 서비스워커 (CACHE_VERSION = 'saengka-v17')
+├── db.js                IndexedDB 저장소 (storageAdapter) + 구버전 저장 데이터 자동 정리(migrateLegacyData)
+├── sw.js                오프라인 PWA 서비스워커 (CACHE_VERSION = 'saengka-v18')
 ├── manifest.json        PWA 매니페스트
 ├── assets/
 │   ├── storefront_user.png     손그림 카페 외관
@@ -147,6 +162,7 @@ saengka-online/
 
 ## 📜 버전 메모
 
+- **v5.2** — 기본 카페 이름 `최애 생일카페` 변경 · 구버전(v4.x 이하) 브라우저 저장 데이터 자동 정리(`LOCAL_CLEAN_V = 'v52-clean'` · 삭제 28장 경로 제거 · 옛 이름 문구 교체 · data URL 사진 보존) · `?v=5.2` · `CACHE_VERSION = 'saengka-v18'`.
 - **v5.1** — 온라인 생카 전용 Firebase 프로젝트 `saengka-online` 연결(마이룸과 완전 분리) · `firebase-config.js` 교체 · `firestore.rules` 전용본(`saengka/{cafeCode}` + `assets/{assetKey}`) · `?v=5.1` · `CACHE_VERSION = 'saengka-v17'`.
 - **v5.0** — 공개 클린 템플릿(빈 슬롯 UI · 기본 문구 중립화) · 저장 방지(`SaengkaProtect`) · 무료 Firebase 실시간 온라인(`online.js`, `saengka/{code}`, 최대 10명, 2초 디바운스, 15초 타임아웃, 로컬 폴백) · 최대 5명 단체샷 · `?v=5.0` · `saengka-v16`.
 - **v4.x 이하** — 카페 외관·초대장·아바타·풀스크린 카페·전시·주문·럭드·예절샷·케이크·방명록·관리 모드·유튜브 스크린/BGM·테마 6종·다국어(ko/en/ja/zh)의 기반 기능 (v5.0 에 모두 포함).
