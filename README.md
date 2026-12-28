@@ -1,10 +1,10 @@
-# 🎂 온라인 기념 카페 — `saengka-online` v5.0 (공개 클린 템플릿 · 저장 방지 · 무료 실시간 온라인 · 최대 5명 단체샷)
+# 🎂 온라인 기념 카페 — `saengka-online` v5.1 (공개 클린 템플릿 · 저장 방지 · 전용 Firebase 실시간 온라인 · 최대 5명 단체샷)
 
 소중한 날·기념일을 함께 축하하는 **온라인 기념 카페** 웹사이트입니다.
 순수 HTML / CSS / JS + Canvas 도트 렌더링 + 로컬 에셋 + IndexedDB + 오프라인 PWA + 무료 Firebase 실시간 온라인.
 외부 라이브러리·유료 API·AI 생성 이미지 0개(무료 0원)로 동작합니다.
 
-- **라이브**: https://ssspsy02.github.io/saengka-online/ (v5.0 · `sw.js` `CACHE_VERSION = 'saengka-v16'`)
+- **라이브**: https://ssspsy02.github.io/saengka-online/ (v5.1 · `sw.js` `CACHE_VERSION = 'saengka-v17'`)
 - **저장소**: https://github.com/ssspsy02/saengka-online (GitHub Pages `main` / `/ (root)` · `.nojekyll`)
 - 모든 경로가 `./` 상대 경로라 루트 배포든 서브경로(`/saengka-online/`) 배포든 그대로 동작합니다.
 
@@ -12,6 +12,12 @@
 > 이미지가 들어가야 할 모든 자리(액자·등신대·NPC·굿즈·전프레·컵홀더·토퍼·티켓·입간판 사진·포토존 배경 등)는
 > **깔끔한 점선 빈 슬롯(＋ 안내)** 으로 비어 있고, 주인장 관리(⚙)에서 사진을 올리면 그 즉시 반영됩니다.
 > AI 로 만든 기본 이미지·더미 이미지는 넣지 않았습니다.
+
+---
+
+## ✨ v5.1 업데이트
+
+- **전용 Firebase 프로젝트 `saengka-online` 연결** — 마이룸과의 프로젝트 공유를 끝내고 온라인 생카 전용 무료 Spark 프로젝트로 완전히 분리했습니다. `firebase-config.js` 를 새 프로젝트 값으로 교체하고 `firestore.rules` 도 `saengka/{cafeCode}` + `assets/{assetKey}` 만 남긴 전용본으로 정리했어요. `?v=5.1` · `CACHE_VERSION = 'saengka-v17'`.
 
 ---
 
@@ -26,7 +32,7 @@
    - `contextmenu`(우클릭/길게 누르기 메뉴)·`dragstart` 차단 — 단, `input` · `textarea` · `contenteditable` 은 예외라 입력은 방해받지 않습니다.
    - 사진 컨테이너(갤러리 액자 · 티켓 미리보기 · 등신대 미리보기 · 포토존) 위에 **투명 보호층 `.img-protect-layer`**(`pointer-events:none` 이 아닌 일반 레이어)을 덮어 `<img>` 직접 터치를 차단합니다.
    - 등신대 미리보기 드래그 · 포토존 사진 드래그 · 카페 캔버스 이동 · 조이스틱 터치는 그대로 동작하며, **저장 버튼(PNG 다운로드)** 기능도 그대로 작동합니다.
-3. **무료 Firebase 실시간 온라인 (`online.js` + `firebase-config.js`)** — 무료 Spark 프로젝트 재사용(0원).
+3. **무료 Firebase 실시간 온라인 (`online.js` + `firebase-config.js`)** — 온라인 생카 전용 무료 Spark 프로젝트(0원 · v5.1 에서 `saengka-online` 으로 분리).
    - **경로 분리**: 마이룸의 `rooms/{code}` 와 완전히 분리된 **`saengka/{cafeCode}`** 문서 + **`saengka/{cafeCode}/assets/{assetKey}`** 서브컬렉션을 사용합니다. 마이룸 데이터는 절대 건드리지 않습니다.
    - 방 코드 형식 `XXXX-XXXX` (`ABCDEFGHJKMNPQRSTUVWXYZ23456789`), URL 쿼리 **`?cafe=XXXX-XXXX`** 초대 링크 자동 입장.
    - **한 방 최대 10명**(`MAX_PLAYERS = 10`) — 가득 차면 “현재 카페가 가득 찼어요 (최대 10명)” 안내.
@@ -68,12 +74,12 @@ python3 -m http.server 8080
 
 ### 1) Firebase 콘솔 준비 (처음 한 번만 · 0원)
 
-1. Firebase 콘솔(https://console.firebase.google.com) → 프로젝트 **`ssss-50278`**(무료 Spark · 마이룸과 같은 프로젝트)을 엽니다.
-2. **Authentication → Sign-in method → 익명(Anonymous)** 이 사용 설정되어 있는지 확인합니다. (마이룸에서 이미 켜져 있음)
+1. Firebase 콘솔(https://console.firebase.google.com) → 프로젝트 **`saengka-online`**(온라인 생카 전용 무료 Spark · 마이룸과 완전 분리된 프로젝트)을 엽니다.
+2. **Authentication → Sign-in method → 익명(Anonymous)** 을 사용 설정합니다.
 3. **Firestore Database → 규칙(Rules)** 탭에서 이 저장소의 **`firestore.rules`** 파일 전체를 그대로 붙여넣고 **[게시(Publish)]** 합니다.
-   - 이 파일에는 기존 마이룸 `rooms/{roomCode}` 규칙이 **100% 그대로 보존**되어 있고, 그 아래에 **`saengka/{cafeCode}` + `assets/{assetKey}`** 규칙이 추가되어 있습니다.
+   - 이 파일은 온라인 생카 전용 규칙본으로 **`saengka/{cafeCode}` + `assets/{assetKey}`** 규칙만 들어 있고, 그 밖의 모든 경로는 차단합니다.
    - 규칙을 게시하지 않으면 온라인 방은 `permission-denied` 로 실패하며, 앱은 “실시간 방 권한이 없어요 … 지금은 로컬 모드로 계속 쓸 수 있어요” 안내를 띄우고 로컬 모드로 정상 동작합니다.
-4. 앱의 `firebase-config.js` 에는 프로젝트 `ssss-50278` 의 공개 웹 설정(`window.SAENGKA_FIREBASE_CONFIG`)이 들어 있습니다. 다른 Firebase 프로젝트를 쓸 경우 이 파일의 값만 바꾸면 됩니다.
+4. 앱의 `firebase-config.js` 에는 온라인 생카 전용 프로젝트 **`saengka-online`** 의 공개 웹 설정(`window.SAENGKA_FIREBASE_CONFIG`)이 들어 있습니다. 다른 Firebase 프로젝트를 쓸 경우 이 파일의 값만 바꾸면 됩니다.
 
 ### 2) 방 만들기 / 입장 / 초대
 
@@ -97,7 +103,7 @@ python3 -m http.server 8080
 - **주인장 관리(⚙)**: 카페 정보·캐릭터·굿즈·전프레·럭드·토퍼·포토존 배경·전시·티켓 디자인·유튜브·방명록·백업/복원/초기화.
 - **테마 6종**(딸기 밀크 · 민트 소다 · 스카이 블루 · 라벤더 밀크 · 레트로 喫茶 · 화이트 갤러리) — 외관·내부·파츠·간판 색이 함께 변화.
 - **4개 언어**(한국어 · English · 日本語 · 中文) — `i18n.js`, 브라우저 언어 자동 감지, 첫 화면/내부 🌐 버튼.
-- **오프라인 PWA** — `sw.js` (`saengka-v16`) · HTML/JS/CSS/JSON 은 network-first, 이미지·폰트는 cache-first.
+- **오프라인 PWA** — `sw.js` (`saengka-v17`) · HTML/JS/CSS/JSON 은 network-first, 이미지·폰트는 cache-first.
 - **데이터 저장** — 이 기기 IndexedDB (`saengka-online`) · JSON 백업/복원.
 
 ---
@@ -110,11 +116,11 @@ saengka-online/
 ├── styles.css           스타일 + v5.0 저장 방지 · 빈 슬롯 · 온라인 · 단체샷 UI
 ├── app.js               카페 로직 전체 + SaengkaProtect(저장 방지) + 단체샷
 ├── online.js            무료 Firebase 실시간 온라인 (saengka/{code} · 최대 10명 · 디바운스)
-├── firebase-config.js   window.SAENGKA_FIREBASE_CONFIG (ssss-50278 공개 설정)
-├── firestore.rules      Firestore 보안 규칙 통합본 (rooms/ 보존 + saengka/ 추가)
+├── firebase-config.js   window.SAENGKA_FIREBASE_CONFIG (saengka-online 전용 프로젝트 공개 설정)
+├── firestore.rules      Firestore 보안 규칙 전용본 (saengka/{cafeCode} + assets/{assetKey})
 ├── i18n.js              ko / en / ja / zh 번역 사전 + DOM 자동 번역
 ├── db.js                IndexedDB 저장소 (storageAdapter)
-├── sw.js                오프라인 PWA 서비스워커 (CACHE_VERSION = 'saengka-v16')
+├── sw.js                오프라인 PWA 서비스워커 (CACHE_VERSION = 'saengka-v17')
 ├── manifest.json        PWA 매니페스트
 ├── assets/
 │   ├── storefront_user.png     손그림 카페 외관
@@ -141,5 +147,6 @@ saengka-online/
 
 ## 📜 버전 메모
 
+- **v5.1** — 온라인 생카 전용 Firebase 프로젝트 `saengka-online` 연결(마이룸과 완전 분리) · `firebase-config.js` 교체 · `firestore.rules` 전용본(`saengka/{cafeCode}` + `assets/{assetKey}`) · `?v=5.1` · `CACHE_VERSION = 'saengka-v17'`.
 - **v5.0** — 공개 클린 템플릿(빈 슬롯 UI · 기본 문구 중립화) · 저장 방지(`SaengkaProtect`) · 무료 Firebase 실시간 온라인(`online.js`, `saengka/{code}`, 최대 10명, 2초 디바운스, 15초 타임아웃, 로컬 폴백) · 최대 5명 단체샷 · `?v=5.0` · `saengka-v16`.
 - **v4.x 이하** — 카페 외관·초대장·아바타·풀스크린 카페·전시·주문·럭드·예절샷·케이크·방명록·관리 모드·유튜브 스크린/BGM·테마 6종·다국어(ko/en/ja/zh)의 기반 기능 (v5.0 에 모두 포함).

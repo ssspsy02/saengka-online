@@ -1,8 +1,8 @@
 /* ════════════════════════════════════════════════════════════════════════
-   🌐 온라인 생카 v5.0 — 무료 Firebase 실시간 온라인 (online.js)
+   🌐 온라인 생카 v5.1 — 무료 Firebase 실시간 온라인 (online.js)
    ────────────────────────────────────────────────────────────────────────
-   · 무료 Firebase Spark 프로젝트(ssss-50278 · 마이룸과 같은 프로젝트 재사용, 0원)
-   · Firestore 경로 (마이룸 rooms/ 와 완전 분리 — 절대 충돌 없음)
+   · 온라인 생카 전용 무료 Firebase Spark 프로젝트(saengka-online · 마이룸과 완전 분리, 0원)
+   · Firestore 경로 (전용 프로젝트 안 saengka/ 만 사용 — 절대 충돌 없음)
        saengka/{cafeCode}                    → 방 문서 (kind:'saengka', keys:{...}, updatedBy)
        saengka/{cafeCode}/assets/{assetKey}  → 큰 이미지(data URL) 서브컬렉션 (950KB 안전선)
      · 방 코드 형식: XXXX-XXXX (ABCDEFGHJKMNPQRSTUVWXYZ23456789 — 0·O·1·I·L 제외)
