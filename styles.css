@@ -1755,27 +1755,33 @@ canvas.goods-thumb { image-rendering: auto; }
 .yt-frame-box .yt-frame { position: relative; z-index: 1; width: 100%; height: 100%; border: 0; display: block; background: #1d1719; }
 .yt-frame-fallback { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, #3c3240, #241d22); color: rgba(255, 246, 234, .3); font-size: 26px; pointer-events: none; }
 
-/* 미니 플레이어 모드 — 좌하단 · 도크(음료/쿠키·조이스틱·행동 버튼·말풍선 바)와 겹치지 않는 자리 */
+/* 미니 플레이어 모드 — v4.1 초슬림 1줄 바(높이 32px · nowrap · 제목 ellipsis · 아이콘 버튼 ▴/▾ ⤢ ✕) + 위쪽 작은 pip/영상
+   · 접어도 .yt-frame-box 를 display:none 하지 않고 120×68 pip로 계속 보이게 유지(모바일 Chrome iframe 재생 끊김 방지) */
 .yt-player-shell.mini-mode {
   z-index: 88; left: 10px; bottom: calc(158px + env(safe-area-inset-bottom, 0px));
   width: min(268px, calc(100vw - 140px));
-  display: flex; flex-direction: column; gap: 5px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
 }
 .yt-player-shell.mini-mode .yt-frame-box {
-  position: relative; width: 100%; aspect-ratio: 16 / 9; background: #241d22;
+  position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 44vh; background: #241d22;
   border: 2.5px solid var(--pix-out); box-shadow: 3px 3px 0 rgba(74, 53, 56, .45); overflow: hidden;
 }
-.yt-player-shell.mini-mode.mini-collapsed .yt-frame-box { display: none; }
+.yt-player-shell.mini-mode.mini-collapsed .yt-frame-box {
+  width: 120px; height: 68px; aspect-ratio: auto; pointer-events: none;
+  border-width: 2px; box-shadow: 2px 2px 0 rgba(74, 53, 56, .45);
+}
 .yt-player-shell.mini-mode .yt-mini-bar {
-  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 4px; flex-wrap: nowrap;
+  box-sizing: border-box; width: 100%; height: 32px; padding: 0 4px 0 6px;
   background: rgba(255, 246, 234, .97); border: 2.5px solid var(--pix-out);
-  box-shadow: 3px 3px 0 var(--pix-out); padding: 5px 6px;
+  box-shadow: 3px 3px 0 var(--pix-out); overflow: hidden;
 }
 .yt-mini-note { font-size: 11px; line-height: 1; flex: none; }
-.yt-mini-title { flex: 1 1 60px; min-width: 0; font-family: var(--font-pix9); font-size: 10px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yt-mini-title { flex: 1 1 auto; min-width: 0; font-family: var(--font-pix9); font-size: 10px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .yt-mini-btn {
-  appearance: none; cursor: pointer; flex: none; padding: 4px 6px;
-  font-family: var(--font-pix9); font-size: 9px; font-weight: 800; line-height: 1.2;
+  appearance: none; cursor: pointer; flex: none; width: 24px; height: 24px; padding: 0;
+  display: grid; place-items: center;
+  font-family: var(--font-pix9); font-size: 11px; font-weight: 800; line-height: 1;
   background: var(--card); color: var(--ink); border: 1.5px solid var(--pix-out);
   box-shadow: 1.5px 1.5px 0 var(--pix-out); touch-action: manipulation; white-space: nowrap;
 }

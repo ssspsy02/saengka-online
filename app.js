@@ -586,14 +586,18 @@
     { x: 369,  y: 862,  w: 142, h: 76,  name: 'seat-b' },
     { x: 142,  y: 1434, w: 156, h: 132, name: 'seat-c' },
     { x: 409,  y: 1622, w: 142, h: 76,  name: 'seat-d' },
-    { x: 1129, y: 722,  w: 142, h: 76,  name: 'seat-e' },
-    { x: 1162, y: 1494, w: 156, h: 132, name: 'seat-f' },
-    /* v3.6 추가 좌석 4세트 · v3.8 g(4인석)·h(2인석)는 케이크·보드와 자리를 맞바꿔 오른쪽으로 이동
-       v3.9 g·h를 바로 아래 빈 공간으로 이동 — 가운데 가로 통로 확보 (테이블 중심 g 995,1480 · h 770,1490) */
-    { x: 917,  y: 1414, w: 156, h: 132, name: 'seat-g' },
-    { x: 699,  y: 1452, w: 142, h: 76,  name: 'seat-h' },
+    /* v4.1 · e(럭드 머신 아래 2인석 1129,722,142×76 → 4인석으로 전환) — 4인석 박스 156×132로 교체 */
+    { x: 1122, y: 694,  w: 156, h: 132, name: 'seat-e' },
+    /* v4.1 · f 4인석 세트(구 1162,1494,156×132)는 사용자 요청으로 완전히 삭제 */
+    /* v3.6 추가 좌석 4세트 · v3.8 g(4인석)·h(2인석)는 케이크·보드와 자리를 맞바꿈 · v3.9 아래 빈 공간으로 이동
+       v4.1 최종 확정 · g 4인석을 맨 왼쪽 빈자리(530,1465: GUEST BOARD 아래·a/c 오른쪽·샴 고양이 왼쪽)로
+       h 2인석을 맨 오른쪽 자리(995,1465: 기존 g 자리)로 스왑 — 가운데 통로 무충돌 316px
+       간격: GUEST BOARD 하단1244↔seat-g 상단 155 · 케이크 하단1260↔seat-g 139 · seat-c 오른쪽298↔seat-g 154 · seat-g 하단↔seat-d 91 · 등신대 하단1230↔seat-h 197 */
+    { x: 452,  y: 1399, w: 156, h: 132, name: 'seat-g' },
+    { x: 924,  y: 1427, w: 142, h: 76,  name: 'seat-h' },
     { x: 389,  y: 582,  w: 142, h: 76,  name: 'seat-i' },
-    { x: 1049, y: 902,  w: 142, h: 76,  name: 'seat-j' }
+    /* v4.1 · j 2인석을 왼쪽으로 이동 (구 1049,902,142×76 → 869,902) · 유튜브 구역(800,800,r120) 바깥 */
+    { x: 869,  y: 902,  w: 142, h: 76,  name: 'seat-j' }
   ];
   /* v3.1 · 방명록 보드(스탠드 판자) · 좌석(앉기) · 테이블 세트 — v3.8 케이크(210,1058)·GUEST BOARD(464,1078) 왼쪽 이동 */
   var CAFE_CAKE = { x: 210, y: 1058, w: 220, h: 203 };   /* v3.8 케이크 파츠 좌표 (단일 기준) */
@@ -611,36 +615,38 @@
     { id: 'c4', x: 220, y: 1559, facing: 1, standX: 220, standY: 1594 },
     { id: 'd1', x: 426, y: 1670, facing: 1, standX: 386, standY: 1670 },
     { id: 'd2', x: 534, y: 1670, facing: -1, standX: 574, standY: 1670 },
-    { id: 'e1', x: 1146, y: 770, facing: 1, standX: 1106, standY: 770 },
-    { id: 'e2', x: 1254, y: 770, facing: -1, standX: 1294, standY: 770 },
-    { id: 'f1', x: 1170, y: 1570, facing: 1, standX: 1122, standY: 1570 },
-    { id: 'f2', x: 1310, y: 1570, facing: -1, standX: 1358, standY: 1570 },
-    { id: 'f3', x: 1240, y: 1521, facing: 1, standX: 1240, standY: 1476 },
-    { id: 'f4', x: 1240, y: 1619, facing: 1, standX: 1240, standY: 1654 },
-    /* v3.6 추가 좌석 4세트 (g 4인석 · h/i/j 2인석 = 10석) · v3.8 g·h는 오른쪽으로 이동
-       v3.9 g·h를 아래 빈자리로 이동 (테이블 중심 g 995,1480 · h 770,1490) — 6좌석 좌표·stand 함께 이동 */
-    { id: 'g1', x: 925, y: 1490, facing: 1, standX: 879, standY: 1528 },
-    { id: 'g2', x: 1065, y: 1490, facing: -1, standX: 1109, standY: 1490 },
-    { id: 'g3', x: 995, y: 1441, facing: 1, standX: 995, standY: 1392 },
-    { id: 'g4', x: 995, y: 1539, facing: 1, standX: 995, standY: 1574 },
-    { id: 'h1', x: 716, y: 1500, facing: 1, standX: 676, standY: 1500 },
-    { id: 'h2', x: 824, y: 1500, facing: -1, standX: 864, standY: 1500 },
+    /* v4.1 · e (1200,760) 2인석 → 4인석 전환 (좌석 2 → 4, stand 4개 함께) */
+    { id: 'e1', x: 1130, y: 770, facing: 1, standX: 1082, standY: 770 },
+    { id: 'e2', x: 1270, y: 770, facing: -1, standX: 1314, standY: 770 },
+    { id: 'e3', x: 1200, y: 721, facing: 1, standX: 1200, standY: 674 },
+    { id: 'e4', x: 1200, y: 819, facing: 1, standX: 1200, standY: 854 },
+    /* v4.1 · f 좌석 f1~f4 4개는 세트(f 1240,1560 4인석)와 함께 삭제 */
+    /* v3.6 추가 좌석 4세트 (g 4인석 · h/i/j 2인석) · v3.8 g·h는 오른쪽으로 이동 · v3.9 아래 빈자리로 이동
+       v4.1 최종 확정 — 왼쪽 g 4인석 (530,1465) · 오른쪽 h 2인석 (995,1465) 스왑 · 6좌석 좌표·stand 함께 이동 */
+    { id: 'g1', x: 460, y: 1475, facing: 1, standX: 414, standY: 1513 },
+    { id: 'g2', x: 600, y: 1475, facing: -1, standX: 644, standY: 1475 },
+    { id: 'g3', x: 530, y: 1426, facing: 1, standX: 530, standY: 1379 },
+    { id: 'g4', x: 530, y: 1524, facing: 1, standX: 530, standY: 1559 },
+    { id: 'h1', x: 941, y: 1475, facing: 1, standX: 901, standY: 1475 },
+    { id: 'h2', x: 1049, y: 1475, facing: -1, standX: 1089, standY: 1475 },
     { id: 'i1', x: 406, y: 630, facing: 1, standX: 366, standY: 620 },
     { id: 'i2', x: 514, y: 630, facing: -1, standX: 554, standY: 620 },
-    { id: 'j1', x: 1066, y: 950, facing: 1, standX: 1026, standY: 950 },
-    { id: 'j2', x: 1174, y: 950, facing: -1, standX: 1214, standY: 950 }
+    /* v4.1 · j 2인석 왼쪽 이동 (테이블 중심 1120,940 → 940,940) — 좌석 2개·stand 함께 이동 */
+    { id: 'j1', x: 886, y: 950, facing: 1, standX: 846, standY: 950 },
+    { id: 'j2', x: 994, y: 950, facing: -1, standX: 1034, standY: 950 }
   ];
   var CAFE_TABLES = [
     { cx: 190, cy: 820, kind: 4 },
     { cx: 440, cy: 900, kind: 2 },
     { cx: 220, cy: 1500, kind: 4 },
     { cx: 480, cy: 1660, kind: 2 },
-    { cx: 1200, cy: 760, kind: 2 },
-    { cx: 1240, cy: 1560, kind: 4 },
-    { cx: 995, cy: 1480, kind: 4 },
-    { cx: 770, cy: 1490, kind: 2 },
+    /* v4.1 · e 2인석 → 4인석 전환 · f 4인석(1240,1560) 삭제 · g(4인석)→왼쪽 530,1465 · h(2인석)→오른쪽 995,1465 스왑 (총 9세트 26석: 4인석 4 · 2인석 5) */
+    { cx: 1200, cy: 760, kind: 4 },
+    { cx: 530, cy: 1465, kind: 4 },
+    { cx: 995, cy: 1465, kind: 2 },
     { cx: 460, cy: 620, kind: 2 },
-    { cx: 1120, cy: 940, kind: 2 }
+    /* v4.1 · j 2인석 왼쪽 이동 (1120,940 → 940,940) */
+    { cx: 940, cy: 940, kind: 2 }
   ];
   var CAFE_ZONES = [
     { id: 'order', emoji: '☕', name: '주문 카운터', short: '주문 카운터', label: '주문 · 특전 받기', x: 280, y: 564, r: 100 },
@@ -6336,11 +6342,14 @@
 
     // v3.1 · NPC는 덜덜 떨림 없이 스르륵 미끄러지듯 부드럽게만 이동
     cafe.npcs.forEach(function (n) {
-      if (n.wait > 0) { n.wait -= dt; n.moving = false; return; }
+      /* v4.1 · 부드러운 걷기 모션: 이동 중에만 아주 느린 사인파(gait += dt*4.2)로 미세한 좌우 흔들림(±0.04rad · 발밑 피벗) — 정지 시 sway를 0으로 부드럽게 감쇠(진동·떨림 0) */
+      n.gait = n.gait || 0; n.sway = n.sway || 0;
+      var npcSwayRest = function () { n.moving = false; n.sway = Math.max(0, n.sway - dt * 5.0); };
+      if (n.wait > 0) { n.wait -= dt; npcSwayRest(); return; }
       var nx = n.tx - n.x, ny = n.ty - n.y;
       var nd = Math.sqrt(nx * nx + ny * ny);
       if (nd < 4) {
-        n.moving = false;
+        npcSwayRest();
         if (!n._justPicked) {
           /* 도착 → 2.0~6.2초 대기 후 다음 목적지로 (7초 이상 정지 없음) */
           n.wait = npcWait();
@@ -6360,6 +6369,12 @@
       if (Math.abs(mvy) > 0.0001 && !cafeHits(n.x, n.y + mvy, 22)) { n.y += mvy; nmoved = true; }
       if (mvx > 0.05) n.facing = 1; else if (mvx < -0.05) n.facing = -1;
       n.moving = nmoved;
+      if (nmoved) {
+        n.gait += dt * 4.2;                       /* 느린 보폭 주기 (~1.5초/왕복) */
+        n.sway = Math.min(1, n.sway + dt * 4.0);  /* 걷기 시작 → 약 0.25초에 걸쳐 부드럽게 상승 */
+      } else {
+        n.sway = Math.max(0, n.sway - dt * 5.0);  /* 멈추면 0으로 부드럽게 감쇠 */
+      }
       if (!nmoved) {
         n.stuck += dt;
         if (n.stuck > 0.25) { n.stuck = 0; n._justPicked = true; cafePickNpcTarget(n); }
@@ -7026,7 +7041,7 @@
     }
     // ── 케이크 토퍼 오버레이 (방문자가 꽂은 토퍼)
     drawCakeToppersMini(ctx, P);
-    // ── 테이블 세트 (v3.6 · 4인석 4 · 2인석 6 = 10세트)
+    // ── 테이블 세트 (v4.1 · 4인석 4 · 2인석 5 = 9세트 · 26석)
     for (var ti = 0; ti < CAFE_TABLES.length; ti++) {
       var tb = CAFE_TABLES[ti];
       if (tb.kind === 4) drawPart(ctx, 'table_4', tb.cx - 82, tb.cy - 70, 164, 140, theme);
@@ -7108,6 +7123,9 @@
       ctx.save();
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.translate(n.x, n.y);
+      /* v4.1 · 부드러운 걷기 모션 — 이동 중에만 sway(0→1 감쇠) × sin(gait) × ±0.04rad, 발밑(bottom-center) 피벗 회전. 찌그러짐/진동 없음 */
+      var npcSwayRot = (n.sway || 0) * Math.sin(n.gait || 0) * 0.04;
+      if (npcSwayRot) ctx.rotate(npcSwayRot);
       /* v3.3 · 돌아다니는 NPC 좌우 반전 제거 — 비대칭 머리·가르마·악세사리·눈썹이 뒤집히지 않도록 항상 정방향 */
       ctx.scale(1, 1);
       ctx.drawImage(img, cr.sx, cr.sy, cr.sw, cr.sh, -w / 2, -h, w, h);
@@ -7115,11 +7133,11 @@
     }
     var headTop = n.y - h;
     var nameTxt = (state.meta.npcs && state.meta.npcs[n.idx] && state.meta.npcs[n.idx].name) || n.name;
-    /* 이름표: 발밑 위 sprite 머리 위에 붙임 (pill 높이 34) */
+    /* 이름표: 발밑 위 sprite 머리 위에 붙임 (v4.1 · pill 높이 28) */
     cafe.labels.push({ x: n.x, y: headTop - 8, text: nameTxt, color: P.accent });
-    /* 말풍선: 이름표(pill)와 겹치지 않게 그 위로 (pill 위 14px + 꼬리 10px) */
+    /* 말풍선: 이름표(pill)와 겹치지 않게 그 위로 (pill 위 14px + 꼬리 12px) */
     if (n.bubble && n.bubble.until > cafe.time) {
-      cafe.bubbles.push({ x: n.x, y: headTop - 8 - 34 - 16, text: n.bubble.text, isMe: false });
+      cafe.bubbles.push({ x: n.x, y: headTop - 8 - 28 - 14, text: n.bubble.text, isMe: false });
     }
   }
 
@@ -7219,8 +7237,10 @@
   }
 
   /* v3.1 · 고해상도 말풍선 (월드 좌표 · Galmuri11 선명하게 · bottomY = 풍선 본체 아래 변) */
-  var HD_BUBBLE_FONT = '700 26px ' + PIXF;
-  var HD_PILL_FONT = '800 24px ' + PIXF;
+  /* v4.1 · 말풍선/이름표 글씨 한 치수 축소 (26→22px · 24→20px, 패딩·줄높이 비례 축소) */
+  var HD_BUBBLE_FONT = '700 22px ' + PIXF;
+  var HD_PILL_FONT = '800 20px ' + PIXF;
+  var HD_PILL_H = 28;
   function drawBubbleHD(ctx, P, ax, bottomY, text, isMe) {
     ctx.save();
     ctx.font = HD_BUBBLE_FONT;
@@ -7231,13 +7251,13 @@
     var vw = cam.zoom ? cam.w / cam.zoom : CAFE_W;
     var vx0 = Math.max(10, cam.x - vw / 2 + 10);
     var vx1 = Math.min(CAFE_W - 10, cam.x + vw / 2 - 10);
-    var maxW = Math.min(340, Math.max(190, (vx1 - vx0) - 52));
+    var maxW = Math.min(300, Math.max(170, (vx1 - vx0) - 52));
     var lines = wrapWords(ctx, text, maxW, 4);
     var tw = 0;
     lines.forEach(function (l) { tw = Math.max(tw, ctx.measureText(l).width); });
-    var lh = 36;
-    var bw = Math.max(88, Math.floor(tw) + 40);
-    var bh = lines.length * lh + 26;
+    var lh = 31;
+    var bw = Math.max(80, Math.floor(tw) + 34);
+    var bh = lines.length * lh + 22;
     var bx = clamp(Math.round(ax - bw / 2), Math.round(vx0), Math.max(Math.round(vx0), Math.round(vx1 - bw)));
     var vy0 = cam.zoom ? cam.y - cam.h / cam.zoom / 2 + 8 : 10;
     var by = Math.max(Math.max(10, Math.round(vy0)), Math.round(bottomY - bh));
@@ -7267,7 +7287,7 @@
     // 텍스트
     ctx.fillStyle = isMe ? '#FFFFFF' : P.ink;
     lines.forEach(function (ln, i) {
-      ctx.fillText(ln, bx + bw / 2, by + 13 + i * lh + lh / 2);
+      ctx.fillText(ln, bx + bw / 2, by + 11 + i * lh + lh / 2);
     });
     ctx.restore();
     return { bx: bx, by: by, bw: bw, bh: bh, lines: lines };
@@ -7280,15 +7300,15 @@
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
     var tw = ctx.measureText(text).width;
-    var bw = Math.ceil(tw) + 28, bh = 34;
+    var bw = Math.ceil(tw) + 24, bh = HD_PILL_H;
     var bx = clamp(Math.round(ax - bw / 2), 8, CAFE_W - bw - 8);
     var by = Math.max(8, Math.round(bottomY - bh));
     ctx.fillStyle = P.out;
-    rr(ctx, bx - 3, by - 3, bw + 6, bh + 6, 12); ctx.fill();
+    rr(ctx, bx - 3, by - 3, bw + 6, bh + 6, 10); ctx.fill();
     ctx.fillStyle = '#FFFFFF';
-    rr(ctx, bx, by, bw, bh, 9); ctx.fill();
+    rr(ctx, bx, by, bw, bh, 8); ctx.fill();
     ctx.fillStyle = P.accentL;
-    rr(ctx, bx + 3, by + 3, bw - 6, 4, 2); ctx.fill();
+    rr(ctx, bx + 3, by + 3, bw - 6, 3, 1.5); ctx.fill();
     ctx.fillStyle = P.ink;
     ctx.fillText(text, bx + bw / 2, by + bh / 2 + 1);
     ctx.restore();
@@ -7348,18 +7368,18 @@
     try { var cc = el('cafeCanvas'); if (cc) cvRect = cc.getBoundingClientRect(); } catch (e) {}
     cafe.labels.forEach(function (lb) {
       var y = lb.y;
-      /* v3.8 · 이름표(pill 높이 34)가 상단 버튼·구역 라벨·미니맵 뒤에 걸리면 그 아래로 내려 그려 보이게 */
+      /* v3.8 · 이름표(pill 높이 28)가 상단 버튼·구역 라벨·미니맵 뒤에 걸리면 그 아래로 내려 그려 보이게 */
       if (cam && cam.zoom > 0) {
         var safeTop = baseSafeTop;
         ctx.save(); ctx.font = HD_PILL_FONT; var tw = ctx.measureText(lb.text).width; ctx.restore();
-        var bw = Math.ceil(tw) + 28;
+        var bw = Math.ceil(tw) + 24;
         var bx = clamp(Math.round(lb.x - bw / 2), 8, CAFE_W - bw - 8);
         if (miniRect && cvRect) {
           var sx0 = (bx - cam.x) * cam.zoom + cam.w / 2, sx1 = (bx + bw - cam.x) * cam.zoom + cam.w / 2;
           var mx0 = miniRect.left - cvRect.left, mx1 = miniRect.right - cvRect.left;
           if (sx1 > mx0 - 2 && sx0 < mx1 + 2) safeTop = Math.max(safeTop, (miniRect.bottom - cvRect.top) + 6);
         }
-        var pillTop = (y - 34 - cam.y) * cam.zoom + cam.h / 2;
+        var pillTop = (y - HD_PILL_H - cam.y) * cam.zoom + cam.h / 2;
         if (safeTop > 0 && pillTop < safeTop) y += (safeTop - pillTop) / cam.zoom;
       }
       drawNamePillHD(ctx, P, lb.x, y, lb.text);
@@ -7775,6 +7795,8 @@
     if (start > 0) params.push('start=' + start);
     params.push('playsinline=1');
     params.push('rel=0');
+    /* v4.1 · mute=0 명시 — 미니 플레이어로 접어도 소리가 꺼지지 않도록 */
+    params.push('mute=0');
     var embedUrl, openUrl;
     if (videoId) {
       embedUrl = 'https://www.youtube-nocookie.com/embed/' + videoId + '?' + params.join('&');
@@ -7810,7 +7832,7 @@
     f.id = 'ytFrame';
     f.className = 'yt-frame';
     f.title = youtubeTitleText();
-    f.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+    f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
     f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
     f.setAttribute('allowfullscreen', '');
     f.setAttribute('loading', 'eager');
@@ -7927,7 +7949,11 @@
     var tEl = el('ytMiniTitle'); if (tEl) tEl.textContent = youtubeTitleText();
     var tog = el('ytMiniToggleBtn');
     if (tog) {
-      tog.textContent = yt.miniCollapsed ? '펼치기' : '접기';
+      /* v4.1 · 초슬림 1줄 바 — 버튼은 아이콘(▴/▾ · ⤢ · ✕)만, 설명은 aria-label/title(번역 대상)로 */
+      var togTxt = yt.miniCollapsed ? '펼치기' : '접기';
+      tog.textContent = yt.miniCollapsed ? '▴' : '▾';
+      tog.setAttribute('aria-label', togTxt);
+      tog.setAttribute('title', togTxt);
       tog.setAttribute('aria-expanded', yt.miniCollapsed ? 'false' : 'true');
     }
     shell.classList.toggle('mini-collapsed', !!yt.miniCollapsed);
@@ -9150,7 +9176,8 @@
     if (!('serviceWorker' in navigator)) return;
     if (!/^https?:$/.test(location.protocol)) return;
     var doRegister = function () {
-      navigator.serviceWorker.register('./sw.js').catch(function (err) {
+      /* v4.1 · updateViaCache: 'none' — sw.js 자체도 항상 네트워크에서 새 버전 확인 */
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function (err) {
         console.warn('[saengka] Service Worker 등록 실패:', err && err.message);
       });
     };

@@ -1,7 +1,11 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 현우 ♡ 나기 온라인 기념 카페 — sw.js (오프라인 PWA) v4.0
+   🎂 현우 ♡ 나기 온라인 기념 카페 — sw.js (오프라인 PWA) v4.1
    · 모든 경로는 상대 경로('./') — GitHub Pages 서브경로(/saengka-online/)에서도 안전
-   · 정적 파일은 cache-first, 내비게이션은 network-first + 캐시 폴백
+   · v4.1: HTML·JS·CSS·JSON 요청은 network-first(오프라인/실패 시에만 캐시 폴백) · 이미지·폰트만 cache-first
+     → index.html 은 새 버전인데 app.js/styles.css/i18n.js/db.js 는 옛 캐시가 섞여 실행되는 '버전 엇갈림' 영구 차단
+     → index.html 이 ./styles.css?v=4.1 · ./i18n.js?v=4.1 · ./db.js?v=4.1 · ./app.js?v=4.1 로 요청
+     → CORE_ASSETS 도 같은 ?v=4.1 URL 로 precache, 오프라인 매치는 ignoreSearch 로 안전 폴백
+   · v4.1 내용: e(럭드 아래 2인석) → 4인석 전환 · f(포토존 아래 4인석) 삭제 · g·h 테이블 70px 위로 미세 조정 (총 9세트 26석)
    · v4.0: 등신대 구역을 예절샷 포토존 옆으로 이동 · 기존 자리(카페 가운데)에 유튜브 스크린 구역 신설(관리 → 전시·티켓 🎬 유튜브 스크린 / BGM · youtube-nocookie 임베드 모달 · 미니 플레이어 BGM 모드 · 4개 언어)
    · v3.9: g 4인석·h 2인석 테이블을 바로 아래 빈자리로 이동(가운데 가로 통로 확보) · 쿠키 한입 마스크를 실제 불투명 영역(bbox) 기준 위→아래 물결로 교체(75%/50%/25% 단계 확실히 구분, 커스텀 세로형 이미지 포함)
    · v3.8: 피포야 32종 아바타 단일화(기본 동물 5종·탭 제거, 구버전 값 nekonin001 자동 이행) · 케이크·GUEST BOARD ↔ 왼쪽 g/h 테이블 자리 맞바꾸기 · 등신대 기념샷 드래그·크기·대상 선택·초기화 편집기 + 가로형 등신대 자동 fit
@@ -9,16 +13,17 @@
    · v3.6: 케이크 & GUEST BOARD 세트 맵 가로 중앙 이동 · 좌석 4세트 추가(총 10세트/28석) · 주문(구매) 전 미리보기 잠금 안내 · 주문 후 미리보기·도크 양쪽 한입/한모금 연동 + 다시 주문 시 100% 복원
    · v3.5: 외관 모바일 세로 중앙 정렬 · 입간판 테마 연동(칠판Bg/테두리/문구) · 풍선 7개 재배치(케이크 옆 통로 뚫음) · 주문 쿠키 단독+큰 미리보기 한입/한모금 · 🎨 테마 목록 팝업(외관에도 추가) · 🌐 다국어(한/영/일/중, i18n.js) · 외관 테마 팔레트 리컬러 · 손그림 외곽선 코코아 보정
    ════════════════════════════════════════════════════════════ */
-var CACHE_VERSION = 'saengka-v13';
+var CACHE_VERSION = 'saengka-v14';
 var CACHE_NAME = 'saengka-online-' + CACHE_VERSION;
 
 var CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './i18n.js',
-  './app.js',
-  './db.js',
+  /* v4.1 · index.html 의 실제 요청 URL 과 같은 버전 쿼리 */
+  './styles.css?v=4.1',
+  './i18n.js?v=4.1',
+  './app.js?v=4.1',
+  './db.js?v=4.1',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -134,23 +139,38 @@ self.addEventListener('fetch', function (event) {
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;
 
-  // 내비게이션: 네트워크 우선 → 실패/오프라인 시 캐시된 index.html
-  if (req.mode === 'navigate') {
+  var isNavigate = req.mode === 'navigate';
+  var isHtml = isNavigate || /\.html?$/i.test(url.pathname) || /\/$/.test(url.pathname);
+  var isCode = isHtml || /\.(?:js|css|json)$/i.test(url.pathname);
+
+  /* v4.1 · HTML · JS · CSS · JSON = network-first → 성공하면 캐시 갱신, 오프라인/실패 시에만 캐시 폴백
+     (index.html 과 app.js/styles.css/i18n.js/db.js 가 서로 다른 버전으로 섞여 실행되는 것을 영구 차단)
+     · cache: 'no-cache' — GitHub Pages 의 HTTP 캐시(max-age=600)까지 건너뛰고 서버에 재검증(304/200) */
+  if (isCode) {
     event.respondWith(
-      fetch(req).then(function (res) {
-        if (res && res.ok) {
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (res) {
+        if (res && res.ok && res.type === 'basic') {
           var copy = res.clone();
-          caches.open(CACHE_NAME).then(function (cache) { cache.put('./index.html', copy); });
+          caches.open(CACHE_NAME).then(function (cache) { cache.put(req, copy); });
         }
         return res;
       }).catch(function () {
-        return caches.match('./index.html');
+        return caches.open(CACHE_NAME).then(function (cache) {
+          return cache.match(req).then(function (hit) {
+            if (hit) return hit;
+            return cache.match(req, { ignoreSearch: true }).then(function (hit2) {
+              if (hit2) return hit2;
+              if (isHtml) return cache.match('./index.html').then(function (idx) { return idx || cache.match('./'); });
+              return new Response('', { status: 504, statusText: 'Offline' });
+            });
+          });
+        });
       })
     );
     return;
   }
 
-  // 정적 자원: 캐시 우선 → 없으면 네트워크 + 캐시 저장
+  /* 이미지 · 폰트 등 정적 자원: 캐시 우선 → 없으면 네트워크 + 캐시 저장 */
   event.respondWith(
     caches.open(CACHE_NAME).then(function (cache) {
       return cache.match(req).then(function (hit) {

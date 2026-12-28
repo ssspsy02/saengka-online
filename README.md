@@ -1,13 +1,43 @@
-# 🎂 현우 ♡ 나기 온라인 기념 카페 — `saengka-online` v4.0 (등신대 → 예절샷 포토존 옆으로 이동 · 카페 가운데 유튜브 스크린 / BGM 구역 신설)
+# 🎂 현우 ♡ 나기 온라인 기념 카페 — `saengka-online` v4.1 (테이블 최종 배치 · 슬림 1줄 미니 플레이어 · NPC 부드러운 걷기 · HTML/JS/CSS network-first로 버전 엇갈림 영구 수정)
 
 최애캐 · 자캐 **온라인 생카(기념 카페)** 웹사이트입니다.
 순수 HTML / CSS / JS + Canvas 도트 렌더링 + 로컬 WebP 에셋 + IndexedDB + 오프라인 PWA. 외부 라이브러리·유료 API·AI 생성 이미지 0개(무료 0원).
 폰트는 무료 픽셀 폰트 **Galmuri**(11 / 9 / 7, OFL)를 로컬 번들(`assets/fonts/`)로 넣어 오프라인에서도 동작하고, 실패해도 시스템 폰트로 안전하게 폴백합니다.
 
-- **라이브**: https://ssspsy02.github.io/saengka-online/ (2026-12-29 v4.0 · `sw.js` `saengka-v13`)
+- **라이브**: https://ssspsy02.github.io/saengka-online/ (2026-12-29 v4.1 · `sw.js` `saengka-v14`)
 - **저장소**: https://github.com/ssspsy02/saengka-online (PUBLIC · GitHub Pages `main` / `/ (root)` · `.nojekyll`)
 - **로컬 실행**: 아래 [▶️ 실행 방법](#️-실행-방법) 참고 (설치 없이 정적 서버 1줄)
 - 모든 경로가 `./` 상대 경로라 루트 배포든 서브경로(`/saengka-online/`) 배포든 그대로 동작합니다.
+
+## ✨ v4.1 업데이트 — 테이블 최종 배치(전환·삭제·스왑) · 슬림 1줄 미니 플레이어 · NPC 부드러운 걷기 · 버전 엇갈림 영구 수정
+
+1. **`e` 2인석(럭드 머신 아래 · `PHOTO ZONE` 위쪽) → 4인석으로 전환** — 테이블 중심 `(1200, 760)` 그대로, `kind: 2 → 4`.
+   - 충돌 박스 `seat-e` `(1129,722,142×76)` → `(1122,694,156×132)`.
+   - 좌석 `e1 (1130,770)·stand (1082,770)` · `e2 (1270,770)·stand (1314,770)` · `e3 (1200,721)·stand (1200,674)` · `e4 (1200,819)·stand (1200,854)` — 2석 → 4석(+2).
+2. **`f` 4인석(예절샷 `PHOTO ZONE` 아래쪽 · `(1240,1560)`) 완전 삭제** — `CAFE_TABLES`의 `{ cx: 1240, cy: 1560, kind: 4 }`, `CAFE_SOLIDS`의 `seat-f (1162,1494,156×132)`, `CAFE_SEATS`의 `f1~f4` 4좌석(+stand) 모두 제거. 주변 통로가 넓어졌습니다.
+3. **`g` 4인석 ↔ `h` 2인석 최종 스왑** — 사용자 최종 확정 좌표(맨 왼쪽 빨간 동그라미 = `g` 4인석, 맨 오른쪽 빨간 동그라미 = `h` 2인석).
+   - `g` 4인석 `(995,1480) → (530,1465)` (GUEST BOARD 아래 · 기존 `a`/`c`·`d` 오른쪽 · 샴 고양이 왼쪽 빈자리) — 충돌 박스 `seat-g (452,1399,156×132)`.
+   - `h` 2인석 `(770,1490) → (995,1465)` (기존 `g` 자리) — 충돌 박스 `seat-h (924,1427,142×76)`.
+   - 좌석 `g1 (460,1475)·stand (414,1513)` · `g2 (600,1475)·stand (644,1475)` · `g3 (530,1426)·stand (530,1379)` · `g4 (530,1524)·stand (530,1559)` · `h1 (941,1475)·stand (901,1475)` · `h2 (1049,1475)·stand (1089,1475)`.
+   - **가운데(샴 고양이 자리) 통로 316px 시원하게 뚫림** · `GUEST BOARD` 하단 ↔ `seat-g` 155px · 케이크 하단 ↔ `seat-g` 139px · `seat-c` 오른쪽 ↔ `seat-g` 154px · `seat-g` 하단 ↔ `seat-d` 91px · 등신대 solid 하단(1230) ↔ `seat-h` 197px. 구역·좌석/stand 침범 0.
+4. **`j` 2인석을 왼쪽으로 이동** — `(1120,940) → (940,940)` (크림 고양이가 서 있던 자리).
+   - 충돌 박스 `seat-j` `(1049,902,142×76)` → `(869,902,142×76)` · 좌석 `j1 (886,950)·stand (846,950)` · `j2 (994,950)·stand (1034,950)`.
+   - 유튜브 스크린 구역 `(800,800,r=120)` **바깥**(solid 최근접 거리 123.1 > 120) · 유튜브 solid `(688,528,224×176)`와 198px · `e` 테이블과 111px · 등신대 solid와 108px 간격.
+   - 최종 **9세트 26석**(4인석 4 · 2인석 5). 구역 7/7 · 좌석 26/26 무충돌 도달 · 충돌 박스 27개 서로 겹침 0.
+5. **🎵 미니 플레이어(BGM) — 초슬림 1줄 바 + 접어도 재생 유지**
+   - 바 높이 **32px 고정 · `flex-wrap: nowrap`** — 제목은 `text-overflow: ellipsis`, 버튼은 아이콘형 `▴`/`▾`(펼치기/접기) · `⤢`(모달 열기) · `✕`(끄기)(설명은 `aria-label`·`title`로 번역). 390px·320px 모두 1줄 고정(줄바꿈 0), 좌하단 조이스틱 위 자리.
+   - **접어도 `#ytFrameBox`를 `display:none` 하지 않음** — `120×68` 작은 pip로 계속 보이게 유지해 모바일 Chrome이 iframe 재생을 끊지 않게 했습니다(펼치면 16:9 268px).
+   - 임베드 URL에 **`mute=0`** 명시 · iframe `allow="autoplay; encrypted-media; picture-in-picture"` · 안내 문구를 `① 위 영상의 ▶ 재생 버튼을 눌러 소리를 켠 뒤 ② 미니 플레이어로 접어 주세요`로 교체(4개 언어 i18n 동기화).
+6. **NPC 현우·나기 부드러운 걷기 모션 + 이름표·말풍선 글씨 한 치수 축소**
+   - 이동 중일 때만 아주 느린 사인파(`gait += dt * 4.2`)로 **±0.04rad(≈2.3°) 미세한 좌우 흔들림**, 발밑(bottom-center) 피벗 회전. 정지 시 `sway`를 0으로 부드럽게 감쇠, `scale` 찌그러짐·빠른 진동 없음.
+   - 이름표 `24 → 20px`(pill 높이 34 → 28, 패딩 28 → 24), 말풍선 `26 → 22px`(줄높이 36 → 31, 패딩 40 → 34 · 26 → 22, 최대 폭 340 → 300)로 1단계 축소 — 가독성·어절 줄바꿈 유지.
+7. **버전 엇갈림 영구 수정** — `index.html`은 `network-first`인데 `styles.css·i18n.js·db.js·app.js`는 버전 쿼리 없는 `cache-first`라서, 새 `index.html`(v4.0) + 옛 `app.js`(v3.9)가 섞여 실행되던 문제(그래서 유튜브 스크린·등신대가 안 보임)를 뿌리부터 고쳤습니다.
+   - `index.html`의 네 자산 태그에 버전 쿼리: `./styles.css?v=4.1` · `./i18n.js?v=4.1` · `./db.js?v=4.1` · `./app.js?v=4.1` (버전 올릴 때 함께 올리는 구조).
+   - `sw.js` fetch 핸들러: **`.html` · `.js` · `.css` · `.json` 요청은 `network-first`**(`fetch(req.url, { cache: 'no-cache' })` 로 GitHub Pages HTTP 캐시까지 건너뛰고 서버 재검증 → 성공 시 캐시 갱신, 오프라인/실패 시에만 캐시 폴백 — `ignoreSearch: true`) · **이미지·폰트만 `cache-first`** 유지. `CORE_ASSETS`도 실제 요청 URL과 같은 `?v=4.1` 주소로 precache.
+   - `app.js` `registerServiceWorker()`에 `{ updateViaCache: 'none' }` — `sw.js` 자체도 항상 네트워크에서 새 버전을 확인.
+   - `sw.js` `CACHE_VERSION = 'saengka-v14'` · `index.html` footer `v4.1` — v4.0 기능(등신대 포토존 옆 이동 · 중앙 유튜브 스크린/BGM · 미니 플레이어 · 관리 연동 · 피포야 32종 · 케이크/`GUEST BOARD` 왼쪽 · 쿠키 100/75/50/25/0% 마스크 · 주문 후 먹기 · 6종 테마 · 입간판 문구 편집 · 첫 화면 🎨/🌐 · 4개 언어 i18n · 풍선 7곳 · 방명록 8개 페이지네이션 · 출처 표기)는 그대로 보존.
+
+---
 
 ## ✨ v4.0 업데이트 — 등신대는 예절샷 포토존 옆으로 · 카페 가운데에 유튜브 스크린 / BGM 구역 신설
 
@@ -222,7 +252,7 @@ saengka-online/
 ├── app.js                # 도트 렌더러(외관/카페 배경/아바타 스프라이트/NPC 컷아웃) · 맵 엔진(카메라·BFS·미니맵) · 전체 기능
 ├── db.js                 # IndexedDB 저장소 + storageAdapter 추상화 (+ 메모리 폴백)
 ├── manifest.json         # PWA 매니페스트
-├── sw.js                 # 서비스 워커 (CACHE_VERSION = 'saengka-v12', 상대 경로)
+├── sw.js                 # 서비스 워커 (CACHE_VERSION = 'saengka-v14', 상대 경로 · HTML/JS/CSS network-first)
 ├── icon-192.png / icon-512.png / apple-touch-icon.png
 ├── assets/               # WebP 이미지 28장(컷아웃 4장 포함) + fonts/ Galmuri 4종 + nekonin/ PIPOYA 시트 32장
 └── README.md
@@ -246,7 +276,7 @@ saengka-online/
 | 픽셀 폰트 | Galmuri (OFL) | Galmuri 11 / 9 / 7 | `assets/fonts/` 로컬 번들 |
 
 - 외관 하단(`index.html`의 `.sf-credits`)과 아바타 꾸미기 피포야 섹션(`.nekonin-credit`)에도 같은 출처와 링크를 표시합니다.
-- `sw.js` precache에 `assets/nekonin/*.png` 32장이 포함되며, `README` / `index.html` footer 버전은 **v4.0**, 캐시 버전은 **`saengka-v13`**입니다.
+- `sw.js` precache에 `assets/nekonin/*.png` 32장이 포함되며, `README` / `index.html` footer 버전은 **v4.1**, 캐시 버전은 **`saengka-v14`**입니다.
 
 ## ▶️ 실행 방법
 
@@ -308,5 +338,5 @@ python3 -m http.server 8080
 ---
 
 ## 📴 오프라인 PWA
-- `sw.js`의 `CACHE_VERSION = 'saengka-v13'` — 코어 파일(HTML/CSS/JS + WebP 28장 + 컷아웃 4장 + Galmuri 폰트 4종 + 아이콘 + **`assets/nekonin/*.png` 32장**) 설치 시 캐시. (v3.2~v3.3에서 새 이미지 파일 추가 없이 런타임 캔버스로 토퍼·쿠키를 그리고, 입간판 사진·티켓 이미지는 IndexedDB에 저장)
-- 내비게이션은 network-first + 캐시 폴백, 정적 자원은 cache-first. 버전만 올리면 이전 캐시 자동 정리.
+- `sw.js`의 `CACHE_VERSION = 'saengka-v14'` — 코어 파일(HTML/CSS/JS + WebP 28장 + 컷아웃 4장 + Galmuri 폰트 4종 + 아이콘 + **`assets/nekonin/*.png` 32장**) 설치 시 캐시. (v3.2~v3.3에서 새 이미지 파일 추가 없이 런타임 캔버스로 토퍼·쿠키를 그리고, 입간판 사진·티켓 이미지는 IndexedDB에 저장)
+- **v4.1부터**: HTML·JS·CSS·JSON(`index.html`·`app.js?v=4.1`·`styles.css?v=4.1`·`i18n.js?v=4.1`·`db.js?v=4.1`·`manifest.json`)은 **network-first + 오프라인 시에만 캐시 폴백**, 이미지·폰트만 cache-first. 버전만 올리면 이전 캐시 자동 정리.
