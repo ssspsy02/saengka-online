@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>현우 ♡ 나기 기념 카페 · ONLINE SAENGKA</title>
-  <meta name="description" content="현우와 나기의 소중한 날을 함께 축하하는 온라인 기념 카페 — 카페 외관에서 초대장으로 입장 · 동물 아바타 꾸미기 · ZEP 스타일 풀스크린 카페 탐험 · 전시 · 주문·특전 · 럭키드로우 · 예절샷 · 등신대 기념샷 · 케이크 & 방명록">
+  <meta name="description" content="현우와 나기의 소중한 날을 함께 축하하는 온라인 기념 카페 — 카페 외관에서 초대장으로 입장 · 캐릭터 아바타 꾸미기 · ZEP 스타일 풀스크린 카페 탐험 · 전시 · 주문·특전 · 럭키드로우 · 예절샷 · 등신대 기념샷 · 케이크 & 방명록">
   <meta name="theme-color" content="#FFF9F4">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="현나 기념 카페">
@@ -32,7 +32,7 @@
       <p class="entrance-revisit hidden" id="entranceRevisit"></p>
       <button id="enterBtn" class="btn btn-primary btn-big sf-enter-btn" type="button">🚪 카페 들어가기</button>
       <p class="sf-hint">문을 톡 눌러도 들어갈 수 있어요 ♡</p>
-      <p class="sf-foot">HYUNWOO ♡ NAGI · ONLINE SAENGKA · v3.7</p>
+      <p class="sf-foot">HYUNWOO ♡ NAGI · ONLINE SAENGKA · v3.8</p>
       <p class="sf-credits">
         <span>Character: <a href="https://pipoya.net/" target="_blank" rel="noopener noreferrer">ぴぽや (Pipoya)</a> · PIPOYA FREE RPG Character Sprites NEKONIN</span><br>
         <span>Background: <a href="https://ahihipro.itch.io/" target="_blank" rel="noopener noreferrer">ahihipro</a> · Pastel Cozy Cafe, Bakery &amp; Boba Shop Interior Tileset (Free Sample)</span>
@@ -90,7 +90,7 @@
     </div>
   </section>
 
-  <!-- ══════════ 3. 내 캐릭터 아바타 꾸미기 (기존 동물 + 피포야 고양이·곰) ══════════ -->
+  <!-- ══════════ 3. 내 캐릭터 아바타 꾸미기 (v3.8 · 피포야 고양이·곰 32종 단일) ══════════ -->
   <section id="screen-avatar" class="avatar-screen hidden" aria-label="내 캐릭터 꾸미기">
     <div class="avatar-topbar">
       <button id="avatarBackBtn" class="btn btn-ghost small" type="button">← 초대장으로</button>
@@ -101,11 +101,11 @@
       <header class="avatar-head">
         <p class="eyebrow">DRESS UP</p>
         <h1>내 캐릭터 꾸미기</h1>
-        <p class="avatar-note">토끼 · 고양이 · 강아지 · 쥐 · 외계인 친구, 그리고 피포야 고양이·곰 32종과 함께 기념 카페를 걸어 다녀 보세요 ♡</p>
+        <p class="avatar-note">피포야 고양이·곰 32종 중 마음에 드는 친구를 골라 기념 카페를 함께 걸어 다녀 보세요 ♡</p>
       </header>
 
       <div class="avatar-stage">
-        <canvas id="avatarPreviewCanvas" width="520" height="600" aria-label="내 동물 캐릭터 미리보기"></canvas>
+        <canvas id="avatarPreviewCanvas" width="520" height="600" aria-label="내 캐릭터 미리보기"></canvas>
         <span class="avatar-stage-deco d1" aria-hidden="true">♡</span>
         <span class="avatar-stage-deco d2" aria-hidden="true">✦</span>
         <span class="avatar-stage-deco d3" aria-hidden="true">♡</span>
@@ -117,31 +117,11 @@
           <input id="avatarNick" class="text-input" type="text" maxlength="12" placeholder="예) 딸기우유" autocomplete="off">
         </label>
 
-        <div class="avatar-tabs" role="tablist" aria-label="캐릭터 분류">
-          <button type="button" class="avatar-tab active" id="avatarTabAnimal" role="tab" aria-selected="true" aria-controls="grpSpecies">🐰 기존 동물</button>
-          <button type="button" class="avatar-tab" id="avatarTabNekonin" role="tab" aria-selected="false" aria-controls="grpNekonin">🐱 피포야 고양이·곰</button>
-        </div>
-        <div class="avatar-group" id="grpSpecies">
-          <p class="mini-label">종류 <small>(5종)</small></p>
-          <div class="chip-row" id="optSpecies" role="radiogroup" aria-label="동물 종류"></div>
-        </div>
-        <div class="avatar-group hidden" id="grpNekonin">
+        <div class="avatar-group" id="grpNekonin">
           <p class="mini-label">피포야 캐릭터 <small>(32종)</small></p>
           <div class="nekonin-grid" id="optNekonin" role="radiogroup" aria-label="피포야 고양이·곰 캐릭터"></div>
           <p class="nekonin-note">마음에 드는 친구를 누르면 바로 적용돼요 · 피포야 캐릭터는 원본 색 그대로 ♡</p>
           <p class="nekonin-credit">Character sprites by <a href="https://pipoya.net/" target="_blank" rel="noopener noreferrer">ぴぽや (Pipoya)</a> · PIPOYA FREE RPG Character Sprites NEKONIN</p>
-        </div>
-        <div class="avatar-group" id="grpBody">
-          <p class="mini-label">몸 색 <small>(6종)</small></p>
-          <div class="swatch-row" id="optBody" role="radiogroup" aria-label="몸 색"></div>
-        </div>
-        <div class="avatar-group" id="grpPoint">
-          <p class="mini-label">귀 · 포인트 · 배 색 <small>(6종)</small></p>
-          <div class="swatch-row" id="optPoint" role="radiogroup" aria-label="귀와 포인트 색"></div>
-        </div>
-        <div class="avatar-group" id="grpAcc">
-          <p class="mini-label">악세사리 <small>(5종)</small></p>
-          <div class="chip-row" id="optAcc" role="radiogroup" aria-label="악세사리"></div>
         </div>
       </div>
 
@@ -898,10 +878,20 @@
         <button class="icon-btn" id="standeeCloseBtn" type="button" aria-label="닫기">✕</button>
       </div>
       <div class="standee-preview-wrap">
-        <img id="standeePhotoImg" class="standee-photo-img" alt="등신대 기념샷 미리보기">
+        <img id="standeePhotoImg" class="standee-photo-img" alt="등신대 기념샷 미리보기" draggable="false">
         <div class="standee-loading" id="standeeLoading">사진을 찍는 중… 📸</div>
       </div>
-      <p class="standee-note" id="standeeNote">등신대 이미지 + 내 동물 아바타(음료 포함!) + 기념 카페 프레임·날짜·닉네임이 담긴 1080×1080 기념샷이에요 ♡</p>
+      <!-- v3.8 · 등신대 기념샷 위치·크기 편집 (대상 선택 · 드래그 · 크기 슬라이더 · 초기화) -->
+      <div class="standee-editor" id="standeeEditor">
+        <p class="mini-label">움직일 대상</p>
+        <div class="standee-targets" id="standeeTargets" role="group" aria-label="움직일 대상"></div>
+        <label class="slider-row standee-size-row"><span>크기</span><input type="range" id="standeeEditorScale" min="30" max="180" step="1" value="100" aria-label="선택 대상 크기"><output id="standeeEditorScaleOut">100%</output></label>
+        <div class="standee-editor-row">
+          <span class="standee-drag-hint" id="standeeDragHint">미리보기 위에서 끌어서 위치를 옮기고, 크기 슬라이더로 조절해 보세요 ♡</span>
+          <button class="btn btn-ghost small" id="standeeResetPosBtn" type="button" aria-label="모든 등신대·캐릭터 위치 초기화">위치 초기화</button>
+        </div>
+      </div>
+      <p class="standee-note" id="standeeNote">등신대 이미지 + 내 캐릭터(음료 포함!) + 기념 카페 프레임·날짜·닉네임이 담긴 1080×1080 기념샷이에요 ♡</p>
       <div class="standee-actions">
         <button class="btn btn-ghost" id="standeeShootAgainBtn" type="button">다시 찍기</button>
         <button class="btn btn-primary" id="standeeSaveBtn" type="button">PNG 저장 📸</button>

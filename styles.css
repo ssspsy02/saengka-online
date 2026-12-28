@@ -553,6 +553,10 @@ p { margin: 0; }
   font-family: var(--font-pix9); font-size: 9.5px; font-weight: 800; color: var(--ink);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
 }
+/* v3.8 · 모바일(<820px)에서는 HUD 6버튼이 상단 한 줄을 다 써서 구역 라벨이 버튼 뒤에 깔리던 문제 → HUD 바로 아래 줄로 내려 겹침 0 */
+@media (max-width: 819px) {
+  .hud-zone-tag { top: calc(58px + env(safe-area-inset-top)); max-width: calc(100vw - 164px); }
+}
 .cafe-hint {
   position: absolute; left: 50%; transform: translateX(-50%);
   bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 24;
@@ -1249,9 +1253,26 @@ p { margin: 0; }
   position: relative; background: var(--bg-2); border: 2px solid var(--pix-out);
   padding: 10px; display: flex; align-items: center; justify-content: center; min-height: 220px; margin-bottom: 10px;
 }
-.standee-photo-img { display: block; width: 100%; height: auto; box-shadow: 4px 4px 0 rgba(74, 53, 56, .35); }
+.standee-photo-img { display: block; width: 100%; height: auto; box-shadow: 4px 4px 0 rgba(74, 53, 56, .35); touch-action: none; -webkit-user-drag: none; user-select: none; cursor: grab; }
+.standee-photo-img.dragging { cursor: grabbing; }
 .standee-photo-img:not([src]), .standee-photo-img[src=""] { display: none; }
 .standee-loading { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-pix9); font-size: 11px; font-weight: 800; color: var(--ink-soft); }
+/* v3.8 · 등신대 기념샷 위치·크기 편집 UI */
+.standee-editor { margin-bottom: 10px; }
+.standee-editor > .mini-label { margin-bottom: 5px; }
+.standee-targets { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.standee-target-btn {
+  flex: 1 1 0; min-width: 0; appearance: none; font-family: var(--font-pix9); font-size: 10px; font-weight: 800;
+  color: var(--ink-soft); background: var(--card); border: 2px solid var(--pix-out);
+  box-shadow: 2px 2px 0 rgba(74, 53, 56, .35); padding: 8px 4px; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;
+}
+.standee-target-btn.active { background: var(--accent-soft); color: var(--pink-deep); box-shadow: 3px 3px 0 var(--pink-deep); transform: translate(-1px, -1px); }
+.standee-target-btn:focus-visible { outline: 2px solid var(--pink-deep); outline-offset: 2px; }
+.standee-size-row { margin-bottom: 7px; }
+.standee-editor-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.standee-drag-hint { flex: 1; min-width: 0; font-size: 10.5px; font-weight: 700; color: var(--ink-soft); line-height: 1.4; word-break: keep-all; }
+.standee-editor-row .btn { flex: none; white-space: nowrap; }
 .standee-note { font-size: 11.5px; color: var(--ink-soft); font-weight: 600; text-align: center; margin: 0 0 12px; line-height: 1.5; }
 .standee-actions { display: flex; gap: 8px; }
 .standee-actions .btn { flex: 1; }
