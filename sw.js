@@ -1,10 +1,10 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 현우 ♡ 나기 온라인 기념 카페 — sw.js (오프라인 PWA) v3.3
+   🎂 현우 ♡ 나기 온라인 기념 카페 — sw.js (오프라인 PWA) v3.4
    · 모든 경로는 상대 경로('./') — GitHub Pages 서브경로(/saengka-online/)에서도 안전
    · 정적 파일은 cache-first, 내비게이션은 network-first + 캐시 폴백
-   · v3.3: 창문 캐릭터 클리핑·입간판 위 레이어 · 등신대 미리보기 오버플로 수정 · 업로드 권장 크기 · NPC 반전 제거 · 입간판 사진 · 초대장 아이콘=티켓 이미지 · 방명록 8개 페이지
+   · v3.4: 사용자 손그림 외관·파츠 13종·칠판 입간판 프레임 · 타일 베이킹 배경(1600×1840) · 테마 연동 색상(민트/스카이/라벤더 추가) · 입간판 문구 편집(meta.signboardText)
    ════════════════════════════════════════════════════════════ */
-var CACHE_VERSION = 'saengka-v6';
+var CACHE_VERSION = 'saengka-v7';
 var CACHE_NAME = 'saengka-online-' + CACHE_VERSION;
 
 var CORE_ASSETS = [
@@ -48,7 +48,24 @@ var CORE_ASSETS = [
   './assets/selfie-frame.webp',
   './assets/selfie-original.webp',
   './assets/sheet-hyunwoo.webp',
-  './assets/sheet-nagi.webp'
+  './assets/sheet-nagi.webp',
+  /* v3.4 · 손그림 외관·입간판 프레임·타일 베이킹 배경·파츠 13종 */
+  './assets/storefront_user.png',
+  './assets/sign_frame.png',
+  './assets/cafe_interior_bg.png',
+  './assets/parts/menu_board.png',
+  './assets/parts/window.png',
+  './assets/parts/counter.png',
+  './assets/parts/lucky_machine.png',
+  './assets/parts/photo_zone.png',
+  './assets/parts/cake.png',
+  './assets/parts/guest_board.png',
+  './assets/parts/balloon_a.png',
+  './assets/parts/balloon_b.png',
+  './assets/parts/plant_a.png',
+  './assets/parts/plant_b.png',
+  './assets/parts/table_4.png',
+  './assets/parts/table_2.png'
 ];
 
 self.addEventListener('install', function (event) {

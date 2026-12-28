@@ -29,7 +29,7 @@
       <p class="entrance-revisit hidden" id="entranceRevisit"></p>
       <button id="enterBtn" class="btn btn-primary btn-big sf-enter-btn" type="button">🚪 카페 들어가기</button>
       <p class="sf-hint">문을 톡 눌러도 들어갈 수 있어요 ♡</p>
-      <p class="sf-foot">HYUNWOO ♡ NAGI · ONLINE SAENGKA · v3.3</p>
+      <p class="sf-foot">HYUNWOO ♡ NAGI · ONLINE SAENGKA · v3.4</p>
     </div>
   </section>
 
@@ -604,22 +604,30 @@
               <p class="mini-label">테마</p>
               <div class="theme-options" id="themeOptions" role="radiogroup" aria-label="테마">
                 <button type="button" data-theme-btn="strawberry">🍓 딸기 밀크</button>
+                <button type="button" data-theme-btn="mint">🍃 민트 소다</button>
+                <button type="button" data-theme-btn="sky">☁️ 스카이 블루</button>
+                <button type="button" data-theme-btn="lavender">💜 라벤더 밀크</button>
                 <button type="button" data-theme-btn="retro">☕ 레트로 喫茶</button>
                 <button type="button" data-theme-btn="gallery">🖼 화이트 갤러리</button>
               </div>
+              <p class="admin-note theme-note">테마를 바꾸면 외관·카페 벽/바닥·가구 소품·간판·버튼·초대장 색이 함께 바뀌어요. (업로드한 사진과 캐릭터 색은 그대로 유지)</p>
             </div>
             <button class="btn btn-primary btn-big" id="saveMetaBtn" type="button">기본 정보 저장</button>
           </div>
 
           <div class="admin-sec" id="adminSignboardSec">
-            <h3>입간판(포스터) 사진</h3>
-            <p class="admin-note">카페 외관 입간판에 들어가는 포스터 사진이에요. 바꾸면 외관 입간판에 바로 반영되고, 비우면 기본 포스터가 나와요.</p>
+            <h3>입간판 사진 · 문구</h3>
+            <p class="admin-note">카페 외관의 작은 입간판(직접 그린 칠판 프레임) 안에 들어가는 사진과 문구예요. 바꾸면 외관 입간판에 바로 반영되고, 사진을 비우면 기본 포스터가 나와요.</p>
             <div class="ticket-img-row">
               <img id="signboardPreview" class="ticket-img-thumb signboard-thumb" src="./assets/poster-mirror.webp" alt="입간판 사진 미리보기">
               <label class="btn btn-secondary small upload-btn">이미지 올리기<input type="file" id="signboardImgUpload" accept="image/*" hidden></label>
               <button class="btn btn-ghost small" id="signboardImgReset" type="button">기본값 복원</button>
             </div>
             <p class="rec-size"><b>권장 크기</b> · 세로형 640×800px (4:5)</p>
+            <label class="field signboard-text-field" for="fSignboardText"><span>입간판 문구 <small>(최대 20자 · 어절 줄바꿈 · 자동 크기 조정)</small></span>
+              <input id="fSignboardText" class="text-input" type="text" maxlength="20" placeholder="HAPPY DAY" autocomplete="off">
+            </label>
+            <p class="admin-note">입간판 문구를 비우면 기본 문구 <b>HAPPY DAY</b> 로 돌아가요. 입력하는 즉시 외관 입간판에 반영돼요.</p>
           </div>
         </section>
 

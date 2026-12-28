@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 현우 ♡ 나기 온라인 기념 카페 — styles.css  (v3.3 · 코지 도트 + 풀커스텀 관리)
+   🎂 현우 ♡ 나기 온라인 기념 카페 — styles.css  (v3.4 · 손그림 외관·파츠 + 테마 연동 색상)
    모바일 퍼스트(390px) · 풀스크린 카페 · 3종 테마 · Galmuri 픽셀 폰트
    ════════════════════════════════════════════════════════════ */
 
@@ -59,7 +59,81 @@
   --shadow: 0 10px 26px rgba(61, 46, 42, 0.09);
   --btn-shadow: 0 8px 18px rgba(226, 112, 143, 0.32);
   --tape: rgba(246, 184, 200, 0.82);
+  --sf-fade-rgb: 255, 246, 234;
   --pix-out: #4a3538;
+}
+
+/* v3.4 · 추가 파스텔 테마 (민트 · 스카이 · 라벤더) */
+html[data-theme="mint"] {
+  --bg: #F2FBF6;
+  --bg-2: #E2F4EB;
+  --card: #FFFFFF;
+  --ink: #2E3D37;
+  --ink-soft: #6C837A;
+  --line: #D0EADF;
+  --line-strong: #B0D9C9;
+  --pink: #A6E1C9;
+  --pink-soft: #DBF4E9;
+  --pink-deep: #2F8E6E;
+  --blue: #A9C8EB;
+  --blue-soft: #E1EDFA;
+  --blue-deep: #5E8FC9;
+  --accent-soft: #DBF4E9;
+  --dot: rgba(111, 196, 162, 0.22);
+  --topbar-bg: rgba(242, 251, 246, 0.86);
+  --shadow: 0 10px 26px rgba(46, 61, 55, 0.09);
+  --btn-shadow: 0 8px 18px rgba(47, 142, 110, 0.30);
+  --tape: rgba(166, 225, 201, 0.82);
+  --sf-fade-rgb: 242, 251, 246;
+  --pix-out: #35453F;
+}
+
+html[data-theme="sky"] {
+  --bg: #F3F9FF;
+  --bg-2: #E2F0FC;
+  --card: #FFFFFF;
+  --ink: #2B3642;
+  --ink-soft: #697D90;
+  --line: #D2E6F6;
+  --line-strong: #B2D2ED;
+  --pink: #A9CFF5;
+  --pink-soft: #DCEEFC;
+  --pink-deep: #2E78BD;
+  --blue: #A9C8EB;
+  --blue-soft: #E1EDFA;
+  --blue-deep: #4C82C0;
+  --accent-soft: #DCEEFC;
+  --dot: rgba(111, 170, 228, 0.20);
+  --topbar-bg: rgba(243, 249, 255, 0.88);
+  --shadow: 0 10px 26px rgba(43, 54, 66, 0.09);
+  --btn-shadow: 0 8px 18px rgba(46, 120, 189, 0.30);
+  --tape: rgba(169, 207, 245, 0.82);
+  --sf-fade-rgb: 243, 249, 255;
+  --pix-out: #333F4D;
+}
+
+html[data-theme="lavender"] {
+  --bg: #F9F5FF;
+  --bg-2: #EEE6FB;
+  --card: #FFFFFF;
+  --ink: #352E44;
+  --ink-soft: #7A7090;
+  --line: #E3D9F6;
+  --line-strong: #CABBE8;
+  --pink: #CBB8F3;
+  --pink-soft: #EAE1FB;
+  --pink-deep: #6646B0;
+  --blue: #A9C8EB;
+  --blue-soft: #E1EDFA;
+  --blue-deep: #5C86C4;
+  --accent-soft: #EAE1FB;
+  --dot: rgba(160, 136, 216, 0.20);
+  --topbar-bg: rgba(249, 245, 255, 0.88);
+  --shadow: 0 10px 26px rgba(53, 46, 68, 0.09);
+  --btn-shadow: 0 8px 18px rgba(102, 70, 176, 0.28);
+  --tape: rgba(203, 184, 243, 0.82);
+  --sf-fade-rgb: 249, 245, 255;
+  --pix-out: #342E46;
 }
 
 html[data-theme="retro"] {
@@ -82,6 +156,7 @@ html[data-theme="retro"] {
   --shadow: 0 10px 26px rgba(59, 42, 32, 0.10);
   --btn-shadow: 0 8px 18px rgba(154, 94, 53, 0.30);
   --tape: rgba(217, 160, 102, 0.75);
+  --sf-fade-rgb: 247, 237, 221;
   --pix-out: #463329;
 }
 
@@ -105,6 +180,7 @@ html[data-theme="gallery"] {
   --shadow: 0 10px 26px rgba(35, 38, 43, 0.08);
   --btn-shadow: 0 8px 18px rgba(40, 46, 54, 0.22);
   --tape: rgba(190, 196, 204, 0.7);
+  --sf-fade-rgb: 251, 251, 249;
   --pix-out: #3d4048;
 }
 
@@ -179,12 +255,12 @@ p { margin: 0; }
    ════════════════════════════════════════════ */
 .storefront {
   position: fixed; inset: 0; overflow: hidden;
-  background: #FFE4EA;
+  background: var(--bg-2);
   z-index: 10;
 }
 #storefrontCanvas {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  display: block; image-rendering: pixelated; image-rendering: crisp-edges;
+  display: block; image-rendering: auto;
   touch-action: manipulation;
 }
 .sf-top {
@@ -207,7 +283,7 @@ p { margin: 0; }
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
   padding: 46px 18px calc(12px + env(safe-area-inset-bottom));
   display: flex; flex-direction: column; align-items: center; gap: 7px;
-  background: linear-gradient(180deg, rgba(255, 246, 234, 0) 0%, rgba(255, 246, 234, 0.78) 38%, rgba(255, 246, 234, 0.94) 70%);
+  background: linear-gradient(180deg, rgba(var(--sf-fade-rgb), 0) 0%, rgba(var(--sf-fade-rgb), 0.78) 38%, rgba(var(--sf-fade-rgb), 0.94) 70%);
   pointer-events: none;
 }
 .sf-ui > * { pointer-events: auto; }
@@ -1087,6 +1163,8 @@ p { margin: 0; }
   padding: 9px 3px; cursor: pointer; white-space: nowrap;
 }
 .theme-options button.active { background: var(--accent-soft); box-shadow: 2px 2px 0 var(--pink-deep); color: var(--pink-deep); }
+.theme-note { margin: 7px 0 0; }
+.signboard-text-field { margin: 12px 0 4px; }
 .usage-line { margin: 0 0 10px; font-family: var(--font-pix9); font-size: 10.5px; font-weight: 800; color: var(--pink-deep); }
 .admin-gallery { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .admin-g-item { display: flex; align-items: center; gap: 9px; background: var(--bg); border: 1.5px solid var(--line); padding: 6px 8px 6px 6px; }
