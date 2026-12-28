@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 현우 ♡ 나기 온라인 기념 카페 — app.js  (v3.5 · 손그림 외관 팔레트 테마 · 입간판 연동 · 주문 미리보기 · 🎨테마/🌐언어 팝업 · 다국어)
+   🎂 현우 ♡ 나기 온라인 기념 카페 — app.js  (v3.6 · 케이크/방명록 중앙 이동 · 좌석 10세트 · 주문 후 먹기/마시기 · 🎨테마/🌐언어 팝업 · 다국어)
    순수 바닐라 JS · 외부 라이브러리 0 · 무료 0원
    · 카페 외관(도트) → SSR 화이트 플래시 → 초대장 → 동물 아바타(도트 5종)
    · 풀스크린 + 카메라 추적 대형 카페 맵 (1600×1120 = 도트 400×280 @4x)
@@ -516,8 +516,9 @@
     { x: 44,   y: 330,  w: 486, h: 140, name: 'counter' },          /* CAFE 주문 카운터 */
     { x: 1352, y: 316,  w: 168, h: 276, name: 'lucky' },            /* LUCKY 럭드 머신 */
     { x: 1308, y: 996,  w: 244, h: 238, name: 'photo' },            /* PHOTO ZONE 아치 */
-    { x: 142,  y: 1078, w: 214, h: 182, name: 'cake' },             /* 2단 케이크 */
-    { x: 396,  y: 1082, w: 186, h: 162, name: 'guestbook-board' },  /* GUEST BOARD */
+    /* v3.6 · 케이크 & GUEST BOARD 세트를 맵 가로 중앙(800)으로 이동 — 파츠 (578,1058,220×203) / (832,1078,190×166) */
+    { x: 582,  y: 1078, w: 214, h: 182, name: 'cake' },             /* 2단 케이크 (중앙) */
+    { x: 834,  y: 1082, w: 186, h: 162, name: 'guestbook-board' },  /* GUEST BOARD (케이크 오른쪽 한 세트) */
     { x: 688,  y: 560,  w: 224, h: 144, name: 'standee' },
     /* v3.5 · 풍선 스탠드 — 케이크 왼쪽 통로 막던 풍선 제거, 동선을 막지 않는 벽면/코너/포토존 옆으로 이동 */
     { x: 554,  y: 300,  w: 76,  h: 108, name: 'balloon-top-l' },      /* 갤러리 위 왼쪽(카운터 오른쪽 옆) */
@@ -537,10 +538,16 @@
     { x: 142,  y: 1434, w: 156, h: 132, name: 'seat-c' },
     { x: 409,  y: 1622, w: 142, h: 76,  name: 'seat-d' },
     { x: 1129, y: 722,  w: 142, h: 76,  name: 'seat-e' },
-    { x: 1162, y: 1494, w: 156, h: 132, name: 'seat-f' }
+    { x: 1162, y: 1494, w: 156, h: 132, name: 'seat-f' },
+    /* v3.6 추가 좌석 4세트 — 왼쪽 중앙(케이크가 빠진 자리) · 왼쪽 위 · 오른쪽 위 여유 공간 */
+    { x: 112,  y: 1094, w: 156, h: 132, name: 'seat-g' },
+    { x: 369,  y: 1137, w: 142, h: 76,  name: 'seat-h' },
+    { x: 389,  y: 582,  w: 142, h: 76,  name: 'seat-i' },
+    { x: 1049, y: 902,  w: 142, h: 76,  name: 'seat-j' }
   ];
-  /* v3.1 · 방명록 보드(스탠드 판자) · 좌석(앉기) · 테이블 세트 — v3.4 GUEST BOARD 파츠(394,1078,190×166) */
-  var CAFE_BOARD = { x: 394, y: 1078, w: 190, h: 166 };
+  /* v3.1 · 방명록 보드(스탠드 판자) · 좌석(앉기) · 테이블 세트 — v3.6 GUEST BOARD 파츠(832,1078,190×166) 중앙 이동 */
+  var CAFE_CAKE = { x: 578, y: 1058, w: 220, h: 203 };   /* v3.6 케이크 파츠 좌표 (단일 기준) */
+  var CAFE_BOARD = { x: 832, y: 1078, w: 190, h: 166 };
   var CAFE_SEATS = [
     { id: 'a1', x: 120, y: 830, facing: 1, standX: 74, standY: 868 },
     { id: 'a2', x: 260, y: 830, facing: -1, standX: 304, standY: 830 },
@@ -559,7 +566,18 @@
     { id: 'f1', x: 1170, y: 1570, facing: 1, standX: 1122, standY: 1570 },
     { id: 'f2', x: 1310, y: 1570, facing: -1, standX: 1358, standY: 1570 },
     { id: 'f3', x: 1240, y: 1521, facing: 1, standX: 1240, standY: 1476 },
-    { id: 'f4', x: 1240, y: 1619, facing: 1, standX: 1240, standY: 1654 }
+    { id: 'f4', x: 1240, y: 1619, facing: 1, standX: 1240, standY: 1654 },
+    /* v3.6 추가 좌석 4세트 (g 4인석 · h/i/j 2인석 = 10석) */
+    { id: 'g1', x: 120, y: 1170, facing: 1, standX: 74, standY: 1208 },
+    { id: 'g2', x: 260, y: 1170, facing: -1, standX: 304, standY: 1170 },
+    { id: 'g3', x: 190, y: 1121, facing: 1, standX: 190, standY: 1072 },
+    { id: 'g4', x: 190, y: 1219, facing: 1, standX: 190, standY: 1254 },
+    { id: 'h1', x: 386, y: 1185, facing: 1, standX: 346, standY: 1185 },
+    { id: 'h2', x: 494, y: 1185, facing: -1, standX: 534, standY: 1185 },
+    { id: 'i1', x: 406, y: 630, facing: 1, standX: 366, standY: 620 },
+    { id: 'i2', x: 514, y: 630, facing: -1, standX: 554, standY: 620 },
+    { id: 'j1', x: 1066, y: 950, facing: 1, standX: 1026, standY: 950 },
+    { id: 'j2', x: 1174, y: 950, facing: -1, standX: 1214, standY: 950 }
   ];
   var CAFE_TABLES = [
     { cx: 190, cy: 820, kind: 4 },
@@ -567,7 +585,11 @@
     { cx: 220, cy: 1500, kind: 4 },
     { cx: 480, cy: 1660, kind: 2 },
     { cx: 1200, cy: 760, kind: 2 },
-    { cx: 1240, cy: 1560, kind: 4 }
+    { cx: 1240, cy: 1560, kind: 4 },
+    { cx: 190, cy: 1160, kind: 4 },
+    { cx: 440, cy: 1175, kind: 2 },
+    { cx: 460, cy: 620, kind: 2 },
+    { cx: 1120, cy: 940, kind: 2 }
   ];
   var CAFE_ZONES = [
     { id: 'order', emoji: '☕', name: '주문 카운터', short: '주문 카운터', label: '주문 · 특전 받기', x: 280, y: 564, r: 100 },
@@ -575,7 +597,7 @@
     { id: 'gallery', emoji: '🖼️', name: '대형 전시 갤러리', short: '전시 갤러리', label: '벽면 전시 보기', x: 808, y: 360, r: 110 },
     { id: 'yejeol', emoji: '📸', name: '포토월', short: '포토월', label: '예절샷 찍기', x: 1424, y: 1304, r: 100 },
     { id: 'standee', emoji: '🧍', name: '현우 & 나기 등신대', short: '등신대 존', label: '등신대랑 사진 찍기', x: 800, y: 812, r: 116 },
-    { id: 'guestbook', emoji: '🎂', name: '케이크 & 방명록', short: '케이크 · 방명록', label: '촛불 끄기 · 메모 남기기', x: 468, y: 1290, r: 112 }
+    { id: 'guestbook', emoji: '🎂', name: '케이크 & 방명록', short: '케이크 · 방명록', label: '촛불 끄기 · 메모 남기기', x: 800, y: 1318, r: 112 }
   ];
 
   /* ─────────────────────────────────────────────
@@ -2510,6 +2532,7 @@
         state.order.holder = h.id;
         renderHolders();
         renderCup();
+        renderOrderPreview();   /* v3.6 · 컵홀더 옵션 변경도 구매 전/후 잠금 판정에 반영 */
       });
       box.appendChild(b);
     });
@@ -2543,9 +2566,22 @@
     renderOrderPreview();
   }
 
-  /* ── v3.5 · 주문 미리보기 — 쿠키만 선택 시 큰 쿠키 · 클릭할 때마다 한 모금/한 입씩 감소(0이면 클릭해 복원) ── */
+  /* ── v3.6 · 주문 미리보기 — 구매(주문 완료) 전에는 잠금 안내만, 주문 후에는 도크와 같은 consumption 양을 공유해 한 모금/한 입씩 감소 ──
+     · 현재 선택(음료·컵홀더·쿠키)이 마지막으로 주문 완료한 세트와 같을 때만 '구매 후' → 미리보기 클릭 = 실제 한 모금/한 입
+     · 새 옵션으로 선택을 바꾸거나 다시 주문하기 전에는 100% 잠금 상태 + 안내 문구(토스트 + 인라인 힌트) ── */
   var orderPreview = { drink: 100, cookie: 100 };
+  var PREVIEW_LOCK_MSG = '주문하고 나면 한 입씩 먹을 수 있어요 ♡';
   function resetOrderPreview() { orderPreview.drink = 100; orderPreview.cookie = 100; }
+  function previewPurchased() {
+    var last = lastOrder();
+    if (!last) return false;
+    var hasDrink = !!state.order.drink;
+    var hasCookie = state.order.cookie !== false;
+    if (!!last.drink !== hasDrink) return false;
+    if (!!last.cookie !== hasCookie) return false;
+    if (hasDrink && (last.drink !== state.order.drink || (last.holder || 'emblem') !== state.order.holder)) return false;
+    return true;
+  }
   function updateOrderCta() {
     var hasDrink = !!state.order.drink;
     var hasCookie = state.order.cookie !== false;
@@ -2563,13 +2599,29 @@
     if (!stage) return;
     var hasDrink = !!state.order.drink;
     var hasCookie = state.order.cookie !== false;
+    var purchased = previewPurchased();
+    var cons = syncConsumption();
+    /* 구매 전 = 항상 100% 잠금 / 구매 후 = 도크와 같은 consumption 값에 연동 */
+    orderPreview.drink = purchased ? clamp(cons.drink, 0, 100) : 100;
+    orderPreview.cookie = purchased ? clamp(cons.cookie, 0, 100) : 100;
     stage.classList.toggle('only-drink', hasDrink && !hasCookie);
     stage.classList.toggle('only-cookie', !hasDrink && hasCookie);
     stage.classList.toggle('both', hasDrink && hasCookie);
     stage.classList.toggle('empty-sel', !hasDrink && !hasCookie);
+    stage.classList.toggle('locked', !purchased);
     var dBtn = el('cupPreviewBtn'), cBtn = el('cookiePreviewBtn');
-    if (dBtn) dBtn.classList.toggle('hidden', !hasDrink);
-    if (cBtn) cBtn.classList.toggle('hidden', !hasCookie);
+    if (dBtn) {
+      dBtn.classList.toggle('hidden', !hasDrink);
+      dBtn.classList.toggle('locked', !purchased);
+      dBtn.classList.toggle('empty', purchased && orderPreview.drink <= 0);
+      dBtn.dataset.locked = purchased ? '0' : '1';
+    }
+    if (cBtn) {
+      cBtn.classList.toggle('hidden', !hasCookie);
+      cBtn.classList.toggle('locked', !purchased);
+      cBtn.classList.toggle('empty', purchased && orderPreview.cookie <= 0);
+      cBtn.dataset.locked = purchased ? '0' : '1';
+    }
     if (hasDrink) {
       var cup = el('cupPreview');
       var lv = clamp(orderPreview.drink, 0, 100);
@@ -2591,24 +2643,42 @@
       paintCookieCanvas(el('cookiePreviewCanvas'), state.meta && state.meta.cookieImg, bites);
       var ctag = el('cookiePreviewTag');
       if (ctag) ctag.textContent = cLv > 0 ? ('한 입 · ' + cLv + '%') : '다 먹었어요! 클릭해 복원 ↻';
-      if (cBtn) cBtn.classList.toggle('empty', cLv <= 0);
     }
+    var lockHint = el('previewLockHint');
+    if (lockHint) lockHint.classList.toggle('hidden', purchased || (!hasDrink && !hasCookie));
     if (tapped) {
       var target = tapped === 'cookie' ? cBtn : dBtn;
       if (target) { target.classList.remove('tapped'); void target.offsetWidth; target.classList.add('tapped'); }
     }
   }
+  function previewLockNotice(kind) {
+    toast(PREVIEW_LOCK_MSG);
+    var hint = el('previewLockHint');
+    if (hint) hint.classList.remove('hidden');
+    var target = kind === 'cookie' ? el('cookiePreviewBtn') : el('cupPreviewBtn');
+    if (target) { target.classList.remove('tapped'); void target.offsetWidth; target.classList.add('tapped'); }
+  }
   function onPreviewDrinkTap() {
     if (!state.order.drink) return;
-    if (orderPreview.drink <= 0) orderPreview.drink = 100;
-    else orderPreview.drink = Math.max(0, orderPreview.drink - 25);
+    if (!previewPurchased()) { previewLockNotice('drink'); return; }
+    var cons = syncConsumption();
+    if (cons.drink <= 0) cons.drink = 100;
+    else cons.drink = Math.max(0, cons.drink - 25);
+    saveVisitor().catch(function (e) { console.warn(e); });
+    renderSnackDock();
     renderOrderPreview('drink');
+    if (state.screen === 'cafe' && state.entered) drawCafe();
   }
   function onPreviewCookieTap() {
     if (state.order.cookie === false) return;
-    if (orderPreview.cookie <= 0) orderPreview.cookie = 100;
-    else orderPreview.cookie = Math.max(0, orderPreview.cookie - 25);
+    if (!previewPurchased()) { previewLockNotice('cookie'); return; }
+    var cons = syncConsumption();
+    if (cons.cookie <= 0) cons.cookie = 100;
+    else cons.cookie = Math.max(0, cons.cookie - 25);
+    saveVisitor().catch(function (e) { console.warn(e); });
+    renderSnackDock();
     renderOrderPreview('cookie');
+    if (state.screen === 'cafe' && state.entered) drawCafe();
   }
 
   function placeOrder() {
@@ -2625,6 +2695,7 @@
     var now = Date.now();
     var order = { id: 'o-' + now, drink: drink ? drink.id : null, holder: hasDrink ? holder.id : null, cookie: withCookie, at: now };
     state.visitor.orders = (state.visitor.orders || []).concat([order]).slice(-30);
+    /* v3.6 · 새 주문(구매 완료) = 100% 새로 채움 → 이제 미리보기·도크 양쪽에서 먹을 수 있음 */
     state.visitor.consumption = { orderId: order.id, drink: hasDrink ? 100 : 0, cookie: withCookie ? 100 : 0 };
     saveVisitor().catch(function (e) { console.warn(e); });
 
@@ -3822,9 +3893,9 @@
       if (!t) return;
       var spr = topperSprites.get(t.img);
       if (!spr || !spr.canvas) { getTopperSprite(t.img); return; }
-      /* v3.4 · 손그림 2단 케이크 파츠(219×202 → 월드 220×203 @ 138,1058) 상단 티어 표면에 정렬 */
-      var wx = 248 + ((p.x * 320) - 160) * 0.62;
-      var wy = 1124 + ((p.y * 264) - 132) * 0.40;
+      /* v3.6 · 손그림 2단 케이크 파츠(CAFE_CAKE · 220×203) 중심/상단 티어 표면 기준 — 중앙 이동에 자동 동기화 */
+      var wx = (CAFE_CAKE.x + CAFE_CAKE.w / 2) + ((p.x * 320) - 160) * 0.62;
+      var wy = (CAFE_CAKE.y + 66) + ((p.y * 264) - 132) * 0.40;
       var h = 74 * (p.scale / 100);
       var w = h * (spr.w / spr.h);
       ctx.save();
@@ -5789,10 +5860,20 @@
     var last = lastOrder();
     if (!last || !last.drink) return;
     var cons = syncConsumption();
-    if (cons.drink <= 0) { openZoneModal('order'); return; }
+    if (cons.drink <= 0) {
+      /* v3.6 · 0%에서 '다시 주문 ↻' → 100%로 복원하고 주문 화면 열기 */
+      cons.drink = 100;
+      saveVisitor().catch(function (e) { console.warn(e); });
+      renderSnackDock();
+      renderOrderPreview();
+      if (state.screen === 'cafe' && state.entered) drawCafe();
+      openZoneModal('order');
+      return;
+    }
     cons.drink = Math.max(0, cons.drink - 25);
     saveVisitor().catch(function (e) { console.warn(e); });
     renderSnackDock();
+    renderOrderPreview();   /* v3.6 · 주문 화면 미리보기와 남은 양 연동 */
     var step = Math.min(3, Math.floor((100 - cons.drink) / 25) - 1);
     var lines = ['홀짝~ 달콤해! ♡', '꿀꺽! 시원하다~', '벌컥벌컥…', '쏙— 다 마셨어요!']; 
     popSnack('snackDrinkBtn', cons.drink > 0 ? ['꿀꺽!', '홀짝!', '벌컥!'][Math.max(0, step)] : '다 마셨어요!');
@@ -5807,10 +5888,20 @@
     var last = lastOrder();
     if (!last || !last.cookie) return;
     var cons = syncConsumption();
-    if (cons.cookie <= 0) { openZoneModal('order'); return; }
+    if (cons.cookie <= 0) {
+      /* v3.6 · 0%에서 '다시 주문 ↻' → 100%로 복원하고 주문 화면 열기 */
+      cons.cookie = 100;
+      saveVisitor().catch(function (e) { console.warn(e); });
+      renderSnackDock();
+      renderOrderPreview();
+      if (state.screen === 'cafe' && state.entered) drawCafe();
+      openZoneModal('order');
+      return;
+    }
     cons.cookie = Math.max(0, cons.cookie - 25);
     saveVisitor().catch(function (e) { console.warn(e); });
     renderSnackDock();
+    renderOrderPreview();   /* v3.6 · 주문 화면 미리보기와 남은 양 연동 */
     var step = Math.min(3, Math.floor((100 - cons.cookie) / 25) - 1);
     var lines = ['냠! 바삭해 ♡', '한 입 더 냠!', '오독오독…', '다 먹었어요!'];
     popSnack('snackCookieBtn', cons.cookie > 0 ? ['냠!', '오독!', '냠냠!'][Math.max(0, step)] : '다 먹었어요!');
@@ -6270,8 +6361,9 @@
     { name: 'counter',       x: 38,   y: 318,  w: 500, h: 154 },
     { name: 'lucky_machine', x: 1352, y: 312,  w: 170, h: 282 },
     { name: 'photo_zone',    x: 1304, y: 982,  w: 252, h: 258 },
-    { name: 'cake',          x: 138,  y: 1058, w: 220, h: 203 },
-    { name: 'guest_board',   x: 394,  y: 1078, w: 190, h: 166 },
+    /* v3.6 · 케이크 & GUEST BOARD 세트 — 맵 가로 중앙(세트 중심 x=800)으로 이동 */
+    { name: 'cake',          x: 578,  y: 1058, w: 220, h: 203 },
+    { name: 'guest_board',   x: 832,  y: 1078, w: 190, h: 166 },
     /* v3.5 · 풍선 스탠드 7개 — 케이크 왼쪽 통로를 완전히 뚫고, 벽면/코너/포토존 옆 등 동선을 막지 않는 곳에 배치 */
     { name: 'balloon_a',     x: 552,  y: 262,  w: 80,  h: 146 },
     { name: 'balloon_b',     x: 1176, y: 256,  w: 74,  h: 148 },
@@ -6506,7 +6598,7 @@
 
   /* 케이크 위 초가 꺼졌을 때: 그려진 불꽃 위로 은은한 연기 퍼프 */
   function drawCakeSmokeHD(ctx, P, t) {
-    var x0 = 138, y0 = 1058, w0 = 220, h0 = 203;
+    var x0 = CAFE_CAKE.x, y0 = CAFE_CAKE.y, w0 = CAFE_CAKE.w, h0 = CAFE_CAKE.h;
     var flames = [[0.377, 0.099], [0.5, 0.057], [0.623, 0.099]];
     var blown = state.cakeBlown || [false, false, false];
     for (var c = 0; c < 3; c++) {
@@ -6528,7 +6620,7 @@
 
   /* GUEST BOARD 파츠 위 실제 방명록 메모지 오버레이 (3×2 = 최대 6장 · 방명록 연동) */
   function drawGuestbookOverlay(ctx, P, theme) {
-    var g = { x: 394, y: 1078, w: 190, h: 166 };
+    var g = CAFE_BOARD;
     var sx = g.w / 199, sy = g.h / 174;
     var px = g.x + 18 * sx, py = g.y + 54 * sy, pw = 162 * sx, ph = 93 * sy;
     ctx.save();
@@ -6622,7 +6714,7 @@
     }
     // ── 케이크 토퍼 오버레이 (방문자가 꽂은 토퍼)
     drawCakeToppersMini(ctx, P);
-    // ── 테이블 세트 (4인석 3 · 2인석 3 — 기존 좌석 위치 그대로)
+    // ── 테이블 세트 (v3.6 · 4인석 4 · 2인석 6 = 10세트)
     for (var ti = 0; ti < CAFE_TABLES.length; ti++) {
       var tb = CAFE_TABLES[ti];
       if (tb.kind === 4) drawPart(ctx, 'table_4', tb.cx - 82, tb.cy - 70, 164, 140, theme);
@@ -8210,6 +8302,7 @@
         sfRecolorStorefront: sfRecolorStorefront, sfRecolorFrameCanvas: sfRecolorFrameCanvas,
         sfThemeBuilding: sfThemeBuilding, sfThemeFrame: sfThemeFrame,
         orderPreview: orderPreview, renderOrderPreview: renderOrderPreview, updateOrderCta: updateOrderCta,
+        previewPurchased: previewPurchased, PREVIEW_LOCK_MSG: PREVIEW_LOCK_MSG,
         toggleThemePop: toggleThemePop, closeThemePop: closeThemePop, THEME_LABELS: THEME_LABELS
       };
     } catch (err) {
