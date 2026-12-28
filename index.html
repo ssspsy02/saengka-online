@@ -12,6 +12,7 @@
   <link rel="icon" type="image/png" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./styles.css">
+  <script src="./i18n.js" defer></script>
   <script src="./db.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
@@ -25,13 +26,27 @@
       <span class="sf-open"><i class="dot" aria-hidden="true"></i>OPEN 24H</span>
       <span class="sf-dates" id="sfDates">2026.12.20 — 2027.01.03</span>
     </div>
+    <button id="sfThemeBtn" class="hud-btn sf-theme-btn" type="button" aria-label="테마 바꾸기" title="테마 바꾸기" aria-haspopup="true" aria-expanded="false">🎨</button>
+    <button id="sfLangBtn" class="hud-btn sf-lang-btn" type="button" aria-label="언어 바꾸기" title="언어 바꾸기" aria-haspopup="true" aria-expanded="false">🌐</button>
     <div class="sf-ui">
       <p class="entrance-revisit hidden" id="entranceRevisit"></p>
       <button id="enterBtn" class="btn btn-primary btn-big sf-enter-btn" type="button">🚪 카페 들어가기</button>
       <p class="sf-hint">문을 톡 눌러도 들어갈 수 있어요 ♡</p>
-      <p class="sf-foot">HYUNWOO ♡ NAGI · ONLINE SAENGKA · v3.4</p>
+      <p class="sf-foot">HYUNWOO ♡ NAGI · ONLINE SAENGKA · v3.5</p>
     </div>
   </section>
+
+  <!-- v3.5 · 테마 목록 팝업 (외관 대문 · 카페 내부 공용 — 🎨 버튼으로 열고 목록에서 바로 선택) -->
+  <div id="themePop" class="theme-pop hidden" role="menu" aria-label="테마 선택">
+    <p class="theme-pop-title">🎨 테마 선택</p>
+    <div class="theme-pop-list" id="themePopList"></div>
+  </div>
+
+  <!-- v3.5 · 언어 목록 팝업 (🌐 버튼 — 한국어 / English / 日本語 / 中文) -->
+  <div id="langPop" class="theme-pop lang-pop hidden" role="menu" aria-label="언어 선택">
+    <p class="theme-pop-title" id="langPopTitle">🌐 언어 선택</p>
+    <div class="theme-pop-list" id="langPopList"></div>
+  </div>
 
   <!-- ══════════ SSR 화이트 플래시 ══════════ -->
   <div id="flashOverlay" class="flash-overlay" data-active="0" aria-hidden="true">
@@ -129,7 +144,8 @@
         <canvas id="topAvatarCanvas" width="96" height="96" aria-hidden="true"></canvas>
       </button>
       <button class="hud-btn" id="ticketViewBtn" type="button" aria-label="내 입장 티켓 보기 · 저장" title="내 입장 티켓">🎟</button>
-      <button class="hud-btn" id="themeCycleBtn" type="button" aria-label="테마 바꾸기" title="테마 바꾸기">🎨</button>
+      <button class="hud-btn" id="themeCycleBtn" type="button" aria-label="테마 바꾸기" title="테마 바꾸기" aria-haspopup="true" aria-expanded="false">🎨</button>
+      <button class="hud-btn" id="langCycleBtn" type="button" aria-label="언어 바꾸기" title="언어 바꾸기" aria-haspopup="true" aria-expanded="false">🌐</button>
       <button class="hud-btn" id="bubbleBtn" type="button" aria-label="내 머리 위에 한마디 말풍선 띄우기" title="한마디 말풍선">💬</button>
       <button class="hud-btn" id="adminBtn" type="button" aria-label="주인장 관리 모드 열기" title="주인장 관리">
         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -231,14 +247,14 @@
           <button class="icon-btn zone-close" data-close-modal="orderModal" type="button" aria-label="주문 닫기">✕</button>
         </div>
       </div>
-      <p class="section-note">음료를 고르면 커스텀 컵홀더와 기본 특전(전프레) 세트를 받아요! 주문한 음료는 내 캐릭터가 손에 들고 카페를 돌아다녀요 ♡</p>
+      <p class="section-note">음료 또는 하트 쿠키를 골라 주문해요! 음료를 고르면 커스텀 컵홀더와 기본 특전(전프레) 세트를 받고, 쿠키만 단독으로도 주문할 수 있어요. 미리보기 음료·쿠키를 누르면 한 모금 / 한 입씩 줄어들어요 ♡</p>
 
       <div class="drink-grid" id="drinkGrid" role="radiogroup" aria-label="음료 선택"></div>
 
       <div class="cookie-order">
         <button class="cookie-opt active" id="cookieOptBtn" type="button" aria-pressed="true">
           <canvas id="cookieOptCanvas" width="120" height="120" aria-label="쿠키 이미지"></canvas>
-          <span class="cookie-opt-text"><b>하트 쿠키</b><small>음료와 함께 주문 · ₩2,500</small></span>
+          <span class="cookie-opt-text"><b>하트 쿠키</b><small>단독 주문 가능 · ₩2,500</small></span>
           <span class="drink-check" aria-hidden="true">✓</span>
         </button>
       </div>
@@ -252,19 +268,29 @@
         <span class="cup-deco d1" aria-hidden="true">✦</span>
         <span class="cup-deco d2" aria-hidden="true">♡</span>
         <span class="cup-deco d3" aria-hidden="true">✧</span>
-        <div class="cup" id="cupPreview" data-drink="strawberry" aria-label="선택한 음료 미리보기">
-          <div class="cup-straw" aria-hidden="true"></div>
-          <div class="cup-lid" aria-hidden="true"></div>
-          <div class="cup-body">
-            <div class="cup-drink"></div>
-            <div class="cup-ice" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-            <div class="cup-shine" aria-hidden="true"></div>
-            <div class="cup-sleeve" id="cupSleeve"></div>
-          </div>
-          <div class="cup-shadow" aria-hidden="true"></div>
+        <div class="preview-row" id="previewRow">
+          <button type="button" class="cup-preview-btn" id="cupPreviewBtn" aria-label="미리보기 음료 — 누르면 한 모금 마시기">
+            <div class="cup" id="cupPreview" data-drink="strawberry" aria-label="선택한 음료 미리보기">
+              <div class="cup-straw" aria-hidden="true"></div>
+              <div class="cup-lid" aria-hidden="true"></div>
+              <div class="cup-body">
+                <div class="cup-drink" id="cupDrinkLiquid"></div>
+                <div class="cup-ice" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                <div class="cup-shine" aria-hidden="true"></div>
+                <div class="cup-sleeve" id="cupSleeve"></div>
+              </div>
+              <div class="cup-shadow" aria-hidden="true"></div>
+            </div>
+            <span class="preview-tag" id="cupPreviewTag">한 모금 · 100%</span>
+          </button>
+          <button type="button" class="cookie-preview-btn hidden" id="cookiePreviewBtn" aria-label="미리보기 쿠키 — 누르면 한 입 먹기">
+            <canvas id="cookiePreviewCanvas" width="240" height="240" aria-hidden="true"></canvas>
+            <span class="preview-tag" id="cookiePreviewTag">한 입 · 100%</span>
+          </button>
         </div>
       </div>
 
+      <p class="order-hint hidden" id="orderHint" role="status">음료 또는 하트 쿠키 중 하나 이상 선택해 주세요 ♡</p>
       <button class="btn btn-primary btn-big" id="orderBtn" type="button">주문하고 특전 받기 ☕</button>
 
       <div class="perk-tray" id="perkTray" aria-live="polite"></div>

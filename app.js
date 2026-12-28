@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 현우 ♡ 나기 온라인 기념 카페 — app.js  (v3.4 · 손그림 외관·파츠 14종 + 테마 연동 색상)
+   🎂 현우 ♡ 나기 온라인 기념 카페 — app.js  (v3.5 · 손그림 외관 팔레트 테마 · 입간판 연동 · 주문 미리보기 · 🎨테마/🌐언어 팝업 · 다국어)
    순수 바닐라 JS · 외부 라이브러리 0 · 무료 0원
    · 카페 외관(도트) → SSR 화이트 플래시 → 초대장 → 동물 아바타(도트 5종)
    · 풀스크린 + 카메라 추적 대형 카페 맵 (1600×1120 = 도트 400×280 @4x)
@@ -373,7 +373,9 @@
       walk: '#F8EADF', walkLine: '#EAD1C0', walkHi: '#FFF6EE',
       winTop: '#FFF7E4', winBottom: '#FFE6C4', winShelf: '#E8B98F', winLamp: '#FFE08A', winGlow: 'rgba(255,236,170,0.50)',
       signCream: '#FFF6EA', signInk: '#6B3A4A', signSub: '#C2507A', signLine: '#F6A8C0', signText: '#FFF7F1',
-      woodLeg: '#7A5648', woodLegHi: '#C88A5E'
+      woodLeg: '#7A5648', woodLegHi: '#C88A5E',
+      signboardBg: '#5B3B45', signboardBorder: '#F7D3DE', signboardTextColor: '#FFF7F1',
+      sfPal: null
     },
     mint: {
       bgmap: { '#F8D1C7': '#C9EDDD', '#FFF2DC': '#FFF9EE', '#F3D49B': '#F6E2AE', '#FFFAF1': '#FFFFFF', '#D7E8C9': '#C2EAD9', '#D59B68': '#CDA07A', '#99694E': '#936C52', '#E6B57F': '#DEC09A', '#B67F56': '#AE7F5C', '#E6C5A8': '#D6E9DF', '#785446': '#5E7F72', '#F8E2D0': '#ECF8F2' },
@@ -385,7 +387,9 @@
       walk: '#F2EFE6', walkLine: '#DCD2C2', walkHi: '#FDFBF5',
       winTop: '#FFF9E8', winBottom: '#FFEBCD', winShelf: '#BFA586', winLamp: '#FFE08A', winGlow: 'rgba(255,236,170,0.50)',
       signCream: '#FFFBF2', signInk: '#254A3D', signSub: '#2F8E6E', signLine: '#9DE0C6', signText: '#FFFDF8',
-      woodLeg: '#7A5648', woodLegHi: '#C88A5E'
+      woodLeg: '#7A5648', woodLegHi: '#C88A5E',
+      signboardBg: '#35695A', signboardBorder: '#CDEFE1', signboardTextColor: '#F6FFFB',
+      sfPal: { deep: '#3B5B51', brick: '#F4FAF8', awning: '#8EDAC1', awningL: '#FFFFFF', trim: '#DDF3EB', wood: '#A69282', shadow: '#B9CBC5' }
     },
     sky: {
       bgmap: { '#F8D1C7': '#CDE4FA', '#FFF2DC': '#FFF9F0', '#F3D49B': '#F6E0A9', '#FFFAF1': '#FFFFFF', '#D7E8C9': '#C9E3F5', '#D59B68': '#CDA07A', '#99694E': '#936C52', '#E6B57F': '#DEC09A', '#B67F56': '#AE7F5C', '#E6C5A8': '#D8E4F0', '#785446': '#5E718A', '#F8E2D0': '#EDF5FC' },
@@ -397,7 +401,9 @@
       walk: '#F3EFE9', walkLine: '#DAD0C3', walkHi: '#FCFAF6',
       winTop: '#FFF9EA', winBottom: '#FFEACB', winShelf: '#C4A582', winLamp: '#FFE08A', winGlow: 'rgba(255,236,170,0.50)',
       signCream: '#FFFBF3', signInk: '#1F3A55', signSub: '#2E78BD', signLine: '#9CCBF4', signText: '#FFFDF8',
-      woodLeg: '#7A5648', woodLegHi: '#C88A5E'
+      woodLeg: '#7A5648', woodLegHi: '#C88A5E',
+      signboardBg: '#3A6590', signboardBorder: '#CFE6FA', signboardTextColor: '#F7FCFF',
+      sfPal: { deep: '#36536F', brick: '#F2F7FC', awning: '#92C5F0', awningL: '#FFFFFF', trim: '#D6E9FB', wood: '#A08266', shadow: '#B7C4D2' }
     },
     lavender: {
       bgmap: { '#F8D1C7': '#E1D4F8', '#FFF2DC': '#FBF6FF', '#F3D49B': '#F3DAB8', '#FFFAF1': '#FFFFFF', '#D7E8C9': '#DDD5F4', '#D59B68': '#C7A18F', '#99694E': '#8F6E63', '#E6B57F': '#DCC0AB', '#B67F56': '#A9826F', '#E6C5A8': '#DCD0EC', '#785446': '#6E6289', '#F8E2D0': '#F1EBFB' },
@@ -409,7 +415,9 @@
       walk: '#F3EFEA', walkLine: '#D9CFC8', walkHi: '#FDFBF9',
       winTop: '#FFF8E8', winBottom: '#FFE8C9', winShelf: '#BFA48F', winLamp: '#FFE08A', winGlow: 'rgba(255,236,170,0.50)',
       signCream: '#FFFBF8', signInk: '#3A2B5C', signSub: '#6646B0', signLine: '#C3AFF2', signText: '#FFFDF8',
-      woodLeg: '#7A5648', woodLegHi: '#C88A5E'
+      woodLeg: '#7A5648', woodLegHi: '#C88A5E',
+      signboardBg: '#57488A', signboardBorder: '#E1D6F9', signboardTextColor: '#FBF8FF',
+      sfPal: { deep: '#4C3F69', brick: '#F7F3FC', awning: '#C2A6EA', awningL: '#FFFFFF', trim: '#E4D8F8', wood: '#9A8176', shadow: '#C4BCD8' }
     },
     retro: {
       bgmap: { '#F8D1C7': '#EACAA4', '#FFF2DC': '#F9EAD2', '#F3D49B': '#ECC688', '#FFFAF1': '#FFF8EC', '#D7E8C9': '#E3D6B8', '#D59B68': '#BF8A58', '#99694E': '#835B3E', '#E6B57F': '#D4A872', '#B67F56': '#9E6E4A', '#E6C5A8': '#D9B88F', '#785446': '#6B4A35', '#F8E2D0': '#F5E5CF' },
@@ -421,7 +429,9 @@
       walk: '#E9D6BC', walkLine: '#CBB08C', walkHi: '#F7EBD8',
       winTop: '#FFF0D2', winBottom: '#F7D9A8', winShelf: '#9E7448', winLamp: '#FFD98A', winGlow: 'rgba(255,220,150,0.50)',
       signCream: '#FFF4E2', signInk: '#4A2E1C', signSub: '#8A4F25', signLine: '#D9A066', signText: '#FFF6E8',
-      woodLeg: '#5E3E2A', woodLegHi: '#B07A50'
+      woodLeg: '#5E3E2A', woodLegHi: '#B07A50',
+      signboardBg: '#4E3524', signboardBorder: '#E8CBA4', signboardTextColor: '#FFF3DF',
+      sfPal: { deep: '#3F2A1C', brick: '#F5E8D0', awning: '#C48B5C', awningL: '#FFF4E0', trim: '#E3C6A4', wood: '#6B4630', shadow: '#C9B49A' }
     },
     gallery: {
       bgmap: { '#F8D1C7': '#E8E6E3', '#FFF2DC': '#FBFBF8', '#F3D49B': '#DEDAD1', '#FFFAF1': '#FFFFFF', '#D7E8C9': '#E3E5E5', '#D59B68': '#BEB8B0', '#99694E': '#8A857E', '#E6B57F': '#CFC9C1', '#B67F56': '#9E9890', '#E6C5A8': '#D5D3D0', '#785446': '#6F6C6A', '#F8E2D0': '#EFEFED' },
@@ -433,7 +443,9 @@
       walk: '#EEEDEA', walkLine: '#D6D3CE', walkHi: '#FAF9F7',
       winTop: '#FFF9EE', winBottom: '#FFEBD2', winShelf: '#B9AEA2', winLamp: '#FFE9A8', winGlow: 'rgba(255,236,180,0.45)',
       signCream: '#FFFFFF', signInk: '#2E3238', signSub: '#4C5A69', signLine: '#C4CCD5', signText: '#FFFFFF',
-      woodLeg: '#5E5A57', woodLegHi: '#9A948C'
+      woodLeg: '#5E5A57', woodLegHi: '#9A948C',
+      signboardBg: '#F4F4F2', signboardBorder: '#CCD0D6', signboardTextColor: '#33363D',
+      sfPal: { deep: '#4A4B50', brick: '#F6F6F6', awning: '#C4C8D0', awningL: '#FFFFFF', trim: '#E6E8EC', wood: '#86847F', shadow: '#C9C9C9' }
     }
   };
   function themeArt(theme) {
@@ -507,8 +519,14 @@
     { x: 142,  y: 1078, w: 214, h: 182, name: 'cake' },             /* 2단 케이크 */
     { x: 396,  y: 1082, w: 186, h: 162, name: 'guestbook-board' },  /* GUEST BOARD */
     { x: 688,  y: 560,  w: 224, h: 144, name: 'standee' },
-    { x: 42,   y: 1120, w: 84,  h: 116, name: 'balloon-a' },
-    { x: 596,  y: 1136, w: 78,  h: 120, name: 'balloon-b' },
+    /* v3.5 · 풍선 스탠드 — 케이크 왼쪽 통로 막던 풍선 제거, 동선을 막지 않는 벽면/코너/포토존 옆으로 이동 */
+    { x: 554,  y: 300,  w: 76,  h: 108, name: 'balloon-top-l' },      /* 갤러리 위 왼쪽(카운터 오른쪽 옆) */
+    { x: 1178, y: 300,  w: 70,  h: 104, name: 'balloon-top-r' },      /* 갤러리 위 오른쪽(안내 칠판 옆) */
+    { x: 1228, y: 1040, w: 68,  h: 108, name: 'balloon-photo' },      /* PHOTO ZONE 왼쪽 옆 */
+    { x: 1480, y: 1476, w: 72,  h: 98,  name: 'balloon-right-low' },  /* 포토월 아래 오른쪽 벽면 */
+    { x: 106,  y: 1672, w: 70,  h: 102, name: 'balloon-bl' },         /* 아래쪽 왼쪽 코너 */
+    { x: 654,  y: 1680, w: 64,  h: 94,  name: 'balloon-bc' },         /* 아래쪽 가운데 왼편 */
+    { x: 1418, y: 1616, w: 66,  h: 100, name: 'balloon-br' },         /* 아래쪽 오른쪽 코너 */
     { x: 24,   y: 1760, w: 64,  h: 48,  name: 'plant-bl' },
     { x: 1516, y: 1760, w: 58,  h: 46,  name: 'plant-br' },
     { x: 18,   y: 732,  w: 56,  h: 56,  name: 'plant-l' },
@@ -907,6 +925,7 @@
 
   /* 화면 전환: entrance | invite | avatar | cafe */
   function showScreen(name) {
+    if (themePopOpen) closeThemePop();
     state.screen = name;
     el('screen-entrance').classList.toggle('hidden', name !== 'entrance');
     el('screen-invite').classList.toggle('hidden', name !== 'invite');
@@ -916,7 +935,7 @@
     window.scrollTo(0, 0);
     if (name === 'entrance') {
       stopCafeLoop(); stopAvatarPreviewLoop(); stopSfLoop();
-      sfReset(); sfEnsureSize(); sfBuildStatic(); startSfLoop(); renderEntrance();
+      sfReset(); sfEnsureSize(); renderEntrance(); sfBuildStatic(); startSfLoop();
       sfEnsureImages().then(function () { if (state.screen === 'entrance') sfBuildStatic(); });
       ensurePixelFonts();
     } else if (name === 'invite') {
@@ -1087,6 +1106,7 @@
     $$('#themeOptions button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.themeBtn === t);
     });
+    if (themePopOpen) renderThemePopList();
     cafeBgTheme = '';
     sfBgTheme = '';
     if (state.screen === 'entrance') { sfBuildStatic(); }
@@ -1094,11 +1114,72 @@
     if (persist && state.meta) storage.saveMeta(state.meta);
   }
 
-  function cycleTheme() {
-    var i = THEMES.indexOf(state.meta.theme);
-    var next = THEMES[(i + 1) % THEMES.length];
-    applyTheme(next, true);
-    toast('테마를 바꿨어요 · ' + THEME_LABELS[next]);
+  /* ── v3.5 · 테마 목록 팝업 (🎨 한 번 → 6종 스와치+이름+✓ 목록에서 바로 선택 · 외관/카페 공용) ── */
+  var THEME_SWATCH = {
+    strawberry: ['#FC92B8', '#FBE6DF'],
+    mint: ['#8EDAC1', '#F4FAF8'],
+    sky: ['#92C5F0', '#F2F7FC'],
+    lavender: ['#C2A6EA', '#F7F3FC'],
+    retro: ['#C48B5C', '#F5E8D0'],
+    gallery: ['#C4C8D0', '#F6F6F6']
+  };
+  var themePopOpen = false;
+  function renderThemePopList() {
+    var box = el('themePopList');
+    if (!box) return;
+    var cur = currentTheme();
+    box.textContent = '';
+    THEMES.forEach(function (tid) {
+      var sw = THEME_SWATCH[tid] || ['#F6A8C0', '#FFF6EA'];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'theme-pop-item' + (tid === cur ? ' active' : '');
+      b.setAttribute('role', 'menuitemradio');
+      b.setAttribute('aria-checked', tid === cur ? 'true' : 'false');
+      b.dataset.themeId = tid;
+      b.innerHTML = '<span class="theme-swatch" aria-hidden="true" style="background:linear-gradient(135deg,' + sw[0] + ' 0 50%,' + sw[1] + ' 50% 100%)"></span>' +
+        '<span class="theme-pop-name">' + esc(THEME_LABELS[tid] || tid) + '</span>' +
+        '<span class="theme-pop-check" aria-hidden="true">' + (tid === cur ? '✓' : '') + '</span>';
+      b.addEventListener('click', function () {
+        applyTheme(tid, true);
+        if (state.tab === 'yejeol') renderPhotoStage();
+        renderThemePopList();
+        closeThemePop();
+        toast('테마를 바꿨어요 · ' + THEME_LABELS[tid]);
+      });
+      box.appendChild(b);
+    });
+  }
+  function positionThemePop(btn) {
+    var pop = el('themePop');
+    if (!pop || !btn) return;
+    var r = btn.getBoundingClientRect();
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var pw = Math.min(212, vw - 16);
+    pop.style.width = pw + 'px';
+    var right = Math.max(8, vw - r.right);
+    if (vw - right - pw < 8) right = 8;
+    pop.style.right = right + 'px';
+    pop.style.left = 'auto';
+    pop.style.top = Math.round(r.bottom + 6) + 'px';
+  }
+  function closeThemePop() {
+    var pop = el('themePop');
+    if (pop) pop.classList.add('hidden');
+    themePopOpen = false;
+    var a = el('sfThemeBtn'), b = el('themeCycleBtn');
+    if (a) a.setAttribute('aria-expanded', 'false');
+    if (b) b.setAttribute('aria-expanded', 'false');
+  }
+  function toggleThemePop(btn) {
+    if (themePopOpen) { closeThemePop(); return; }
+    var pop = el('themePop');
+    if (!pop) return;
+    renderThemePopList();
+    pop.classList.remove('hidden');
+    positionThemePop(btn);
+    themePopOpen = true;
+    if (btn) btn.setAttribute('aria-expanded', 'true');
   }
 
   /* ─────────────────────────────────────────────
@@ -1164,34 +1245,49 @@
     frameSrc: 'assets/sign_frame.png'
   };
 
-  /* 하단 재방문 안내 배너 · 카페 들어가기 버튼 위쪽 한계 (css px) */
+  /* 하단 UI(재방문 배너 또는 카페 들어가기 버튼) 위쪽 한계 (css px) */
   function sfSafeTopCss() {
     var enter = el('enterBtn');
     var top = enter ? enter.getBoundingClientRect().top : (sf.cssH ? sf.cssH - 170 : 0);
     var rv = el('entranceRevisit');
     if (rv && !rv.classList.contains('hidden')) {
       var rt = rv.getBoundingClientRect().top;
-      if (rt > 0) top = rt;
-    } else {
-      top -= 56;
+      if (rt > 0) top = Math.min(top, rt);
     }
     if (!isFinite(top) || top <= 0) top = (sf.cssH || 600) * 0.74;
     return top;
   }
+  /* 상단 배지(OPEN 24H · 날짜) 아래쪽 한계 (css px) */
+  function sfTopSafeCss() {
+    var tb = document.querySelector('.sf-top');
+    var b = tb ? tb.getBoundingClientRect().bottom : 0;
+    if (!isFinite(b) || b <= 0) b = 40;
+    return b + 4;
+  }
 
-  /* 외관 레이아웃 (css px) — 화면 크기와 무관하게 비율 유지 */
+  /* 외관 레이아웃 (css px) — v3.5: [상단 간판 상단 ~ 건물 바닥] 덩어리를
+     상단 배지 하단 ↔ 하단 배너/버튼 상단 사이의 정확한 세로 중앙에 배치 */
   function sfLayout() {
     var W = sf.cssW, H = sf.cssH;
     if (!W || !H) return null;
     var px = sf.px || 2, ah = sf.artH || Math.ceil(H / px);
-    var gyArt = ah - clamp(Math.round(ah * 0.16), 34, 62);
-    if (gyArt < 120) gyArt = Math.min(ah - 30, 120);
-    var gy = gyArt * px;                               /* 건물이 놓이는 지면선 */
-    var topLimit = 58;                                 /* 상단 OPEN·날짜 칩 아래 여유 */
+    var topEdge = sfTopSafeCss();                      /* 상단 배지 아래 +4 */
+    var botEdge = sfSafeTopCss() - 4;                  /* 하단 배너/버튼 위 +4 여유 (상단 여유와 동일) */
+    if (!isFinite(botEdge) || botEdge <= topEdge + 60) botEdge = Math.max(topEdge + 60, H * 0.70);
+    var avail = botEdge - topEdge;
+    var vMenu = Math.max(4, Math.min(20, avail * 0.032));
+    /* 건물(0.8832 bw) + 상단 간판 돌출(0.1426 bw) = 1.0258 bw */
+    var fitW = (avail - vMenu * 2) / 1.0258;
     var maxW = Math.min(W - 14, 760);
-    var bw = Math.min(maxW, (gy - topLimit) / 1.026);  /* 건물(0.883) + 간판 돌출(0.143) 합 */
-    bw = Math.max(150, bw);
+    var bw = Math.min(maxW, fitW);
+    bw = Math.max(140, bw);
     var bh = bw * SF_IMG.h / SF_IMG.w;
+    var signW = bw * 0.72, signH = signW * 0.22;
+    var blockH = bh - bh * 0.018 + signH;              /* 상단 간판 상단 ~ 건물 바닥 */
+    var center = (topEdge + botEdge) / 2;
+    var gy = center + blockH / 2;                      /* 건물이 놓이는 지면선 */
+    if (gy > botEdge) gy = botEdge;
+    if (gy - blockH < topEdge) gy = topEdge + blockH;
     var bx = (W - bw) / 2;
     var by = gy - bh;
     var win = {
@@ -1202,14 +1298,14 @@
       x: bx + bw * SF_IMG.door.x / SF_IMG.w, y: by + bh * SF_IMG.door.y / SF_IMG.h,
       w: bw * SF_IMG.door.w / SF_IMG.w, h: bh * SF_IMG.door.h / SF_IMG.h
     };
-    var signW = bw * 0.72, signH = signW * 0.22;
     var sign = { x: bx + (bw - signW) / 2, y: by - signH + bh * 0.018, w: signW, h: signH };
-    /* 작은 입간판(A-frame) — 기존 1.95배 크기 유지(건물 폭의 23.4% · 세로 0.667 비율) */
-    var safeBottom = Math.min(sfSafeTopCss() - 4, gy + 8 * px);
+    /* 작은 입간판(A-frame) — 기존 1.95배 크기 유지(건물 폭의 23.4% · 세로 0.667 비율)
+       · 하단(재방문 배너/버튼) 위로 절대 넘지 않음 · 건물 바닥보다 8px 아래(보도)에 살짝 내려섬 */
+    var safeBottom = Math.min(sfSafeTopCss() - 6, gy + 8 * px);
     var afW = bw * 0.234, afH = afW * SF_IMG.frameH / SF_IMG.frameW, leg = afW * 0.085;
     var afX = Math.max(4, bx - bw * 0.022);
     var af = { x: afX, y: safeBottom - leg - afH, w: afW, h: afH, leg: leg, bottom: safeBottom };
-    return { W: W, H: H, px: px, ah: ah, gy: gy, bw: bw, bh: bh, bx: bx, by: by, win: win, door: door, sign: sign, af: af, safeBottom: safeBottom };
+    return { W: W, H: H, px: px, ah: ah, gy: gy, bw: bw, bh: bh, bx: bx, by: by, win: win, door: door, sign: sign, af: af, safeBottom: safeBottom, topEdge: topEdge, botEdge: botEdge, blockH: blockH };
   }
 
   function sfEnsureImages() {
@@ -1235,23 +1331,134 @@
       sfBuildStatic();
     });
   }
-  function sfTintedBuilding(theme) {
+  /* ════════════════════════════════════════════════════════
+     v3.5 · 외관·입간판 테마 팔레트 (HSL 회전 전면 대체 · 영역별 휘도 보존 리컬러)
+     · 어닝(테마 색 × 흰 줄) · 벽돌 벽 · 우드 문/창틀/화분 · 윗 트림 · 바닥 그림자/화분
+     · 초록 잎/흰 꽃 · 창문 투명 홈 · 따뜻한 램프/유리 불빛 · 업로드 사진은 100% 원본 보존
+     ════════════════════════════════════════════════════════ */
+  function sfHexRgb(hex) {
+    var h = String(hex || '').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    return [parseInt(h.slice(0, 2), 16) || 0, parseInt(h.slice(2, 4), 16) || 0, parseInt(h.slice(4, 6), 16) || 0];
+  }
+  function sfRgbToHue(r, g, b, mx, ch) {
+    if (ch <= 0) return 0;
+    var hh;
+    if (mx === r) hh = ((g - b) / ch) % 6;
+    else if (mx === g) hh = (b - r) / ch + 2;
+    else hh = (r - g) / ch + 4;
+    hh *= 60; if (hh < 0) hh += 360;
+    return hh;
+  }
+  function sfRecolorStorefront(img, pal) {
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    var c2 = cv.getContext('2d'); c2.drawImage(img, 0, 0);
+    if (!pal) return cv;
+    var im = c2.getImageData(0, 0, w, h); var d = im.data;
+    var deep = sfHexRgb(pal.deep), brick = sfHexRgb(pal.brick), awning = sfHexRgb(pal.awning),
+        awningL = sfHexRgb(pal.awningL), trim = sfHexRgb(pal.trim), wood = sfHexRgb(pal.wood), shadow = sfHexRgb(pal.shadow);
+    function put(i, c, f) {
+      d[i] = Math.max(0, Math.min(255, Math.round(c[0] * f)));
+      d[i + 1] = Math.max(0, Math.min(255, Math.round(c[1] * f)));
+      d[i + 2] = Math.max(0, Math.min(255, Math.round(c[2] * f)));
+    }
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var i = (y * w + x) * 4;
+        if (d[i + 3] === 0) continue;
+        var r = d[i], g = d[i + 1], b = d[i + 2];
+        var mx = Math.max(r, g, b), mn = Math.min(r, g, b), ch = mx - mn;
+        var lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        var sat = mx > 0 ? ch / mx : 0;
+        var hue = sfRgbToHue(r, g, b, mx, ch);
+        /* 1) 초록 잎·줄기 — 원본 보존 */
+        if (hue >= 58 && hue <= 185 && sat >= 0.10 && mx >= 56) continue;
+        /* 2) 흰 꽃·흰 하이라이트 — 원본 보존 */
+        if (lum >= 235 && sat <= 0.085) continue;
+        /* 3) 따뜻한 램프 불빛·문 유리 — 원본 보존 */
+        if (hue >= 27 && hue <= 57 && lum >= 182 && sat >= 0.08) continue;
+        var warm = (hue <= 46 || hue >= 330);
+        /* 4) 어두운 외곽선 → 테마 딥 톤 (휘도차 보존) */
+        if (lum < 104 && warm && sat >= 0.08) {
+          var fo = lum <= 92 ? Math.max(0.72, lum / 92) : 1 + 0.28 * (lum - 92) / 12;
+          put(i, deep, Math.max(0.72, Math.min(1.24, fo)));
+          continue;
+        }
+        /* 5) 우드 — 문(유리 제외)·창틀·화분 상자 */
+        var inDoor = (x >= 496 && x <= 689 && y >= 200 && y <= 676);
+        var inWin = (x >= 94 && x <= 447 && y >= 204 && y <= 479);
+        var inPlanter = (x >= 84 && x <= 464 && y >= 478 && y <= 537);
+        if (inDoor || inWin || inPlanter) {
+          put(i, wood, Math.max(0.30, Math.min(1.75, lum / 150)));
+          continue;
+        }
+        /* 6) 바닥 그림자·화분(하단 모서리/하단 띠) */
+        if (y >= 545 && (x <= 112 || x >= 640 || y >= 626) && lum >= 130 && lum <= 235 && warm &&
+            (sat <= 0.26 || (sat <= 0.36 && lum <= 200))) {
+          put(i, shadow, Math.max(0.60, Math.min(1.35, lum / 185)));
+          continue;
+        }
+        /* 7) 어닝 밴드 (y < 198) — 윗 트림 / 테마 줄무늬 / 흰 줄 */
+        if (y < 198) {
+          if (y < 64 && sat <= 0.34) { put(i, trim, Math.max(0.60, Math.min(1.20, lum / 226))); continue; }
+          if (hue >= 305 && hue <= 355 && sat >= 0.20) { put(i, awning, Math.max(0.60, Math.min(1.30, lum / 176))); continue; }
+          put(i, awningL, Math.max(0.60, Math.min(1.20, lum / 235.6)));
+          continue;
+        }
+        /* 8) 나머지 = 벽돌 벽 (드로잉 음영 유지) */
+        put(i, brick, Math.max(0.60, Math.min(1.14, lum / 235)));
+      }
+    }
+    c2.putImageData(im, 0, 0);
+    return cv;
+  }
+  /* 입간판 칠판 프레임(sign_frame.png) 테마 팔레트 — 안쪽 칠판=signboardBg · 프레임=signboardBorder · 외곽선=딥 톤 */
+  function sfRecolorFrameCanvas(img, theme) {
+    var art = themeArt(theme);
+    var pal = art.sfPal || { deep: '#5C4246' };
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    var c2 = cv.getContext('2d'); c2.drawImage(img, 0, 0);
+    var im = c2.getImageData(0, 0, w, h); var d = im.data;
+    var deep = sfHexRgb(pal.deep), bg = sfHexRgb(art.signboardBg || '#545058'), border = sfHexRgb(art.signboardBorder || '#E3C8B6');
+    function put(i, c, f) {
+      d[i] = Math.max(0, Math.min(255, Math.round(c[0] * f)));
+      d[i + 1] = Math.max(0, Math.min(255, Math.round(c[1] * f)));
+      d[i + 2] = Math.max(0, Math.min(255, Math.round(c[2] * f)));
+    }
+    for (var i = 0; i < d.length; i += 4) {
+      if (d[i + 3] === 0) continue;
+      var r = d[i], g = d[i + 1], b = d[i + 2];
+      var mx = Math.max(r, g, b), mn = Math.min(r, g, b), ch = mx - mn;
+      var lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      var sat = mx > 0 ? ch / mx : 0;
+      if (lum < 62 && ch <= 24) { /* 외곽선 → 딥 톤 */
+        put(i, deep, Math.max(0.80, Math.min(1.28, 0.80 + 0.45 * lum / 80)));
+      } else if (sat < 0.16 && lum < 112) { /* 칠판 안쪽 → 테마 배경 */
+        put(i, bg, 1);
+      } else { /* 나무 프레임 + 하이라이트 → 테마 테두리 */
+        put(i, border, Math.max(0.80, Math.min(1.14, lum / 218)));
+      }
+    }
+    c2.putImageData(im, 0, 0);
+    return cv;
+  }
+  function sfThemeBuilding(theme) {
     var img = sf.imgs.building; if (!img) return null;
-    var cfg = (ART_THEME[theme] || ART_THEME.strawberry).sf;
-    if (!cfg) return img; /* 기본(딸기) 테마 = 원본 그대로 (변환·캐시 없음) */
+    var art = ART_THEME[theme] || ART_THEME.strawberry;
+    if (!art.sfPal) return img; /* 딸기 밀크(기본) = 원본 그대로 */
     if (!sf._bldCache) sf._bldCache = {};
     if (sf._bldCache[theme]) return sf._bldCache[theme];
-    var out = recolorCanvas(img, cfg);
+    var out = sfRecolorStorefront(img, art.sfPal);
     sf._bldCache = {}; sf._bldCache[theme] = out; /* 모바일 메모리 절약: 최근 테마 1개만 캐시 */
     return out;
   }
-  function sfTintedFrame(theme) {
+  function sfThemeFrame(theme) {
     var img = sf.imgs.frame; if (!img) return null;
-    var cfg = (ART_THEME[theme] || ART_THEME.strawberry).frame;
-    if (!cfg) return img; /* 기본(딸기) 테마 = 원본 그대로 */
     if (!sf._frmCache) sf._frmCache = {};
     if (sf._frmCache[theme]) return sf._frmCache[theme];
-    var out = recolorCanvas(img, cfg);
+    var out = sfRecolorFrameCanvas(img, theme);
     sf._frmCache = {}; sf._frmCache[theme] = out; /* 최근 테마 1개만 캐시 */
     return out;
   }
@@ -1353,7 +1560,7 @@
 
   /* ── 외관 건물 + 간판 + 창문 + 입간판 ── */
   function drawSfBuilding(ctx, L, theme) {
-    var img = sfTintedBuilding(theme);
+    var img = sfThemeBuilding(theme);
     ctx.save();
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     if (img) ctx.drawImage(img, 0, 0, SF_IMG.w, SF_IMG.h, L.bx, L.by, L.bw, L.bh);
@@ -1530,7 +1737,7 @@
     // 판넬 그림자 + 칠판 프레임 파츠 (테마 색으로 은은하게 변환)
     ctx.fillStyle = 'rgba(70,45,55,0.22)';
     rr(ctx, af.x + 2.5, af.y + 3, fw, fh, fw * 0.07); ctx.fill();
-    var fimg = sfTintedFrame(theme);
+    var fimg = sfThemeFrame(theme);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     if (fimg) ctx.drawImage(fimg, 0, 0, SF_IMG.frameW, SF_IMG.frameH, af.x, af.y, fw, fh);
     else {
@@ -1579,12 +1786,16 @@
     var maxBottom = ty0 + tyH;
     ctx.save();
     rr(ctx, cx0 - 1, ty0 - 1, cw + 2, tyH + 2, 3); ctx.clip();
-    ctx.fillStyle = 'rgba(255,255,255,0.20)';
+    /* v3.5 · 문구 색 = 테마 signboardTextColor (칠판 배경과 대비 확보) · 그림자는 배경 밝기에 따라 */
+    var bgRgb = sfHexRgb(th.signboardBg || '#545058');
+    var bgLum = 0.299 * bgRgb[0] + 0.587 * bgRgb[1] + 0.114 * bgRgb[2];
+    var txtShadow = bgLum > 165 ? 'rgba(60,45,50,0.14)' : 'rgba(255,255,255,0.20)';
+    ctx.fillStyle = txtShadow;
     fit.lines.forEach(function (ln, i) {
       var ly = Math.min(sy0 + i * fit.lh, maxBottom - fit.lh / 2);
       ctx.fillText(ln, cx0 + cw / 2 + Math.max(0.6, fit.sz * 0.045), ly + Math.max(0.6, fit.sz * 0.045));
     });
-    ctx.fillStyle = th.signText || '#FFF7F1';
+    ctx.fillStyle = th.signboardTextColor || th.signText || '#FFF7F1';
     fit.lines.forEach(function (ln, i) {
       var ly = Math.min(sy0 + i * fit.lh, maxBottom - fit.lh / 2);
       ctx.fillText(ln, cx0 + cw / 2, ly);
@@ -1761,6 +1972,8 @@
     var av = normalizeAvatar(v.avatar);
     setRevisitBanner(el('entranceRevisit'), v, av);
     updateInviteState();
+    /* v3.5 · 배너 표시 여부에 따라 외관 세로 중앙 재계산 */
+    if (state.screen === 'entrance' && sf.art) sfBuildStatic();
   }
 
   /* v3.3 · 초대장 상단 작은 아이콘 = 기념 티켓 이미지(meta.ticketDesign.img)와 동기화 · 비었을 때만 기본 엠블럼 */
@@ -1777,7 +1990,14 @@
     var m = state.meta;
     var title = m.title || DEFAULT_META.title;
     renderInviteEmblem();
-    setStyledTitle(el('inviteTitle'), title + '에 초대합니다!');
+    /* v3.5 · 다국어: 한국어 외 언어에서는 '에 초대합니다!' 접미어를 번역해 평문으로 (카페 제목은 원문 보존) */
+    var itEl = el('inviteTitle');
+    var i18nNow = window.SaengkaI18N;
+    if (itEl && i18nNow && i18nNow.getLang() !== 'ko') {
+      itEl.textContent = i18nNow.translateString(title + '에 초대합니다!');
+    } else {
+      setStyledTitle(itEl, title + '에 초대합니다!');
+    }
     el('inviteSubtitle').textContent = m.subtitle || '';
     el('inviteWelcome').textContent = m.welcome || '';
     el('inviteDates').textContent = m.dates || '';
@@ -2051,7 +2271,7 @@
 
     ctx.fillStyle = '#8A756E';
     ctx.font = '700 18px ' + SANS;
-    ctx.fillText('입장 티켓', cx, 262);
+    ctx.fillText((window.SaengkaI18N && window.SaengkaI18N.t) ? window.SaengkaI18N.t('입장 티켓') : '입장 티켓', cx, 262);
 
     var seed = (no || 1) * 9301 + 49297;
     function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
@@ -2128,7 +2348,7 @@
     syncBodyLock();
     cafe.keys = {}; cafe.joy.x = 0; cafe.joy.y = 0; cafe.path = []; cafe.pathGoal = null;
     if (name === 'gallery') renderGallery();
-    if (name === 'order') { renderDrinks(); renderHolders(); renderCup(); renderShelf(); renderCookieOption(); }
+    if (name === 'order') { resetOrderPreview(); renderDrinks(); renderHolders(); renderCup(); renderShelf(); renderCookieOption(); updateOrderCta(); renderOrderPreview(); }
     if (name === 'lucky') { renderProbList(); renderDex(); }
     if (name === 'yejeol') { normalizePhotoSelection(); renderBgOptions().then(function () { renderPhotoStage(); }); }
     if (name === 'guestbook') { renderGuestbook(); updateCakeUi(); renderCakeToppers(); }
@@ -2259,9 +2479,12 @@
         '<span class="drink-name">' + esc(d.name) + '</span>' +
         '<span class="drink-price">₩' + d.price.toLocaleString() + '</span>';
       b.addEventListener('click', function () {
-        state.order.drink = d.id;
+        /* v3.5 · 선택된 음료를 다시 누르면 해제 — 쿠키만 단독 주문 가능 */
+        state.order.drink = (state.order.drink === d.id) ? null : d.id;
         renderDrinks();
         renderCup();
+        renderCookieOption();
+        renderOrderPreview();
       });
       grid.appendChild(b);
     });
@@ -2301,7 +2524,7 @@
   function renderCup() {
     var cup = el('cupPreview');
     if (!cup) return;
-    cup.dataset.drink = state.order.drink;
+    cup.dataset.drink = state.order.drink || '';
     var holder = currentHolder();
     el('cupSleeve').style.backgroundImage = 'url("' + assetUrl(holder.img) + '")';
   }
@@ -2316,31 +2539,109 @@
     paintCookieCanvas(el('cookieOptCanvas'), state.meta && state.meta.cookieImg, 0);
     var chip = document.querySelector('#orderModal .zone-head-right .count-chip');
     if (chip) chip.textContent = '전프레 ' + perksList().length + '종';
+    updateOrderCta();
+    renderOrderPreview();
+  }
+
+  /* ── v3.5 · 주문 미리보기 — 쿠키만 선택 시 큰 쿠키 · 클릭할 때마다 한 모금/한 입씩 감소(0이면 클릭해 복원) ── */
+  var orderPreview = { drink: 100, cookie: 100 };
+  function resetOrderPreview() { orderPreview.drink = 100; orderPreview.cookie = 100; }
+  function updateOrderCta() {
+    var hasDrink = !!state.order.drink;
+    var hasCookie = state.order.cookie !== false;
+    var none = !hasDrink && !hasCookie;
+    var btn = el('orderBtn');
+    if (btn) {
+      btn.disabled = none;
+      btn.textContent = none ? '음료 또는 쿠키를 선택해 주세요' : (hasDrink ? '주문하고 특전 받기 ☕' : '주문하고 특전 받기 🍪');
+    }
+    var hint = el('orderHint');
+    if (hint) hint.classList.toggle('hidden', !none);
+  }
+  function renderOrderPreview(tapped) {
+    var stage = el('cupStage');
+    if (!stage) return;
+    var hasDrink = !!state.order.drink;
+    var hasCookie = state.order.cookie !== false;
+    stage.classList.toggle('only-drink', hasDrink && !hasCookie);
+    stage.classList.toggle('only-cookie', !hasDrink && hasCookie);
+    stage.classList.toggle('both', hasDrink && hasCookie);
+    stage.classList.toggle('empty-sel', !hasDrink && !hasCookie);
+    var dBtn = el('cupPreviewBtn'), cBtn = el('cookiePreviewBtn');
+    if (dBtn) dBtn.classList.toggle('hidden', !hasDrink);
+    if (cBtn) cBtn.classList.toggle('hidden', !hasCookie);
+    if (hasDrink) {
+      var cup = el('cupPreview');
+      var lv = clamp(orderPreview.drink, 0, 100);
+      if (cup) {
+        cup.dataset.drink = state.order.drink;
+        cup.dataset.level = String(lv);
+        cup.classList.toggle('empty', lv <= 0);
+        var holder = currentHolder();
+        var sl = el('cupSleeve'); if (sl) sl.style.backgroundImage = 'url("' + assetUrl(holder.img) + '")';
+        var dl = el('cupDrinkLiquid');
+        if (dl) dl.style.top = (18 + 146 * (1 - lv / 100)) + 'px';
+      }
+      var tag = el('cupPreviewTag');
+      if (tag) tag.textContent = lv > 0 ? ('한 모금 · ' + lv + '%') : '다 마셨어요! 클릭해 복원 ↻';
+    }
+    if (hasCookie) {
+      var cLv = clamp(orderPreview.cookie, 0, 100);
+      var bites = Math.round((100 - cLv) / 25);
+      paintCookieCanvas(el('cookiePreviewCanvas'), state.meta && state.meta.cookieImg, bites);
+      var ctag = el('cookiePreviewTag');
+      if (ctag) ctag.textContent = cLv > 0 ? ('한 입 · ' + cLv + '%') : '다 먹었어요! 클릭해 복원 ↻';
+      if (cBtn) cBtn.classList.toggle('empty', cLv <= 0);
+    }
+    if (tapped) {
+      var target = tapped === 'cookie' ? cBtn : dBtn;
+      if (target) { target.classList.remove('tapped'); void target.offsetWidth; target.classList.add('tapped'); }
+    }
+  }
+  function onPreviewDrinkTap() {
+    if (!state.order.drink) return;
+    if (orderPreview.drink <= 0) orderPreview.drink = 100;
+    else orderPreview.drink = Math.max(0, orderPreview.drink - 25);
+    renderOrderPreview('drink');
+  }
+  function onPreviewCookieTap() {
+    if (state.order.cookie === false) return;
+    if (orderPreview.cookie <= 0) orderPreview.cookie = 100;
+    else orderPreview.cookie = Math.max(0, orderPreview.cookie - 25);
+    renderOrderPreview('cookie');
   }
 
   function placeOrder() {
-    var drink = DRINKS.filter(function (d) { return d.id === state.order.drink; })[0] || DRINKS[1];
-    var holder = currentHolder();
+    /* v3.5 · 음료 없이 쿠키만 단독 주문 가능 (둘 다 해제 시에만 주문 불가) */
+    var hasDrink = !!state.order.drink;
     var withCookie = state.order.cookie !== false;
+    if (!hasDrink && !withCookie) {
+      toast('음료 또는 하트 쿠키 중 하나 이상 선택해 주세요 ♡');
+      updateOrderCta();
+      return;
+    }
+    var drink = hasDrink ? (DRINKS.filter(function (d) { return d.id === state.order.drink; })[0] || DRINKS[1]) : null;
+    var holder = currentHolder();
     var now = Date.now();
-    var order = { id: 'o-' + now, drink: drink.id, holder: holder.id, cookie: withCookie, at: now };
+    var order = { id: 'o-' + now, drink: drink ? drink.id : null, holder: hasDrink ? holder.id : null, cookie: withCookie, at: now };
     state.visitor.orders = (state.visitor.orders || []).concat([order]).slice(-30);
-    state.visitor.consumption = { orderId: order.id, drink: 100, cookie: withCookie ? 100 : 0 };
+    state.visitor.consumption = { orderId: order.id, drink: hasDrink ? 100 : 0, cookie: withCookie ? 100 : 0 };
     saveVisitor().catch(function (e) { console.warn(e); });
 
     var cup = el('cupPreview');
-    cup.classList.remove('served');
-    void cup.offsetWidth;
-    cup.classList.add('served');
+    if (cup && hasDrink) { cup.classList.remove('served'); void cup.offsetWidth; cup.classList.add('served'); }
+    resetOrderPreview();
+    renderOrderPreview(withCookie && !hasDrink ? 'cookie' : (hasDrink ? 'drink' : ''));
 
     renderPerkTray(drink, holder);
     renderShelf();
-    cafe.pendingDrinkBubble = true;
+    cafe.pendingDrinkBubble = hasDrink;
     updateCafeHeader();
     renderSnackDock();
     var cc = el('cafeCanvas');
-    if (cc) cc.dataset.holdingDrink = drink.id;
-    toast(drink.name + (withCookie ? ' + 하트 쿠키' : '') + ' 주문 완료! 전프레 ' + perksList().length + '종을 받았어요 ♡');
+    if (cc) cc.dataset.holdingDrink = hasDrink ? drink.id : '';
+    var orderName = (drink ? drink.name : '') + (drink && withCookie ? ' + ' : '') + (withCookie ? '하트 쿠키' : '');
+    toast(orderName + ' 주문 완료! 전프레 ' + perksList().length + '종을 받았어요 ♡');
   }
 
   function renderPerkTray(drink, holder) {
@@ -3592,6 +3893,8 @@
             paintCookieCanvas(el('cookieOptCanvas'), imgSrc, 0);
             paintCookieCanvas(el('cookieAdminPreview'), imgSrc, 0);
             renderSnackDock();
+            var cb = el('cookiePreviewBtn');
+            if (cb && !cb.classList.contains('hidden')) renderOrderPreview();
           }
         }).catch(function () {});
       }
@@ -5416,7 +5719,7 @@
     if (!last) { cons.orderId = null; return cons; }
     if (last.id !== cons.orderId) {
       cons.orderId = last.id;
-      cons.drink = 100;
+      cons.drink = last.drink ? 100 : 0;
       cons.cookie = last.cookie ? 100 : 0;
     }
     return cons;
@@ -5450,17 +5753,22 @@
     var dock = el('snackDock');
     if (!dock) return;
     var last = lastOrder();
-    if (!last) { dock.classList.add('hidden'); return; }
+    if (!last || (!last.drink && !last.cookie)) { dock.classList.add('hidden'); return; }
     var cons = syncConsumption();
     dock.classList.remove('hidden');
     var dBtn = el('snackDrinkBtn'), dLiq = el('snackDrinkLiquid'), dLabel = el('snackDrinkLabel'), dPct = el('snackDrinkPct');
-    var lv = clamp(cons.drink, 0, 100);
-    dBtn.dataset.drink = last.drink || '';
-    dBtn.dataset.level = String(lv);
-    dBtn.classList.toggle('empty', lv <= 0);
-    if (dLiq) dLiq.style.height = lv + '%';
-    if (dLabel) dLabel.textContent = lv > 0 ? snackDrinkName(last.drink) : '다 마셨어요!';
-    if (dPct) dPct.textContent = lv > 0 ? lv + '%' : '다시 주문 ↻';
+    var hasDrink = !!last.drink;
+    /* v3.5 · 주문에 포함된 것만 도크에 표시 (쿠키만 주문 = 쿠키 도크만 / 음료만 = 음료만) */
+    dBtn.classList.toggle('hidden', !hasDrink);
+    if (hasDrink) {
+      var lv = clamp(cons.drink, 0, 100);
+      dBtn.dataset.drink = last.drink || '';
+      dBtn.dataset.level = String(lv);
+      dBtn.classList.toggle('empty', lv <= 0);
+      if (dLiq) dLiq.style.height = lv + '%';
+      if (dLabel) dLabel.textContent = lv > 0 ? snackDrinkName(last.drink) : '다 마셨어요!';
+      if (dPct) dPct.textContent = lv > 0 ? lv + '%' : '다시 주문 ↻';
+    }
     var cBtn = el('snackCookieBtn');
     var hasCookie = !!last.cookie;
     if (cBtn) {
@@ -5479,7 +5787,7 @@
   }
   function onSnackDrink() {
     var last = lastOrder();
-    if (!last) return;
+    if (!last || !last.drink) return;
     var cons = syncConsumption();
     if (cons.drink <= 0) { openZoneModal('order'); return; }
     cons.drink = Math.max(0, cons.drink - 25);
@@ -5964,8 +6272,14 @@
     { name: 'photo_zone',    x: 1304, y: 982,  w: 252, h: 258 },
     { name: 'cake',          x: 138,  y: 1058, w: 220, h: 203 },
     { name: 'guest_board',   x: 394,  y: 1078, w: 190, h: 166 },
-    { name: 'balloon_a',     x: 42,   y: 1082, w: 84,  h: 154 },
-    { name: 'balloon_b',     x: 596,  y: 1100, w: 78,  h: 156 },
+    /* v3.5 · 풍선 스탠드 7개 — 케이크 왼쪽 통로를 완전히 뚫고, 벽면/코너/포토존 옆 등 동선을 막지 않는 곳에 배치 */
+    { name: 'balloon_a',     x: 552,  y: 262,  w: 80,  h: 146 },
+    { name: 'balloon_b',     x: 1176, y: 256,  w: 74,  h: 148 },
+    { name: 'balloon_b',     x: 1226, y: 1004, w: 72,  h: 144 },
+    { name: 'balloon_a',     x: 1478, y: 1440, w: 76,  h: 139 },
+    { name: 'balloon_a',     x: 104,  y: 1636, w: 74,  h: 135 },
+    { name: 'balloon_b',     x: 652,  y: 1646, w: 68,  h: 136 },
+    { name: 'balloon_b',     x: 1416, y: 1580, w: 70,  h: 140 },
     { name: 'plant_a',       x: 22,   y: 1700, w: 66,  h: 108 },
     { name: 'plant_a',       x: 18,   y: 690,  w: 58,  h: 95 },
     { name: 'plant_b',       x: 1516, y: 1716, w: 58,  h: 80 },
@@ -6008,6 +6322,12 @@
   function partImage(name, theme) {
     var img = cafe.images['part_' + name];
     if (!img) return null;
+    /* v3.5 · 안내 칠판(sign_frame.png)은 외관 입간판과 같은 테마 팔레트로 (칠판Bg/테두리/딥톤) */
+    if (name === 'sign_frame') {
+      if (!cafe._chalkTint) cafe._chalkTint = {};
+      if (!cafe._chalkTint[theme]) cafe._chalkTint[theme] = sfRecolorFrameCanvas(img, theme);
+      return cafe._chalkTint[theme];
+    }
     var art = ART_THEME[theme] || ART_THEME.strawberry;
     if (!art.parts) return img;
     if (!cafe._partTint) cafe._partTint = {};
@@ -6144,13 +6464,17 @@
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     var sz = Math.max(9, Math.round(iw * 0.235));
+    var chalkTxt = art.signboardTextColor || '#FFF7F1';
+    var cRgb = sfHexRgb(chalkTxt), cBg = sfHexRgb(art.signboardBg || '#545058');
+    var cBgLum = 0.299 * cBg[0] + 0.587 * cBg[1] + 0.114 * cBg[2];
+    var cA = cBgLum > 165 ? '0.86' : '0.92';
     ctx.font = '800 ' + sz + 'px ' + PIXF;
-    ctx.fillStyle = 'rgba(255,247,241,0.92)';
+    ctx.fillStyle = 'rgba(' + cRgb[0] + ',' + cRgb[1] + ',' + cRgb[2] + ',' + cA + ')';
     ctx.fillText('HAPPY', ix + iw / 2, iy + ih * 0.31);
     ctx.fillText('DAY', ix + iw / 2, iy + ih * 0.49);
-    ctx.fillStyle = art.signLine || '#F6A8C0';
+    ctx.fillStyle = cBgLum > 165 ? (art.signLine || '#F6A8C0') : (art.signboardBorder || art.signLine || '#F6A8C0');
     heartPath(ctx, ix + iw / 2, iy + ih * 0.67, sz * 0.42); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,247,241,0.5)'; ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(' + cRgb[0] + ',' + cRgb[1] + ',' + cRgb[2] + ',0.5)'; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.moveTo(ix + iw * 0.2, iy + ih * 0.80); ctx.lineTo(ix + iw * 0.8, iy + ih * 0.80); ctx.stroke();
     ctx.restore();
   }
@@ -7548,7 +7872,15 @@
     el('reissueTicketBtn').addEventListener('click', showTicketForm);
 
     // 상단 플로팅 아이콘
-    el('themeCycleBtn').addEventListener('click', cycleTheme);
+    el('themeCycleBtn').addEventListener('click', function () { toggleThemePop(el('themeCycleBtn')); });
+    if (el('sfThemeBtn')) el('sfThemeBtn').addEventListener('click', function () { toggleThemePop(el('sfThemeBtn')); });
+    /* v3.5 · 테마 팝업 — 바깥 영역 탭/클릭 시 닫힘 */
+    document.addEventListener('pointerdown', function (e) {
+      if (!themePopOpen) return;
+      var t = e.target;
+      if (t && t.closest && (t.closest('#themePop') || t.closest('#themeCycleBtn') || t.closest('#sfThemeBtn'))) return;
+      closeThemePop();
+    }, true);
     el('adminBtn').addEventListener('click', openAdmin);
 
     // 구역 모달
@@ -7575,6 +7907,7 @@
 
     // 키보드 ESC
     document.addEventListener('keydown', function (e) {
+      if (themePopOpen && e.key === 'Escape') { closeThemePop(); e.preventDefault(); return; }
       if (!el('lightbox').classList.contains('hidden')) {
         if (e.key === 'Escape') { closeLightbox(); e.preventDefault(); }
         else if (e.key === 'ArrowLeft') { stepLightbox(-1); e.preventDefault(); }
@@ -7595,7 +7928,11 @@
     el('cookieOptBtn').addEventListener('click', function () {
       state.order.cookie = state.order.cookie === false;
       renderCookieOption();
+      renderOrderPreview();
     });
+    /* v3.5 · 주문 미리보기 — 음료 한 모금 / 쿠키 한 입 */
+    if (el('cupPreviewBtn')) el('cupPreviewBtn').addEventListener('click', onPreviewDrinkTap);
+    if (el('cookiePreviewBtn')) el('cookiePreviewBtn').addEventListener('click', onPreviewCookieTap);
 
     // v3.2 · 카페 음료 · 쿠키 도크 (한 모금 / 한 입)
     el('snackDrinkBtn').addEventListener('click', onSnackDrink);
@@ -7710,7 +8047,21 @@
     var resetBtn = el('resetAllBtn');
     if (resetBtn) resetBtn.addEventListener('click', onResetAllClick);
 
+    /* v3.5 · 다국어 전환 시 동적 UI(초대장·외관 배너·주문 미리보기·구역 라벨 등) 재렌더 */
+    window.addEventListener('saengka:langchange', function () {
+      renderEntrance();
+      renderInvite();
+      renderDrinks(); renderHolders(); renderShelf();
+      renderProbList(); renderDex();
+      updateTicketModalLabels();
+      renderCookieOption(); updateOrderCta(); renderOrderPreview();
+      updateCakeUi(); updateUsage();
+      if (state.screen === 'cafe' && state.entered) { cafe._uiKey = ''; cafeSyncZoneUi(); }
+      if (themePopOpen) renderThemePopList();
+    });
+
     window.addEventListener('resize', function () {
+      if (themePopOpen) closeThemePop();
       if (state.screen === 'entrance') { sfEnsureSize(); sfBuildStatic(); }
       if (state.tab === 'yejeol' && state.screen === 'cafe') applyPhotoTransform();
     });
@@ -7855,7 +8206,11 @@
         notifySignboardText: function () { if (sf.layout) drawStorefront(performance.now()); },
         THEMES: THEMES, ART_THEME: ART_THEME, SF_IMG: SF_IMG,
         sfLayout: sfLayout, themeBgCanvas: themeBgCanvas, partImage: partImage,
-        sfTintedBuilding: sfTintedBuilding, sfTintedFrame: sfTintedFrame, sfFitSignText: sfFitSignText
+        sfTintedBuilding: sfThemeBuilding, sfTintedFrame: sfThemeFrame, sfFitSignText: sfFitSignText,
+        sfRecolorStorefront: sfRecolorStorefront, sfRecolorFrameCanvas: sfRecolorFrameCanvas,
+        sfThemeBuilding: sfThemeBuilding, sfThemeFrame: sfThemeFrame,
+        orderPreview: orderPreview, renderOrderPreview: renderOrderPreview, updateOrderCta: updateOrderCta,
+        toggleThemePop: toggleThemePop, closeThemePop: closeThemePop, THEME_LABELS: THEME_LABELS
       };
     } catch (err) {
       console.error('[saengka] 초기화 실패', err);

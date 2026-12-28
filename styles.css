@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 현우 ♡ 나기 온라인 기념 카페 — styles.css  (v3.4 · 손그림 외관·파츠 + 테마 연동 색상)
+   🎂 현우 ♡ 나기 온라인 기념 카페 — styles.css  (v3.5 · 외관 정중앙 · 테마/언어 팝업 · 주문 미리보기 · 다국어)
    모바일 퍼스트(390px) · 풀스크린 카페 · 3종 테마 · Galmuri 픽셀 폰트
    ════════════════════════════════════════════════════════════ */
 
@@ -502,7 +502,8 @@ p { margin: 0; }
 .cafe { position: fixed; inset: 0; overflow: hidden; background: #2b2320; z-index: 10; }
 #cafeCanvas {
   position: absolute; inset: 0; width: 100%; height: 100%; display: block;
-  image-rendering: pixelated; image-rendering: crisp-edges;
+  /* v3.5 · 손그림 파츠(14종)가 픽셀 계단 없이 부드럽게 보이도록 auto (도트 배경은 캔버스 내부에서 NEAREST 유지) */
+  image-rendering: auto;
   touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none;
 }
 .hud-top {
@@ -761,7 +762,7 @@ p { margin: 0; }
   overflow: hidden; z-index: 1;
   background: linear-gradient(90deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .62));
 }
-.cup-drink { position: absolute; left: 0; right: 0; top: 18px; bottom: 0; transition: background .3s ease; }
+.cup-drink { position: absolute; left: 0; right: 0; top: 18px; bottom: 0; transition: background .3s ease, top .28s cubic-bezier(.3, 1.3, .5, 1); }
 .cup[data-drink="americano"] .cup-drink { background: linear-gradient(180deg, #9B6A4E 0%, #5B3828 55%, #3B241A 100%); }
 .cup[data-drink="strawberry"] .cup-drink { background: linear-gradient(180deg, #FFDDE6 0%, #F7A9C0 60%, #EE8FAC 100%); }
 .cup[data-drink="bluelemon"] .cup-drink { background: linear-gradient(180deg, #E7F4FF 0%, #B4D3F2 60%, #90BCEB 100%); }
@@ -1537,3 +1538,89 @@ canvas.goods-thumb { image-rendering: auto; }
   font-family: var(--font-pix); font-size: 12px; font-weight: 800;
   color: var(--pink-deep); letter-spacing: .6px; font-variant-numeric: tabular-nums;
 }
+
+/* ════════════════════════════════════════════
+   v3.5 · 외관 🎨 테마 버튼 · 테마 목록 팝업 · 주문 미리보기(쿠키 단독·한입/한모금)
+   ════════════════════════════════════════════ */
+.sf-theme-btn {
+  position: absolute; top: calc(6px + env(safe-area-inset-top)); right: 52px; z-index: 6;
+  width: 36px; height: 36px; font-size: 16px; padding: 0; line-height: 1;
+  border: 2.5px solid var(--pix-out); box-shadow: 2px 2px 0 var(--pix-out);
+  background: rgba(255, 246, 234, 0.94); color: var(--ink);
+  display: grid; place-items: center; cursor: pointer; touch-action: manipulation;
+}
+.sf-lang-btn {
+  position: absolute; top: calc(6px + env(safe-area-inset-top)); right: 10px; z-index: 6;
+  width: 36px; height: 36px; font-size: 16px; padding: 0; line-height: 1;
+  border: 2.5px solid var(--pix-out); box-shadow: 2px 2px 0 var(--pix-out);
+  background: rgba(255, 246, 234, 0.94); color: var(--ink);
+  display: grid; place-items: center; cursor: pointer; touch-action: manipulation;
+}
+.sf-theme-btn:active, .sf-lang-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+@media (max-width: 560px) {
+  .sf-top { padding: 0 94px 0 6px; }
+}
+@media (max-width: 360px) {
+  .sf-open, .sf-dates { font-size: 9px; padding: 4px 6px; letter-spacing: .2px; }
+  .sf-top { gap: 4px; padding: 0 42px 0 4px; }
+  .sf-lang-btn { width: 32px; height: 32px; top: calc(7px + env(safe-area-inset-top)); right: 6px; font-size: 14px; }
+  .sf-theme-btn { width: 32px; height: 32px; top: calc(46px + env(safe-area-inset-top)); right: 6px; font-size: 14px; }
+}
+.lang-badge {
+  width: 22px; height: 22px; flex: none; display: grid; place-items: center;
+  border: 1.5px solid var(--pix-out); background: var(--bg-2);
+  font-family: var(--font-pix9); font-size: 11px; font-weight: 800; color: var(--ink);
+}
+.theme-pop {
+  position: fixed; z-index: 90; padding: 8px;
+  background: var(--card, #FFF9F4); border: 2.5px solid var(--pix-out);
+  box-shadow: 4px 4px 0 var(--pix-out);
+  color: var(--ink); font-family: var(--font-pix9);
+}
+.theme-pop.hidden { display: none; }
+.theme-pop-title { margin: 0 0 6px; font-family: var(--font-pix9); font-size: 10px; font-weight: 800; color: var(--pink-deep); letter-spacing: .3px; }
+.theme-pop-list { display: flex; flex-direction: column; gap: 5px; }
+.theme-pop-item {
+  appearance: none; display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 7px 8px; text-align: left; cursor: pointer; font-family: var(--font-pix9); font-size: 11.5px; font-weight: 800;
+  color: var(--ink); background: var(--bg); border: 2px solid var(--pix-out); box-shadow: 2px 2px 0 rgba(74, 53, 56, .3);
+  touch-action: manipulation;
+}
+.theme-pop-item.active { background: var(--accent-soft); box-shadow: 3px 3px 0 var(--pink-deep); transform: translate(-1px, -1px); }
+.theme-pop-item:active { transform: translate(1px, 1px); box-shadow: none; }
+.theme-swatch { width: 22px; height: 22px; flex: none; border: 1.5px solid var(--pix-out); display: block; }
+.theme-pop-name { flex: 1; min-width: 0; white-space: nowrap; }
+.theme-pop-check { width: 16px; text-align: center; color: var(--pink-deep); font-size: 12px; font-weight: 900; }
+
+.cup-stage .preview-row { display: flex; align-items: flex-end; justify-content: center; gap: 8px; width: 100%; padding: 0 8px; }
+.cup-preview-btn, .cookie-preview-btn {
+  appearance: none; background: transparent; border: 0; padding: 0; margin: 0; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
+  font-family: var(--font-pix9); color: var(--ink); touch-action: manipulation; position: relative;
+}
+.cup-preview-btn.hidden, .cookie-preview-btn.hidden { display: none; }
+.preview-tag {
+  font-family: var(--font-pix9); font-size: 9px; font-weight: 800; color: var(--ink); background: var(--card);
+  border: 1.5px solid var(--pix-out); box-shadow: 1.5px 1.5px 0 var(--pix-out);
+  padding: 2px 7px; white-space: nowrap; line-height: 1.3; transition: background .15s;
+}
+.cookie-preview-btn canvas {
+  display: block; width: 128px; height: 128px;
+  filter: drop-shadow(0 5px 5px rgba(61, 46, 42, .16));
+  transition: transform .14s ease;
+}
+.cup-stage.only-cookie .cookie-preview-btn canvas { width: 186px; height: 186px; }
+.cup-stage.only-cookie .cookie-preview-btn .preview-tag { font-size: 10px; }
+.cup-stage.both .cup { transform: scale(.80); transform-origin: 50% 100%; margin: 0 -17px; }
+@media (max-width: 360px) {
+  .cup-stage.both .cookie-preview-btn canvas { width: 104px; height: 104px; }
+  .cup-stage.only-cookie .cookie-preview-btn canvas { width: 168px; height: 168px; }
+}
+.cup-preview-btn.tapped .cup { animation: previewSip .34s ease; }
+.cookie-preview-btn.tapped canvas { animation: previewBite .34s ease; }
+@keyframes previewSip { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-6px) scale(.95) rotate(-2deg); } 100% { transform: translateY(0) scale(1); } }
+@keyframes previewBite { 0% { transform: scale(1) rotate(0); } 35% { transform: scale(.93) rotate(-5deg); } 100% { transform: scale(1) rotate(0); } }
+.cup-preview-btn.tapped .preview-tag, .cookie-preview-btn.tapped .preview-tag { background: var(--accent-soft); }
+.cup-stage.empty-sel .preview-row::after { content: '음료 또는 쿠키를 선택해 주세요 ♡'; font-family: var(--font-pix9); font-size: 11px; font-weight: 800; color: var(--ink-soft); padding: 20px; text-align: center; }
+.order-hint { margin: 0 0 8px; text-align: center; font-family: var(--font-pix9); font-size: 10.5px; font-weight: 800; color: var(--pink-deep); }
+.order-hint.hidden { display: none; }

@@ -1,16 +1,17 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 현우 ♡ 나기 온라인 기념 카페 — sw.js (오프라인 PWA) v3.4
+   🎂 현우 ♡ 나기 온라인 기념 카페 — sw.js (오프라인 PWA) v3.5
    · 모든 경로는 상대 경로('./') — GitHub Pages 서브경로(/saengka-online/)에서도 안전
    · 정적 파일은 cache-first, 내비게이션은 network-first + 캐시 폴백
-   · v3.4: 사용자 손그림 외관·파츠 13종·칠판 입간판 프레임 · 타일 베이킹 배경(1600×1840) · 테마 연동 색상(민트/스카이/라벤더 추가) · 입간판 문구 편집(meta.signboardText)
+   · v3.5: 외관 모바일 세로 중앙 정렬 · 입간판 테마 연동(칠판Bg/테두리/문구) · 풍선 7개 재배치(케이크 옆 통로 뚫음) · 주문 쿠키 단독+큰 미리보기 한입/한모금 · 🎨 테마 목록 팝업(외관에도 추가) · 🌐 다국어(한/영/일/중, i18n.js) · 외관 테마 팔레트 리컬러 · 손그림 외곽선 코코아 보정
    ════════════════════════════════════════════════════════════ */
-var CACHE_VERSION = 'saengka-v7';
+var CACHE_VERSION = 'saengka-v8';
 var CACHE_NAME = 'saengka-online-' + CACHE_VERSION;
 
 var CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './i18n.js',
   './app.js',
   './db.js',
   './manifest.json',
