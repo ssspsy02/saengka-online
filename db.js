@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 현우 ♡ 나기 온라인 기념 카페 — db.js
+   🎂 온라인 기념 카페 — db.js (v5.0)
    IndexedDB 저장소 + storageAdapter 추상화
 
    ▸ app.js 는 오직 `SaengkaDB.init()` 이 돌려주는 어댑터의 메서드만 사용합니다.
@@ -245,7 +245,7 @@
      ───────────────────────────────────────────── */
   function validateBackup(data) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('백업 파일 형식이 아니에요.');
-    if (data.app !== 'saengka-online') throw new Error('현우♡나기 생카 백업 파일이 아니에요.');
+    if (data.app !== 'saengka-online') throw new Error('온라인 생카 백업 파일이 아니에요.');
     if (!data.meta || typeof data.meta !== 'object') throw new Error('생카 기본 정보가 없어요.');
     if (!Array.isArray(data.gallery)) throw new Error('전시 사진 목록이 없어요.');
     if (!Array.isArray(data.guestbook)) throw new Error('방명록 목록이 없어요.');

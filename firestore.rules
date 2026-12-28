@@ -1,0 +1,98 @@
+rules_version = '2';
+
+/* ==========================================================================
+   Firestore 보안 규칙 — 마이룸(기존 rooms/) + 온라인 생카(saengka/) 통합본 (v5.0)
+   --------------------------------------------------------------------------
+   Firebase 콘솔 → 프로젝트 ssss-50278 → Firestore Database → 규칙(Rules) 탭에
+   이 파일 전체를 그대로 붙여넣고 [게시(Publish)] 를 누르면 돼요.
+
+   · 위쪽 `rooms/{roomCode}` 규칙은 마이룸(함께 키우기)의 기존 규칙을
+     100% 그대로 보존한 것이에요. (한 글자도 바꾸지 않았습니다)
+   · 아래쪽 `saengka/{cafeCode}` 규칙이 온라인 생카 v5.0 의 실시간 온라인용이에요.
+     - 문서 경로: saengka/{방코드}  (방 코드 형식 XXXX-XXXX, 예: SK4A-9B2C)
+     - 큰 이미지: saengka/{방코드}/assets/{이미지키} 서브컬렉션
+     - 마이룸의 rooms/ 데이터와는 경로가 완전히 분리되어 절대 충돌하지 않아요.
+   · 로그인은 '익명(Anonymous)' 만 써요. 방 코드를 아는(그리고 익명 로그인이 된)
+     사람만 그 방 문서 하나를 읽고 쓸 수 있어요.
+   · 방 전체 목록 조회(collection / query)는 막아 두었어요.
+   · 방 삭제(delete)와 이미지 삭제(delete)는 막아 두었어요.
+   ========================================================================== */
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* ────────────────────────────────────────────────────────────────
+       마이룸 — 함께 키우기 (기존 규칙 100% 그대로 보존)
+       ──────────────────────────────────────────────────────────────── */
+
+    /* 방 하나 — 문서 ID 가 방 코드 (예: K7M2-P9Q4) */
+    match /rooms/{roomCode} {
+      /* 방 코드를 아는 로그인 사용자만: 문서 하나 읽기 OK, 목록 훑기 X */
+      allow get: if request.auth != null && roomCode.matches('^[A-Z0-9]{4}-[A-Z0-9]{4}$');
+      allow list: if false;
+
+      /* 방 만들기: 로그인한 사람이 자기 uid 를 updatedBy 로 남길 때만 */
+      allow create: if request.auth != null
+                    && roomCode.matches('^[A-Z0-9]{4}-[A-Z0-9]{4}$')
+                    && request.resource.data.keys is map
+                    && request.resource.data.updatedBy == request.auth.uid;
+
+      /* 방 고치기(값·멤버): 로그인한 사람이면 가능 (방 코드를 아는 사람만 닿을 수 있음) */
+      allow update: if request.auth != null
+                    && request.resource.data.keys is map
+                    && request.resource.data.updatedBy is string;
+
+      allow delete: if false;
+
+      /* 큰 이미지(옷장·방·아이콘·배경 등 data URL) — 방별 서브컬렉션 */
+      match /assets/{assetKey} {
+        allow get, list: if request.auth != null;
+        allow create, update: if request.auth != null
+                              && request.resource.data.by == request.auth.uid;
+        allow delete: if false;
+      }
+    }
+
+    /* ────────────────────────────────────────────────────────────────
+       온라인 생카 v5.0 — 실시간 온라인 (새 경로 saengka/{cafeCode})
+       ──────────────────────────────────────────────────────────────── */
+
+    /* 온라인 카페 방 하나 — 문서 ID 가 방 코드 (예: SK4A-9B2C) */
+    match /saengka/{cafeCode} {
+      /* 방 코드를 아는 로그인 사용자만: 문서 하나 읽기 OK, 목록 훑기 X */
+      allow get: if request.auth != null && cafeCode.matches('^[A-Z0-9]{4}-[A-Z0-9]{4}$');
+      allow list: if false;
+
+      /* 방 만들기: 로그인한 사람이 kind='saengka' · keys 맵 · 자기 uid 를 updatedBy 로 남길 때만 */
+      allow create: if request.auth != null
+                    && cafeCode.matches('^[A-Z0-9]{4}-[A-Z0-9]{4}$')
+                    && request.resource.data.kind == 'saengka'
+                    && request.resource.data.keys is map
+                    && request.resource.data.updatedBy == request.auth.uid;
+
+      /* 방 고치기(설정·방명록·토퍼·접속자 presence): 로그인한 사람이 자기 uid 를 updatedBy 로 남길 때만 */
+      allow update: if request.auth != null
+                    && cafeCode.matches('^[A-Z0-9]{4}-[A-Z0-9]{4}$')
+                    && request.resource.data.kind == 'saengka'
+                    && request.resource.data.keys is map
+                    && request.resource.data.updatedBy == request.auth.uid;
+
+      allow delete: if false;
+
+      /* 큰 이미지(캐릭터·등신대·굿즈·전프레·토퍼·배경·티켓 등 data URL) — 방별 서브컬렉션 (950KB 안전선) */
+      match /assets/{assetKey} {
+        allow get, list: if request.auth != null;
+        allow create, update: if request.auth != null
+                              && request.resource.data.k == assetKey
+                              && request.resource.data.v is string
+                              && request.resource.data.by == request.auth.uid;
+        allow delete: if false;
+      }
+    }
+
+    /* 그 밖의 모든 경로는 모두 차단 */
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

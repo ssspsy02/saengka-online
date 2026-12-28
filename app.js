@@ -1,9 +1,11 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 현우 ♡ 나기 온라인 기념 카페 — app.js  (v3.8 · 피포야 32종 단일 아바타 · 케이크/테이블 자리 스왑 · 등신대 기념샷 드래그·크기 편집기)
+   🎂 온라인 기념 카페 — app.js  (v5.0 · 공개 클린 템플릿 · 저장 방지 · 무료 Firebase 실시간 온라인 · 최대 5명 단체샷)
    순수 바닐라 JS · 외부 라이브러리 0 · 무료 0원
-   · 카페 외관(도트) → SSR 화이트 플래시 → 초대장 → 캐릭터 아바타(v3.8 · 피포야 고양이·곰 32종 단일)
-   · 풀스크린 + 카메라 추적 대형 카페 맵 (1600×1120 = 도트 400×280 @4x)
-   · 현우·나기 NPC · 등신대 · 구역 모달 6곳 · 관리 모드
+   · 카페 외관(도트) → SSR 화이트 플래시 → 초대장 → 캐릭터 아바타(피포야 고양이·곰 32종)
+   · 풀스크린 + 카메라 추적 대형 카페 맵 (1600×1840 = 도트 400×460 @4x)
+   · 캐릭터 NPC 2명(이미지 올리기 전엔 빈 슬롯) · 등신대 · 구역 모달 · 관리 모드
+   · 기본 이미지·방명록은 공란(점선 빈 슬롯) — 주인장이 직접 올려 채우는 클린 템플릿
+   · online.js 와 연동: 방 코드 ?cafe=XXXX-XXXX 실시간 접속자·방명록·토퍼·설정 동기화 (미연결 시 로컬 모드)
    ════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -20,41 +22,33 @@
   var PIXF9 = '"Galmuri9", "Galmuri11", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif';
   var PIXF7 = '"Galmuri7", "Galmuri9", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif';
 
-  var NPC_DEFAULT_SRC = {
-    hyunwoo: 'assets/sd-hyunwoo-cutout.webp',
-    nagi: 'assets/sd-nagi-uniform-cutout.webp'
-  };
-  var STANDEE_SRC = {
-    hyunwoo: 'assets/hyunwoo-casual-cutout.webp',
-    nagi: 'assets/nagi-uniform-cutout.webp'
-  };
-  /* v3.2 · 등신대 기본 크기(현우 100% · 나기 88%) — 키 차이 표현. 60~130% 범위 */
+  /* v5.0 · 공개 클린 템플릿 — 기본 이미지는 공란(빈 슬롯). 주인장이 직접 올리면 바로 표시된다. */
+  var NPC_DEFAULT_SRC = { char1: '', char2: '' };
+  var STANDEE_SRC = { char1: '', char2: '' };
+  /* v3.2 · 등신대 기본 크기(100% · 60~130% 범위) */
   var STANDEE_SCALE_MIN = 60, STANDEE_SCALE_MAX = 130;
-  var DEFAULT_STANDEE_SCALE = [100, 88];
+  var DEFAULT_STANDEE_SCALE = [100, 100];
   var NPC_WAIT_MIN = 2.0, NPC_WAIT_MAX = 6.2;
   function npcWait() { return NPC_WAIT_MIN + Math.random() * (NPC_WAIT_MAX - NPC_WAIT_MIN); }
 
   var DEFAULT_NPCS = [
-    { id: 'hyunwoo', name: '현우', img: '', standeeImg: '', standeeScale: 100, lines: [
-      '와 줘서 고마워! 오늘 최고로 행복해 ♡',
-      '와 줘서 진짜 고마워! 오늘 정말 특별한 날이야',
-      '주문한 음료 맛있게 마셔~ ☕',
-      '전프레 꼭 챙겨 가! 다 내 거야 ✦',
-      '등신대랑 사진 한 장 찍자!'
+    { id: 'char1', name: '캐릭터 1', img: '', standeeImg: '', standeeScale: 100, lines: [
+      '어서 와요! 오늘을 함께 축하해 줘서 고마워요 ♡',
+      '와 줘서 고마워요! 오늘 정말 특별한 날이에요',
+      '주문한 음료 맛있게 마셔요~ ☕',
+      '전프레 꼭 챙겨 가세요 ✦',
+      '등신대랑 사진 한 장 찍어요!'
     ] },
-    { id: 'nagi', name: '나기', img: '', standeeImg: '', standeeScale: 88, lines: [
-      '어서 와~ 같이 우리 기념일 축하해 줘! 🎂',
+    { id: 'char2', name: '캐릭터 2', img: '', standeeImg: '', standeeScale: 100, lines: [
+      '어서 와~ 같이 오늘을 축하해 줘! 🎂',
       '케이크 촛불 꺼 봐, 소원 빌어!',
       '럭드에서 대박 나길 바라 ♡',
-      '포토월에서 예절샷 남겨 가!',
-      '너랑 있으니까 더 즐겁다 ㅎㅎ'
+      '포토존에서 예절샷 남겨 가!',
+      '와 줘서 고마워요 ㅎㅎ'
     ] }
   ];
 
-  var LEGACY_NPC_LINES = {
-    '생일 축하해 줘서 진짜 고마워!': '와 줘서 진짜 고마워! 오늘 정말 특별한 날이야',
-    '어서 와~ 같이 생일 축하해 줘! 🎂': '어서 와~ 같이 우리 기념일 축하해 줘! 🎂'
-  };
+  var LEGACY_NPC_LINES = {};
 
   function defaultNpcs() {
     return DEFAULT_NPCS.map(function (n) { return { id: n.id, name: n.name, img: '', standeeImg: '', standeeScale: n.standeeScale, lines: n.lines.slice() }; });
@@ -67,6 +61,8 @@
       for (var k = 0; k < list.length; k++) {
         if (list[k] && (list[k].id === def.id || (typeof list[k].id === 'undefined' && k === i))) { src = list[k]; break; }
       }
+      /* v5.0 · 예전 저장값이 다른 id(임의 문자열)여도 순서대로 1:1 로 읽어 온다 */
+      if (!src && list[i] && typeof list[i] === 'object') src = list[i];
       if (!src) return;
       var o = out[i];
       if (typeof src.name === 'string' && src.name.trim()) o.name = src.name.trim().slice(0, 12);
@@ -90,12 +86,11 @@
   }
 
   var DEFAULT_META = {
-    title: '현우 ♡ 나기 기념 카페',
-    subtitle: 'HAPPY HYEONNA DAY, HYUNWOO & NAGI',
-    dates: '2026.12.20 — 2027.01.03',
-    host: '현나 기념 카페 준비위원회',
-    welcome: '현우와 나기의 소중한 날을 함께 축하하러 와 줘서 고마워요! 따뜻한 한 잔과 마음을 가득 담아 드릴게요 ♡',
-    bannerLine: '함께 축하해, 우리의 현우 ♡ 나기',
+    title: '기념 카페',
+    subtitle: '함께 축하하는 공간',
+    dates: '2026.12.20 — 2027.01.03',    host: '기념 카페 준비위원회',
+    welcome: '소중한 날을 함께 축하하러 와 줘서 고마워요! 따뜻한 한 잔과 마음을 가득 담아 드릴게요 ♡',
+    bannerLine: '함께 축하해요 ♡',
     theme: 'strawberry',
     nextTicketNo: 1,
     signboardImg: '',
@@ -107,39 +102,13 @@
     youtubeId: '',
     youtubeKind: ''
   };
-  var SIGN_TEXT_FALLBACK = 'HAPPY DAY';
-  /* v3.1 · '생일 카페' → '기념 카페' 로 기본값이 바뀐 문구들 (저장된 값이 옛 기본값이면 새 기본값으로 마이그레이션) */
-  var LEGACY_META_VALUES = {
-    title: '현우 ♡ 나기 생일 카페',
-    subtitle: 'HAPPY BIRTHDAY, HYUNWOO & NAGI',
-    host: '현나 생카 준비위원회',
-    welcome: '현우와 나기의 생일을 함께 축하하러 와 주셔서 고마워요! 따뜻한 한 잔과 마음을 가득 담아 드릴게요 ♡',
-    bannerLine: '생일 축하해, 우리의 현우 ♡ 나기'
-  };
+  var SIGN_TEXT_FALLBACK = 'OPEN';
+  /* v5.0 · 옛 기본값 마이그레이션 테이블(공개 템플릿에서는 비어 있음) */
+  var LEGACY_META_VALUES = {};
 
-  var DEFAULT_GALLERY = [
-    { id: 'g-poster', src: 'assets/poster-mirror.webp', caption: '거울 앞에서 한 컷 · 현우♡나기 낙서', order: 1 },
-    { id: 'g-selfie-frame', src: 'assets/selfie-frame.webp', caption: '카메라 프레임 속 우리 둘', order: 2 },
-    { id: 'g-selfie-orig', src: 'assets/selfie-original.webp', caption: '오리지널 셀카 · 현우 & 나기', order: 3 },
-    { id: 'g-sheet-hyunwoo', src: 'assets/sheet-hyunwoo.webp', caption: '현우 캐릭터 시트 · 표정 모음', order: 4 },
-    { id: 'g-sheet-nagi', src: 'assets/sheet-nagi.webp', caption: '나기 캐릭터 시트 · 표정 모음', order: 5 },
-    { id: 'g-nagi-uniform', src: 'assets/nagi-uniform.webp', caption: '나기 · 교복 전신', order: 6 },
-    { id: 'g-hyunwoo-casual', src: 'assets/hyunwoo-casual.webp', caption: '현우 · 데일리 전신', order: 7 },
-    { id: 'g-id-hyunwoo', src: 'assets/id-hyunwoo.webp', caption: '현우 증명사진', order: 8 },
-    { id: 'g-id-nagi', src: 'assets/id-nagi.webp', caption: '나기 증명사진', order: 9 },
-    { id: 'g-kiss-color', src: 'assets/kiss-color.webp', caption: '컬러 키스 일러스트', order: 10 },
-    { id: 'g-kiss-bw', src: 'assets/kiss-bw.webp', caption: '흑백 키스 일러스트', order: 11 },
-    { id: 'g-night3d', src: 'assets/night3d.webp', caption: '3D 밤하늘 · 잠든 투샷', order: 12 },
-    { id: 'g-photobooth', src: 'assets/photobooth-handheart.webp', caption: '인생네컷 · 손하트', order: 13 },
-    { id: 'g-4cut-a', src: 'assets/4cut-a.webp', caption: '4컷 키링 · 손하트 & 토끼', order: 14 }
-  ];
-
-  var DEFAULT_GUESTBOOK = [
-    { id: 'gb-demo-1', nickname: '하루', message: '현우야 나기야 기념일 축하해!! 올 한 해도 우리 곁에 있어 줘서 고마워 ♡', color: 'pink', createdAt: new Date(2026, 11, 24, 13, 10).getTime() },
-    { id: 'gb-demo-2', nickname: '모모', message: '케이크 촛불 끄는 거 보고 나도 소원 빌었어요 ㅎㅎ 평생 다정하게!', color: 'blue', createdAt: new Date(2026, 11, 25, 18, 42).getTime() },
-    { id: 'gb-demo-3', nickname: '린', message: '둘 다 축하해요~! 전프레 다 받아 갑니다 🍓💙', color: 'cream', createdAt: new Date(2026, 11, 26, 11, 5).getTime() },
-    { id: 'gb-demo-4', nickname: '달빛', message: '밤하늘 3D 투샷 너무 예뻐요... 오늘 진짜 행복하자!', color: 'mint', createdAt: new Date(2026, 11, 27, 21, 30).getTime() }
-  ];
+  /* v5.0 · 공개 클린 템플릿 — 기본 전시 사진 0장(빈 슬롯 안내), 방명록 0장(빈 슬롯 안내) */
+  var DEFAULT_GALLERY = [];
+  var DEFAULT_GUESTBOOK = [];
 
   var DRINKS = [
     { id: 'americano', name: '아이스 아메리카노', price: 4500, emoji: '☕' },
@@ -147,47 +116,42 @@
     { id: 'bluelemon', name: '블루 레몬에이드', price: 5500, emoji: '🍋' }
   ];
 
-  /* ── v3.2 · 주최자 풀커스텀 기본 목록 (meta 에 저장 · JSON 백업 포함) ── */
+  /* ── v5.0 · 공개 클린 템플릿 기본 목록: 이미지 공란(빈 슬롯) — 주인장이 관리(⚙)에서 직접 올려 채운다 ── */
   var HOLDERS = [
-    { id: 'emblem', name: '손하트 원형', img: 'assets/emblem-heart.webp' },
-    { id: 'sd', name: '냥이 & 토끼', img: 'assets/sd-cat-bunny.webp' }
+    { id: 'holder1', name: '컵홀더 1', img: '' },
+    { id: 'holder2', name: '컵홀더 2', img: '' }
   ];
 
   var PERKS = [
     { id: 'cupholder', name: '커스텀 컵홀더', tag: '컵홀더', grade: '기본', dynamic: true, img: '' },
-    { id: 'photocard', name: '포토카드 2종', tag: '포토카드', grade: '기본', img: 'assets/id-hyunwoo.webp' },
-    { id: 'postcard', name: '엽서 (셀카컷)', tag: '엽서', grade: '스페셜', img: 'assets/selfie-original.webp' },
-    { id: 'sticker', name: '미니 스티커 SD', tag: '스티커', grade: '한정', img: 'assets/sd-hyunwoo.webp' }
+    { id: 'photocard', name: '포토카드', tag: '포토카드', grade: '기본', img: '' },
+    { id: 'postcard', name: '엽서', tag: '엽서', grade: '스페셜', img: '' },
+    { id: 'sticker', name: '스티커', tag: '스티커', grade: '한정', img: '' }
   ];
 
   var LUCKY_GRADES = ['SSR', 'SR', 'R', 'N'];
   var LUCKY_GRADE_PROB = { SSR: 20, SR: 25, R: 30, N: 25 };
   var LUCKY_GRADE_LABELS = { SSR: '스페셜 등급', SR: '레어 등급', R: '레귤러 등급', N: '노멀 등급' };
   var LUCKY_ITEMS = [
-    { id: 'p1', name: '3D 밤하늘 아크릴', grade: 'SSR', img: 'assets/night3d.webp' },
-    { id: 'p2n', name: '핑크 나기 인형', grade: 'SSR', img: 'assets/doll-nagi.webp' },
-    { id: 'p2h', name: '블루 현우 인형', grade: 'SSR', img: 'assets/doll-hyunwoo.webp' },
-    { id: 'p3a', name: '냥이&토끼 포카', grade: 'SR', img: 'assets/sd-cat-bunny.webp' },
-    { id: 'p3b', name: 'SD 듀오 포카', grade: 'SR', img: 'assets/sd-duo.webp' },
-    { id: 'p4a', name: '4컷 키링 A', grade: 'R', img: 'assets/4cut-a.webp' },
-    { id: 'p4b', name: '4컷 키링 B', grade: 'R', img: 'assets/4cut-b.webp' },
-    { id: 'p5a', name: '앞치마 SD', grade: 'N', img: 'assets/sd-nagi-apron.webp' },
-    { id: 'p5b', name: '현우 SD', grade: 'N', img: 'assets/sd-hyunwoo-600.webp' },
-    { id: 'p5c', name: '교복 SD', grade: 'N', img: 'assets/sd-nagi-uniform.webp' }
+    { id: 'p1', name: '럭드 굿즈 1', grade: 'SSR', img: '' },
+    { id: 'p2', name: '럭드 굿즈 2', grade: 'SSR', img: '' },
+    { id: 'p3', name: '럭드 굿즈 3', grade: 'SR', img: '' },
+    { id: 'p4', name: '럭드 굿즈 4', grade: 'SR', img: '' },
+    { id: 'p5', name: '럭드 굿즈 5', grade: 'R', img: '' },
+    { id: 'p6', name: '럭드 굿즈 6', grade: 'R', img: '' },
+    { id: 'p7', name: '럭드 굿즈 7', grade: 'N', img: '' },
+    { id: 'p8', name: '럭드 굿즈 8', grade: 'N', img: '' },
+    { id: 'p9', name: '럭드 굿즈 9', grade: 'N', img: '' },
+    { id: 'p10', name: '럭드 굿즈 10', grade: 'N', img: '' }
   ];
 
   var DEFAULT_COOKIE_PRICE = 2500;
-  var DEFAULT_CAKE_TOPPERS = [
-    { id: 'hyunwoo', name: '현우', img: 'assets/sd-hyunwoo-cutout.webp' },
-    { id: 'nagi', name: '나기', img: 'assets/sd-nagi-uniform-cutout.webp' }
-  ];
+  /* v5.0 · 기본 토퍼 없음(관리에서 직접 추가) */
+  var DEFAULT_CAKE_TOPPERS = [];
   var MAX_CAKE_TOPPERS = 4;
 
-  var PHOTO_BGS = [
-    { id: 'banner', name: '현수막', kind: 'banner', img: '' },
-    { id: 'night', name: '3D 밤하늘', kind: 'night', img: '' },
-    { id: 'wall', name: '카페 벽면', kind: 'wall', img: '' }
-  ];
+  /* v5.0 · 포토존 배경 기본 공란 — 관리(⚙) → 전시·티켓에서 배경 사진을 추가하면 선택지가 생긴다 */
+  var PHOTO_BGS = [];
 
   var GUEST_COLORS = ['pink', 'blue', 'cream', 'mint'];
   var GUEST_COLOR_LABELS = { pink: '핑크', blue: '블루', cream: '크림', mint: '민트' };
@@ -272,7 +236,7 @@
   var TICKET_DESIGN_DEFAULTS = {
     image: '',
     accent: '#E2708F',
-    topLabel: 'HAPPY HYEONNA DAY, HYUNWOO & NAGI',
+    topLabel: 'ONLINE SAENGKA',
     footer: 'ADMIT ONE ♡',
     numberPrefix: 'No.'
   };
@@ -648,7 +612,7 @@
     { id: 'yejeol', emoji: '📸', name: '포토월', short: '포토월', label: '예절샷 찍기', x: 1424, y: 1304, r: 100 },
     /* v4.0 · 카페 가운데 유튜브 스크린 (기존 등신대 자리) · 등신대는 예절샷 포토존 바로 옆(왼쪽)으로 이동 */
     { id: 'youtube', emoji: '🎬', name: '유튜브 스크린', short: '유튜브 스크린', label: '영상 보기 · 음악 틀기', x: 800, y: 800, r: 120 },
-    { id: 'standee', emoji: '🧍', name: '현우 & 나기 등신대', short: '등신대 존', label: '등신대랑 사진 찍기', x: 1100, y: 1332, r: 110 },
+    { id: 'standee', emoji: '🧍', name: '캐릭터 1 & 캐릭터 2 등신대', short: '등신대 존', label: '등신대랑 사진 찍기', x: 1100, y: 1332, r: 110 },
     { id: 'guestbook', emoji: '🎂', name: '케이크 & 방명록', short: '케이크 · 방명록', label: '촛불 끄기 · 메모 남기기', x: 432, y: 1318, r: 112 }
   ];
   /* v4.0 · 등신대 무대(예절샷 포토존 왼쪽 옆 · solid 988,1086,224×144 와 같은 풋프린트) · 중앙 유튜브 스크린 TV 박스(688,528,224×176) */
@@ -672,7 +636,7 @@
     avatarMode: 'first',
     avatarTab: 'animal',
     entered: false,
-    order: { drink: 'strawberry', holder: 'emblem', cookie: true },
+    order: { drink: 'strawberry', holder: 'holder1', cookie: true },
     lucky: { drawing: false },
     guestPage: 1,
     photo: { bg: 'banner', img: null, imgSrc: null, cx: 0.5, cy: 0.60, scale: 100, rot: 0, opacity: 100 },
@@ -690,6 +654,11 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  }
+  /* v5.0 · 이미지가 있으면 <img>, 없으면 깔끔한 점선 빈 슬롯(＋) HTML */
+  function slotImgHtml(src, alt, extraCls) {
+    if (src) return '<img src="' + assetUrl(src) + '" alt="' + esc(alt || '') + '" draggable="false"' + (extraCls ? ' class="' + extraCls + '"' : '') + '>';
+    return '<span class="slot-empty slot-fill' + (extraCls ? ' ' + extraCls : '') + '" aria-hidden="true">＋</span>';
   }
   function pad3(n) { return String(n).padStart(3, '0'); }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -775,7 +744,8 @@
   function defaultLuckyItems() { return LUCKY_ITEMS.map(function (it) { return Object.assign({}, it); }); }
   function defaultCakeToppers() { return DEFAULT_CAKE_TOPPERS.map(function (t) { return Object.assign({}, t); }); }
   function defaultPhotoBgs() { return PHOTO_BGS.map(function (b) { return Object.assign({}, b); }); }
-  function isImgRef(v) { return typeof v === 'string' && /^(data:image\/|assets\/)/.test(v); }
+  /* v5.0 · 이미지 참조는 주인장이 올린 data:image 만 인정 (공개 템플릿엔 기본 이미지 없음) */
+  function isImgRef(v) { return typeof v === 'string' && /^data:image\//.test(v); }
   function normImg(v) { return isImgRef(v) ? v : ''; }
   function normText(v, maxLen, fallback) {
     var s = (typeof v === 'string') ? v.trim().slice(0, maxLen) : '';
@@ -790,7 +760,7 @@
       out.push({
         id: String(h.id || ('holder-' + i + '-' + Date.now())),
         name: normText(h.name, 16, def ? def.name : '컵홀더 ' + (i + 1)),
-        img: normImg(h.img) || (def ? def.img : 'assets/emblem-heart.webp')
+        img: normImg(h.img) || (def ? def.img : '')
       });
     });
     return out.length ? out : defaultHolders();
@@ -808,7 +778,7 @@
         tag: normText(p.tag, 10, def ? def.tag : '특전'),
         grade: normText(p.grade, 12, def ? def.grade : '기본'),
         dynamic: dynamic,
-        img: normImg(p.img) || (dynamic ? '' : (def ? def.img : 'assets/emblem-heart.webp'))
+        img: normImg(p.img) || (dynamic ? '' : (def ? def.img : ''))
       });
     });
     return out.length ? out : defaultPerks();
@@ -824,7 +794,7 @@
         id: String(it.id || ('lucky-' + i + '-' + Date.now())),
         name: normText(it.name, 24, def ? def.name : '럭드 굿즈 ' + (i + 1)),
         grade: grade,
-        img: normImg(it.img) || (def ? def.img : 'assets/emblem-heart.webp')
+        img: normImg(it.img) || (def ? def.img : '')
       });
     });
     return out.length ? out : defaultLuckyItems();
@@ -939,20 +909,17 @@
     Object.keys(LEGACY_META_VALUES).forEach(function (k) {
       if (out[k] === LEGACY_META_VALUES[k]) out[k] = DEFAULT_META[k];
     });
-    if (out.ticketDesign && out.ticketDesign.topLabel === 'HAPPY BIRTHDAY, HYUNWOO & NAGI') {
-      out.ticketDesign.topLabel = TICKET_DESIGN_DEFAULTS.topLabel;
-    }
     return out;
   }
 
   /* v3.2 · 현재 meta 목록 접근자 ── */
   function charCount() { return (state.meta && state.meta.charCount === 1) ? 1 : 2; }
-  /* v3.3 · 입간판(포스터) 사진 소스 — meta.signboardImg 가 있으면 그것, 없으면 기본 포스터 */
+  /* v5.0 · 입간판(포스터) 사진 — 주인장이 올린 data:image 만. 없으면 '' (빈 슬롯) */
   function signboardSrc() {
     var s = state.meta && state.meta.signboardImg;
-    return (typeof s === 'string' && /^data:image\//.test(s)) ? s : './assets/poster-mirror.webp';
+    return (typeof s === 'string' && /^data:image\//.test(s)) ? s : '';
   }
-  /* v3.4 · 외관 입간판 문구 — 빈값/공백이면 기본 'HAPPY DAY' 로 폴백 */
+  /* v3.4 · 외관 입간판 문구 — 빈값/공백이면 기본 'OPEN' 로 폴백 */
   function signboardTextVal() {
     var t = state.meta && state.meta.signboardText;
     t = (typeof t === 'string') ? t.replace(/\s+/g, ' ').trim().slice(0, 20) : '';
@@ -967,7 +934,7 @@
     var npcs = state.meta && state.meta.npcs;
     var d = npcs && npcs[i];
     if (d && d.standeeImg && /^data:image\//.test(d.standeeImg)) return d.standeeImg;
-    return i === 0 ? STANDEE_SRC.hyunwoo : STANDEE_SRC.nagi;
+    return i === 0 ? STANDEE_SRC.char1 : STANDEE_SRC.char2;
   }
   function standeeScale(i) {
     var npcs = state.meta && state.meta.npcs;
@@ -975,16 +942,22 @@
     var v = d && typeof d.standeeScale === 'number' ? d.standeeScale : DEFAULT_STANDEE_SCALE[i];
     return clamp(Math.round(v), STANDEE_SCALE_MIN, STANDEE_SCALE_MAX);
   }
+  /* v5.0 · 실시간 온라인(online.js)에 카페 설정 변화 알림 — 방에 참여 중일 때만 실제로 나간다 */
+  function notifyOnlineMeta() {
+    try { if (window.SaengkaOnline && window.SaengkaOnline.pushMeta) window.SaengkaOnline.pushMeta(state.meta); } catch (e) {}
+  }
   var metaSaveTimer = null;
   function scheduleMetaSave(ms) {
     if (metaSaveTimer) clearTimeout(metaSaveTimer);
     metaSaveTimer = setTimeout(function () {
       metaSaveTimer = null;
       if (storage && state.meta) storage.saveMeta(state.meta).catch(function (e) { console.warn(e); });
+      notifyOnlineMeta();
     }, ms || 260);
   }
   function saveMetaNow() {
     if (metaSaveTimer) { clearTimeout(metaSaveTimer); metaSaveTimer = null; }
+    notifyOnlineMeta();
     if (storage && state.meta) return storage.saveMeta(state.meta).catch(function (e) { console.warn(e); });
     return Promise.resolve();
   }
@@ -1197,7 +1170,7 @@
     sfBgTheme = '';
     if (state.screen === 'entrance') { sfBuildStatic(); }
     if (state.screen === 'cafe') { cafeBuildBackground(); }
-    if (persist && state.meta) storage.saveMeta(state.meta);
+    if (persist && state.meta) { storage.saveMeta(state.meta); notifyOnlineMeta(); }
   }
 
   /* ── v3.5 · 테마 목록 팝업 (🎨 한 번 → 6종 스와치+이름+✓ 목록에서 바로 선택 · 외관/카페 공용) ── */
@@ -1311,7 +1284,8 @@
   function sfNpcImg(i) {
     var npc = state.meta && state.meta.npcs && state.meta.npcs[i];
     if (npc && npc.img && /^data:image\//.test(npc.img)) return loadImage(npc.img).catch(function () { return null; });
-    return loadImage('./' + (i === 0 ? NPC_DEFAULT_SRC.hyunwoo : NPC_DEFAULT_SRC.nagi)).catch(function () { return null; });
+    /* v5.0 · 기본 이미지 공란 — 올린 이미지가 없으면 null (창문이 비어 보임) */
+    return Promise.resolve(null);
   }
 
   /* ════════════════════════════════════════════════════════
@@ -1398,11 +1372,9 @@
     if (sf.imgsReady) return Promise.resolve();
     var list = [
       ['building', './' + SF_IMG.src],
-      ['frame', './' + SF_IMG.frameSrc],
-      ['poster', signboardSrc()],
-      ['npc0', './assets/sd-hyunwoo-cutout.webp'],
-      ['npc1', './assets/sd-nagi-uniform-cutout.webp']
+      ['frame', './' + SF_IMG.frameSrc]
     ];
+    if (signboardSrc()) list.push(['poster', signboardSrc()]);
     var jobs = list.map(function (it) {
       return loadImage(it[1]).then(function (img) { sf.imgs[it[0]] = img; }).catch(function () {});
     });
@@ -1695,7 +1667,7 @@
       }
     }
     ctx.globalAlpha = 1;
-    // 창문 속 현우·나기 (창문 유리 안쪽으로 단단히 클립 — 밖으로 절대 새지 않음)
+    // 창문 속 캐릭터 (창문 유리 안쪽으로 단단히 클립 — 이미지를 올리면 표시, 공란이면 빈 창)
     var onlyOne = charCount() === 1;
     var nh = w.h * (onlyOne ? 0.86 : 0.80);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
@@ -1852,7 +1824,22 @@
     if (sf.imgs.poster) {
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       drawCover(ctx, sf.imgs.poster, px0, py0, photoW, photoH);
-    } else { ctx.fillStyle = th.signLine || '#F6A8C0'; ctx.fillRect(px0, py0, photoW, photoH); }
+    } else {
+      /* v5.0 · 빈 슬롯 — 깔끔한 점선 프레임 + 안내 문구 (사진 올리면 즉시 표시) */
+      ctx.fillStyle = th.signCream || '#FFF6EA'; ctx.fillRect(px0, py0, photoW, photoH);
+      ctx.save();
+      ctx.strokeStyle = th.signLine || '#F6A8C0'; ctx.lineWidth = Math.max(1, photoW * 0.028);
+      ctx.setLineDash([Math.max(2, photoW * 0.07), Math.max(2, photoW * 0.05)]);
+      rr(ctx, px0 + photoW * 0.09, py0 + photoH * 0.09, photoW * 0.82, photoH * 0.82, Math.max(2, photoW * 0.05)); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = th.signSub || '#C2597B';
+      ctx.font = '800 ' + Math.max(4, Math.round(photoW * 0.17)) + 'px ' + PIXF;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('PHOTO', px0 + photoW / 2, py0 + photoH / 2 - photoW * 0.05);
+      ctx.font = '700 ' + Math.max(4, Math.round(photoW * 0.12)) + 'px ' + PIXF9;
+      ctx.fillText('＋', px0 + photoW / 2, py0 + photoH / 2 + photoW * 0.15);
+      ctx.restore();
+    }
     ctx.restore();
     ctx.save();
     ctx.strokeStyle = th.signLine || '#F6A8C0'; ctx.lineWidth = Math.max(1, photoW * 0.028);
@@ -2062,14 +2049,20 @@
     if (state.screen === 'entrance' && sf.art) sfBuildStatic();
   }
 
-  /* v3.3 · 초대장 상단 작은 아이콘 = 기념 티켓 이미지(meta.ticketDesign.img)와 동기화 · 비었을 때만 기본 엠블럼 */
+  /* v3.3 · 초대장 상단 작은 아이콘 = 기념 티켓 이미지(meta.ticketDesign.image)와 동기화 · 비었으면 점선 빈 슬롯 */
   function inviteEmblemSrc() {
     var td = normalizeTicketDesign(state.meta && state.meta.ticketDesign);
-    return td.image || './assets/emblem-heart.webp';
+    return td.image || '';
   }
   function renderInviteEmblem() {
     var img = el('inviteEmblemImg');
-    if (img) img.src = inviteEmblemSrc();
+    var empty = el('inviteEmblemEmpty');
+    var src = inviteEmblemSrc();
+    if (img) {
+      if (src) { img.src = src; img.classList.remove('hidden'); }
+      else { img.removeAttribute('src'); img.classList.add('hidden'); }
+    }
+    if (empty) empty.classList.toggle('hidden', !!src);
   }
 
   function renderInvite() {
@@ -2186,6 +2179,8 @@
     var avatarNickInput = el('avatarNick');
     if (avatarNickInput) avatarNickInput.value = nick;
 
+    notifyOnlineMeta();
+    if (window.SaengkaOnline && window.SaengkaOnline.refreshMe) window.SaengkaOnline.refreshMe();
     Promise.all([storage.saveMeta(state.meta), saveVisitor()])
       .then(function () { return buildTicketCanvas(nick, no); })
       .then(function (canvas) {
@@ -2272,33 +2267,40 @@
     ctx.stroke();
     ctx.restore();
 
-    try {
-      var imgSrc = td.image || './assets/emblem-heart.webp';
-      var emblem = await loadImage(imgSrc);
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(126, 128, 64, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.clip();
-      if (td.image) drawCover(ctx, emblem, 62, 64, 128, 128);
-      else ctx.drawImage(emblem, 62, 64, 128, 128);
-      ctx.restore();
-      ctx.beginPath();
-      ctx.arc(126, 128, 64, 0, Math.PI * 2);
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 5;
-      ctx.stroke();
-    } catch (e) {
-      if (td.image) {
-        try {
-          var em2 = await loadImage('./assets/emblem-heart.webp');
-          ctx.save(); ctx.beginPath(); ctx.arc(126, 128, 64, 0, Math.PI * 2); ctx.clip();
-          ctx.drawImage(em2, 62, 64, 128, 128); ctx.restore();
-          ctx.beginPath(); ctx.arc(126, 128, 64, 0, Math.PI * 2);
-          ctx.strokeStyle = accent; ctx.lineWidth = 5; ctx.stroke();
-        } catch (e2) {}
-      }
+    /* v5.0 · 티켓 엠블럼 — 이미지를 올렸으면 그 사진, 없으면 점선 빈 슬롯(♡) */
+    var emblemDrawn = false;
+    if (td.image) {
+      try {
+        var emblem = await loadImage(td.image);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(126, 128, 64, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        drawCover(ctx, emblem, 62, 64, 128, 128);
+        ctx.restore();
+        emblemDrawn = true;
+      } catch (e) { emblemDrawn = false; }
     }
+    if (!emblemDrawn) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(126, 128, 64, 0, Math.PI * 2);
+      ctx.fillStyle = rgbaStr(accent, 0.08); ctx.fill();
+      ctx.setLineDash([9, 7]);
+      ctx.strokeStyle = mixHex(accent, '#FFFFFF', 0.25); ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = rgbaStr(accent, 0.55);
+      ctx.font = '800 52px ' + SANS;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('♡', 126, 124);
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.arc(126, 128, 64, 0, Math.PI * 2);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 5;
+    ctx.stroke();
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
@@ -2375,7 +2377,7 @@
     ctx.fillStyle = accent;
     ctx.font = '800 13px ' + SANS;
     ctx.letterSpacing = '1.5px';
-    ctx.fillText('HYUNWOO ♡ NAGI', cx, 464);
+    ctx.fillText('ONLINE SAENGKA', cx, 464);
     ctx.letterSpacing = '0px';
 
     ctx.fillStyle = mixHex(accent, '#FFFFFF', 0.35);
@@ -2401,9 +2403,10 @@
     state.entered = true;
     showScreen('cafe');
     var nick = state.visitor.nickname;
-    /* v3.7 · 환영 문구의 마지막 ♡가 혼자 둘째 줄로 떨어지지 않도록 NBSP로 묶음 */
-    if (nick) toast(nick + '님, 어서 오세요! 현우\u00A0♡\u00A0나기 기념 카페에 온 걸 환영해요\u00A0♡');
-    else toast('어서 오세요! 현우\u00A0♡\u00A0나기 기념 카페에 온 걸 환영해요\u00A0♡');
+    var cafeTitle = (state.meta && state.meta.title) || DEFAULT_META.title;
+    /* v5.0 · 환영 문구는 카페 제목을 따라간다 (클린 템플릿 기본값: 기념 카페) */
+    if (nick) toast(nick + '님, 어서 오세요! ' + cafeTitle + '에 온 걸 환영해요 ♡');
+    else toast('어서 오세요! ' + cafeTitle + '에 온 걸 환영해요 ♡');
   }
 
   function goHome() {
@@ -2483,6 +2486,15 @@
     var grid = el('galleryGrid');
     if (!grid) return;
     grid.textContent = '';
+    /* v5.0 · 공개 템플릿 기본 전시 0장 — 깔끔한 점선 빈 슬롯 안내 */
+    if (!state.gallery.length) {
+      var empty = document.createElement('div');
+      empty.className = 'gallery-empty';
+      empty.innerHTML = '<span class="slot-empty gallery-empty-frame" aria-hidden="true">🖼</span>' +
+        '<p class="gallery-empty-title">아직 전시 사진이 없어요</p>' +
+        '<p class="gallery-empty-desc">주인장 관리(⚙) → 전시·티켓에서 사진을 추가하면 여기와 카페 벽면 액자에 바로 걸려요 ♡</p>';
+      grid.appendChild(empty);
+    }
     state.gallery.forEach(function (item, idx) {
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -2500,6 +2512,7 @@
       img.alt = item.caption || '전시 사진';
       img.loading = 'eager';
       img.decoding = 'async';
+      img.draggable = false;
 
       var gloss = document.createElement('span');
       gloss.className = 'frame-gloss';
@@ -2514,6 +2527,8 @@
       grid.appendChild(btn);
     });
     el('galleryCount').textContent = state.gallery.length + '장';
+    /* v5.0 · 꾹 눌러 저장 방지 — 사진 컨테이너 위에 투명 보호층 + draggable=false */
+    if (window.SaengkaProtect && window.SaengkaProtect.scan) window.SaengkaProtect.scan(grid);
   }
 
   function openLightbox(index) {
@@ -2594,7 +2609,7 @@
       b.dataset.holder = h.id;
       b.setAttribute('role', 'radio');
       b.setAttribute('aria-checked', on ? 'true' : 'false');
-      b.innerHTML = '<img src="' + assetUrl(h.img) + '" alt="">' +
+      b.innerHTML = (h.img ? '<img src="' + assetUrl(h.img) + '" alt="" draggable="false">' : '<span class="holder-opt-empty slot-empty" aria-hidden="true">＋</span>') +
         '<span>' + esc(h.name) + '</span>';
       b.addEventListener('click', function () {
         state.order.holder = h.id;
@@ -2609,7 +2624,7 @@
   function currentHolder() {
     var list = holdersList();
     for (var i = 0; i < list.length; i++) if (list[i].id === state.order.holder) return list[i];
-    return list[0] || { id: 'emblem', name: '컵홀더', img: 'assets/emblem-heart.webp' };
+    return list[0] || { id: 'holder1', name: '컵홀더', img: '' };
   }
 
   function renderCup() {
@@ -2617,7 +2632,13 @@
     if (!cup) return;
     cup.dataset.drink = state.order.drink || '';
     var holder = currentHolder();
-    el('cupSleeve').style.backgroundImage = 'url("' + assetUrl(holder.img) + '")';
+    var sleeve = el('cupSleeve');
+    if (sleeve) {
+      var has = !!(holder && holder.img);
+      sleeve.style.backgroundImage = has ? 'url("' + assetUrl(holder.img) + '")' : 'none';
+      sleeve.classList.toggle('empty-slot', !has);
+      sleeve.textContent = has ? '' : '컵홀더';
+    }
   }
 
   /* ── v3.2 · 쿠키 옵션 (기본: 하트 쿠키 / 주최자 이미지 meta.cookieImg) ── */
@@ -2647,7 +2668,7 @@
     var hasCookie = state.order.cookie !== false;
     if (!!last.drink !== hasDrink) return false;
     if (!!last.cookie !== hasCookie) return false;
-    if (hasDrink && (last.drink !== state.order.drink || (last.holder || 'emblem') !== state.order.holder)) return false;
+    if (hasDrink && (last.drink !== state.order.drink || (last.holder || 'holder1') !== state.order.holder)) return false;
     return true;
   }
   function updateOrderCta() {
@@ -2698,7 +2719,13 @@
         cup.dataset.level = String(lv);
         cup.classList.toggle('empty', lv <= 0);
         var holder = currentHolder();
-        var sl = el('cupSleeve'); if (sl) sl.style.backgroundImage = 'url("' + assetUrl(holder.img) + '")';
+        var sl = el('cupSleeve');
+        if (sl) {
+          var hasH = !!(holder && holder.img);
+          sl.style.backgroundImage = hasH ? 'url("' + assetUrl(holder.img) + '")' : 'none';
+          sl.classList.toggle('empty-slot', !hasH);
+          sl.textContent = hasH ? '' : '컵홀더';
+        }
         var dl = el('cupDrinkLiquid');
         if (dl) dl.style.top = (18 + 146 * (1 - lv / 100)) + 'px';
       }
@@ -2793,7 +2820,7 @@
       card.className = 'perk-card';
       card.style.animationDelay = (i * 110) + 'ms';
       card.innerHTML = '<span class="perk-tag">전프레 · ' + esc(p.grade || '기본') + '</span>' +
-        '<div class="perk-thumb"><img src="' + assetUrl(imgSrc) + '" alt="' + esc(p.name) + '"></div>' +
+        '<div class="perk-thumb">' + slotImgHtml(imgSrc, p.name) + '</div>' +
         '<p class="perk-name">' + esc(p.name) + '</p>';
       tray.appendChild(card);
     });
@@ -2812,7 +2839,7 @@
       item.className = 'shelf-item' + (has ? '' : ' locked');
       var imgSrc = p.dynamic ? lastHolder.img : p.img;
       item.innerHTML = (has ? '<span class="shelf-count-badge">×' + orders.length + '</span>' : '') +
-        '<div class="perk-thumb"><img src="' + assetUrl(imgSrc) + '" alt="' + esc(p.name) + '"></div>' +
+        '<div class="perk-thumb">' + slotImgHtml(imgSrc, p.name) + '</div>' +
         '<p class="perk-name">' + esc(p.name) + ' <small style="color:var(--ink-soft);font-weight:700">· ' + esc(p.grade || '기본') + '</small></p>';
       grid.appendChild(item);
     });
@@ -2855,7 +2882,7 @@
       d.className = 'dex-item' + (count > 0 ? ' got' : ' locked');
       d.innerHTML = '<span class="dex-rank">' + esc(it.grade) + '</span>' +
         (count > 1 ? '<span class="dex-count">×' + count + '</span>' : '') +
-        '<div class="dex-thumb"><img src="' + assetUrl(it.img) + '" alt="' + esc(it.name) + '" loading="eager"></div>' +
+        '<div class="dex-thumb">' + slotImgHtml(it.img, it.name) + '</div>' +
         '<p class="dex-name">' + esc(it.name) + '</p>';
       grid.appendChild(d);
     });
@@ -2872,7 +2899,7 @@
     rc.innerHTML = '<div class="result-holo" aria-hidden="true"></div>' +
       '<span class="rarity-tag">' + esc(grade) + '</span>' +
       '<span class="rank-badge">LUCKY · ' + esc(grade) + '</span>' +
-      '<div class="result-img-wrap"><img src="' + assetUrl(item.img) + '" alt="' + esc(item.name) + '"></div>' +
+      '<div class="result-img-wrap">' + slotImgHtml(item.img, item.name) + '</div>' +
       '<p class="result-name">' + esc(item.name) + '</p>' +
       '<p class="result-tier">' + esc(LUCKY_GRADE_LABELS[grade] || '럭키드로우 경품') + '</p>';
   }
@@ -2981,7 +3008,7 @@
     ctx.fillStyle = '#E2708F';
     ctx.font = '800 ' + Math.round(W * 0.052) + 'px ' + SANS;
     ctx.letterSpacing = Math.round(W * 0.006) + 'px';
-    ctx.fillText('HAPPY HYEONNA DAY', W / 2, H * 0.205);
+    ctx.fillText('HAPPY DAY', W / 2, H * 0.205);
     ctx.letterSpacing = '0px';
 
     ctx.fillStyle = '#3D2E2A';
@@ -3013,7 +3040,7 @@
     ctx.fillStyle = 'rgba(61,46,42,0.55)';
     ctx.font = '800 ' + Math.round(W * 0.03) + 'px ' + SANS;
     ctx.letterSpacing = Math.round(W * 0.006) + 'px';
-    ctx.fillText('ONLINE SAENGKA · HYUNWOO ♡ NAGI', W / 2, H * 0.955);
+    ctx.fillText('ONLINE SAENGKA', W / 2, H * 0.955);
     ctx.letterSpacing = '0px';
   }
 
@@ -3083,8 +3110,8 @@
       ctx.stroke();
     }
 
-    drawWallFrame(ctx, W * 0.06, H * 0.07, W * 0.38, H * 0.24, '#F9D2DE', 'HYUN', -2.5, false);
-    drawWallFrame(ctx, W * 0.56, H * 0.07, W * 0.38, H * 0.24, '#CFE2F7', 'NAGI', 2.5, false);
+    drawWallFrame(ctx, W * 0.06, H * 0.07, W * 0.38, H * 0.24, '#F9D2DE', 'CHAR 1', -2.5, false);
+    drawWallFrame(ctx, W * 0.56, H * 0.07, W * 0.38, H * 0.24, '#CFE2F7', 'CHAR 2', 2.5, false);
     drawWallFrame(ctx, W * 0.30, H * 0.36, W * 0.40, H * 0.19, '#FFF3D2', 'HAPPY DAY', 0, true);
 
     ctx.textAlign = 'center';
@@ -3092,53 +3119,86 @@
     ctx.fillStyle = 'rgba(61,46,42,0.55)';
     ctx.font = '800 ' + Math.round(W * 0.03) + 'px ' + SANS;
     ctx.letterSpacing = Math.round(W * 0.006) + 'px';
-    ctx.fillText('HYUNWOO ♡ NAGI · CAFE WALL', W / 2, H * 0.955);
+    ctx.fillText('ONLINE SAENGKA · CAFE WALL', W / 2, H * 0.955);
     ctx.letterSpacing = '0px';
   }
 
-  /* v3.2 · 예절샷 포토존 배경 목록 (meta.photoBgs) ── */
+  /* v3.2 · 예절샷 포토존 배경 목록 (meta.photoBgs) ── v5.0: 기본 공란(빈 슬롯) 안전 처리 */
   function findPhotoBg(id) {
     var list = photoBgList();
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
-    return list[0];
+    return list[0] || null;
   }
   function normalizePhotoSelection() {
     var list = photoBgList();
+    if (!list.length) { state.photo.bg = ''; return ''; }
     if (!list.some(function (b) { return b.id === state.photo.bg; })) state.photo.bg = list[0].id;
     return state.photo.bg;
   }
 
+  /* v5.0 · 빈 슬롯 포토존 배경 — 깔끔한 점선 프레임 + 안내 문구 (배경을 추가하면 즉시 사진이 표시된다) */
+  function drawEmptyPhotoBg(ctx, W, H) {
+    ctx.fillStyle = '#FFF9F4';
+    ctx.fillRect(0, 0, W, H);
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, 'rgba(246,168,192,0.10)'); g.addColorStop(1, 'rgba(169,200,235,0.12)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    var m = Math.round(W * 0.055);
+    var lw = Math.max(2, Math.round(W * 0.008));
+    ctx.save();
+    ctx.strokeStyle = '#D9B3C2';
+    ctx.lineWidth = lw;
+    ctx.setLineDash([Math.max(6, W * 0.03), Math.max(5, W * 0.022)]);
+    rr(ctx, m, m, W - m * 2, H - m * 2, Math.round(W * 0.045));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(194,89,123,0.55)';
+    ctx.font = '800 ' + Math.round(W * 0.13) + 'px ' + SANS;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🖼', W / 2, H * 0.44);
+    ctx.fillStyle = '#8A756E';
+    ctx.font = '800 ' + Math.round(W * 0.042) + 'px ' + PIXF9;
+    ctx.fillText('포토존 배경 준비 중', W / 2, H * 0.545);
+    ctx.fillStyle = '#A08C86';
+    ctx.font = '700 ' + Math.round(W * 0.026) + 'px ' + PIXF9;
+    ctx.fillText('관리(⚙) → 전시·티켓에서 배경을 추가해 보세요', W / 2, H * 0.595);
+    ctx.restore();
+  }
+
   async function drawPhotoBg(ctx, W, H, bgOrId) {
     var bg = (bgOrId && typeof bgOrId === 'object') ? bgOrId : findPhotoBg(bgOrId);
-    if (!bg) bg = photoBgList()[0];
     ctx.save();
-    if (bg.img) {
+    if (!bg) {
+      drawEmptyPhotoBg(ctx, W, H);
+    } else if (bg.img) {
       try {
         var custom = await loadImage(bg.img);
         drawCover(ctx, custom, 0, 0, W, H);
       } catch (e) {
-        ctx.fillStyle = '#FBE7EE';
-        ctx.fillRect(0, 0, W, H);
+        drawEmptyPhotoBg(ctx, W, H);
       }
     } else if (bg.kind === 'night') {
-      try {
-        var img = await loadImage('./assets/night3d.webp');
-        drawCover(ctx, img, 0, 0, W, H);
-      } catch (e) {
-        ctx.fillStyle = '#2A1E3D';
-        ctx.fillRect(0, 0, W, H);
+      /* 절차적 밤하늘(코드 드로잉 · 사진 불필요) */
+      var ng = ctx.createLinearGradient(0, 0, 0, H);
+      ng.addColorStop(0, '#2A1E3D'); ng.addColorStop(0.6, '#4B3A6B'); ng.addColorStop(1, '#2A1E3D');
+      ctx.fillStyle = ng; ctx.fillRect(0, 0, W, H);
+      var seed = 7;
+      for (var si = 0; si < 46; si++) {
+        seed = (seed * 9301 + 49297) % 233280;
+        var sx = (seed / 233280) * W;
+        seed = (seed * 9301 + 49297) % 233280;
+        var sy = (seed / 233280) * H * 0.8;
+        var sr = Math.max(1, W * (0.002 + (si % 4) * 0.0018));
+        ctx.fillStyle = si % 5 === 0 ? '#FFF2B8' : 'rgba(255,255,255,0.85)';
+        ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
       }
-      var vg = ctx.createLinearGradient(0, 0, 0, H);
-      vg.addColorStop(0, 'rgba(25,16,40,0.25)');
-      vg.addColorStop(0.3, 'rgba(0,0,0,0)');
-      vg.addColorStop(0.75, 'rgba(0,0,0,0)');
-      vg.addColorStop(1, 'rgba(25,16,40,0.38)');
-      ctx.fillStyle = vg;
-      ctx.fillRect(0, 0, W, H);
     } else if (bg.kind === 'wall') {
       drawCafeWall(ctx, W, H);
-    } else {
+    } else if (bg.kind === 'banner') {
       drawBannerBg(ctx, W, H);
+    } else {
+      drawEmptyPhotoBg(ctx, W, H);
     }
     ctx.restore();
   }
@@ -3157,7 +3217,7 @@
     ctx.textBaseline = 'middle';
     ctx.font = '800 ' + Math.round(W * 0.026) + 'px ' + SANS;
     ctx.letterSpacing = Math.round(W * 0.003) + 'px';
-    ctx.fillText('HYUNWOO ♡ NAGI · ONLINE SAENGKA', W / 2, H - (bottom + border) / 2 + 1);
+    ctx.fillText('ONLINE SAENGKA', W / 2, H - (bottom + border) / 2 + 1);
     ctx.letterSpacing = '0px';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
@@ -3169,6 +3229,18 @@
     var list = photoBgList();
     normalizePhotoSelection();
     box.textContent = '';
+    /* v5.0 · 배경이 공란이면 깔끔한 빈 슬롯 안내 (오류 없이) */
+    if (!list.length) {
+      var emp = document.createElement('div');
+      emp.className = 'bg-opt bg-opt-empty';
+      emp.innerHTML = '<span class="slot-empty bg-empty-frame" aria-hidden="true">＋</span><span>배경 없음</span>';
+      box.appendChild(emp);
+      var hint = el('photoBgEmptyHint');
+      if (hint) hint.classList.remove('hidden');
+      return;
+    }
+    var h2 = el('photoBgEmptyHint');
+    if (h2) h2.classList.add('hidden');
     for (var i = 0; i < list.length; i++) {
       var bg = list[i];
       var btn = document.createElement('button');
@@ -3436,7 +3508,7 @@
     el('blowAllBtn').classList.toggle('hidden', all);
     el('relightBtn').classList.toggle('hidden', !all);
     if (all) {
-      el('cakeSub').textContent = '소원을 빌었나요? 함께 축하해요, 현우 ♡ 나기!';
+      el('cakeSub').textContent = '소원을 빌었나요? 함께 축하해요 ♡!';
     } else if (count === 0) {
       el('cakeSub').textContent = '촛불 3개를 하나씩 탭해서 끄고 소원을 빌어 보세요!';
     } else {
@@ -3596,6 +3668,7 @@
       state.guestPage = 1;
       renderGuestbook();
       renderAdminGuest();
+      pushOnlineGuestbook();
       msgEl.value = '';
       el('guestMsgCount').textContent = '0';
       toast('포스트잇을 방명록 벽에 붙였어요 ♡');
@@ -3736,6 +3809,8 @@
   function savePlacedToppers(list) {
     state.visitor.cakeToppers = normalizePlacedToppers(list);
     scheduleVisitorSave(120);
+    /* v5.0 · 온라인 방에 있으면 케이크 토퍼 배치를 함께 공유 */
+    if (window.SaengkaOnline && window.SaengkaOnline.getStatus && window.SaengkaOnline.getStatus().joined) window.SaengkaOnline.pushToppers(state.visitor.cakeToppers);
   }
   function defaultTopperSpot(index) {
     var spots = [[0.27, 0.55, -7], [0.73, 0.55, 7], [0.20, 0.66, -4], [0.80, 0.66, 4], [0.5, 0.58, 0]];
@@ -4169,6 +4244,7 @@
     if (stx) m.signboardText = String(stx.value || '').replace(/\s+/g, ' ').trim().slice(0, 20);
     try {
       await storage.saveMeta(m);
+      notifyOnlineMeta();
       renderEntrance();
       renderInvite();
       if (sf.art) sfBuildStatic();
@@ -4249,6 +4325,7 @@
           renderAdminGallery();
           updateUsage();
           cafeBuildBackground();
+          cafeReloadGalleryImages().then(function () { if (state.screen === 'cafe' && state.entered) drawCafe(); });
           toast('사진을 삭제했어요.');
         });
       });
@@ -4324,6 +4401,8 @@
     renderAdminGallery();
     await updateUsage();
     cafeBuildBackground();
+    await cafeReloadGalleryImages();
+    if (state.screen === 'cafe' && state.entered) drawCafe();
     if (added) toast('사진 ' + added + '장을 전시 벽에 추가했어요! (IndexedDB 저장 완료)');
     else toast('사진을 추가하지 못했어요. 이미지 파일인지 확인해 주세요.');
   }
@@ -4373,6 +4452,7 @@
       meta.ticketDesign = defaultTicketDesign();
       meta = normalizeMeta(meta);
       await storage.saveMeta(meta);
+      notifyOnlineMeta();
       var now = Date.now();
       await storage.replaceGallery(DEFAULT_GALLERY.map(function (g, i) {
         return Object.assign({ addedAt: now - (DEFAULT_GALLERY.length - i) * 60000, custom: false }, g);
@@ -4386,6 +4466,7 @@
       renderAll();
       await cafeReloadNpcImages();
       await cafeReloadStandeeImages();
+      await cafeReloadGalleryImages();
       cafeBuildBackground();
       renderAdminNpc();
       renderAdminGoods();
@@ -4397,6 +4478,7 @@
       renderCookieOption();
       updateUsage();
       sfReloadImages();
+      pushOnlineGuestbook(); pushOnlineToppers();
       toast('카페 데이터를 기본 상태로 초기화했어요.');
     } catch (err) {
       console.warn('[saengka] 초기화 실패', err);
@@ -4480,6 +4562,7 @@
       state.guestbook = state.guestbook.filter(function (g) { return g.id !== id; });
       renderGuestbook();
       renderAdminGuest();
+      pushOnlineGuestbook();
       toast('방명록을 삭제했어요.');
     } catch (err) {
       console.warn(err);
@@ -4520,6 +4603,7 @@
       renderAll();
       await cafeReloadNpcImages();
       await cafeReloadStandeeImages();
+      await cafeReloadGalleryImages();
       cafeBuildBackground();
       renderAdminNpc();
       renderAdminGoods();
@@ -4528,6 +4612,7 @@
       renderTicketDesignForm();
       sfReloadImages();
       if (state.screen === 'cafe' && state.entered) drawCafe();
+      pushOnlineGuestbook(); pushOnlineToppers();
       toast('백업을 불러왔어요! (사진 ' + state.gallery.length + '장 · 방명록 ' + state.guestbook.length + '장)');
     } catch (err) {
       console.warn('[saengka] 백업 불러오기 실패', err);
@@ -4540,7 +4625,13 @@
     var npcs = state.meta && state.meta.npcs;
     var d = npcs && npcs[i];
     if (d && d.img && /^data:image\//.test(d.img)) return d.img;
-    return i === 0 ? NPC_DEFAULT_SRC.hyunwoo : NPC_DEFAULT_SRC.nagi;
+    return i === 0 ? NPC_DEFAULT_SRC.char1 : NPC_DEFAULT_SRC.char2;
+  }
+  /* v5.0 · 빈 슬롯 미리보기 토글 — 이미지가 있으면 img, 없으면 점선 ＋ 빈 슬롯 */
+  function setSlotPreview(imgEl, src, emptyEl) {
+    if (!imgEl) return;
+    if (src) { imgEl.src = assetUrl(src); imgEl.classList.remove('hidden'); if (emptyEl) emptyEl.classList.add('hidden'); }
+    else { imgEl.removeAttribute('src'); imgEl.classList.add('hidden'); if (emptyEl) emptyEl.classList.remove('hidden'); }
   }
 
   function renderAdminNpc() {
@@ -4550,12 +4641,12 @@
       var nameEl = el('npcName' + i), linesEl = el('npcLines' + i), pv = el('npcPreview' + i);
       if (nameEl) nameEl.value = d.name || '';
       if (linesEl) linesEl.value = (d.lines || []).join('\n');
-      if (pv) pv.src = assetUrl(npcSrc(i));
+      setSlotPreview(pv, npcSrc(i), el('npcPreviewEmpty' + i));
       var subBtn = document.querySelector('#adminModal .admin-subtab[data-npc-sub="' + i + '"]');
       if (subBtn) subBtn.textContent = '캐릭터 ' + (i + 1) + ' · ' + (d.name || DEFAULT_NPCS[i].name);
       /* v3.2 · 등신대 전용 이미지 · 크기 슬라이더 */
       var spv = el('standeePreview' + i);
-      if (spv) spv.src = assetUrl(standeeSrc(i));
+      setSlotPreview(spv, standeeSrc(i), el('standeePreviewEmpty' + i));
       var ssc = el('standeeScale' + i), sso = el('standeeScaleOut' + i);
       var sv = standeeScale(i);
       if (ssc) ssc.value = sv;
@@ -4655,6 +4746,7 @@
       var npcs = state.meta.npcs = state.meta.npcs || defaultNpcs();
       npcs[i].img = out;
       await storage.saveMeta(state.meta);
+      notifyOnlineMeta();
       renderAdminNpc();
       await cafeReloadNpcImages(i);
       sf.imgsReady = false; sf.imgs = {}; sfEnsureImages().then(function () { if (sf.art) sfBuildStatic(); });
@@ -4669,10 +4761,11 @@
     var npcs = state.meta.npcs = state.meta.npcs || defaultNpcs();
     npcs[i].img = '';
     await storage.saveMeta(state.meta);
+    notifyOnlineMeta();
     renderAdminNpc();
     await cafeReloadNpcImages(i);
     sf.imgsReady = false; sf.imgs = {}; sfEnsureImages().then(function () { if (sf.art) sfBuildStatic(); });
-    toast('기본 이미지로 되돌렸어요.');
+    toast('빈 슬롯으로 되돌렸어요.');
   }
 
   async function saveNpcFromForm(i) {
@@ -4683,6 +4776,7 @@
     npcs[i].lines = lines.length ? lines : DEFAULT_NPCS[i].lines.slice();
     try {
       await storage.saveMeta(state.meta);
+      notifyOnlineMeta();
       if (cafe.npcs[i]) {
         cafe.npcs[i].name = name;
         cafe.npcs[i].bubble = { text: npcs[i].lines[0], until: cafe.time + 6 };
@@ -4734,6 +4828,7 @@
     if (state.meta.charCount === v) return;
     state.meta.charCount = v;
     await storage.saveMeta(state.meta);
+    notifyOnlineMeta();
     applyCharMode();
     renderAdminNpc();
     switchNpcSub(state.npcTab === 1 && v === 2 ? 1 : 0);
@@ -4763,6 +4858,7 @@
       if (out.indexOf('data:image/webp') !== 0) out = c.toDataURL('image/png');
       state.meta.npcs[i].standeeImg = out;
       await storage.saveMeta(state.meta);
+      notifyOnlineMeta();
       renderAdminNpc();
       await cafeReloadStandeeImages(i);
       if (state.screen === 'cafe' && state.entered) drawCafe();
@@ -4777,11 +4873,12 @@
   async function resetStandeeImage(i) {
     state.meta.npcs[i].standeeImg = '';
     await storage.saveMeta(state.meta);
+    notifyOnlineMeta();
     renderAdminNpc();
     await cafeReloadStandeeImages(i);
     if (state.screen === 'cafe' && state.entered) drawCafe();
     if (!el('standeeModal').classList.contains('hidden')) shotStandeePhoto();
-    toast('기본 등신대 이미지로 되돌렸어요.');
+    toast('등신대를 빈 슬롯으로 되돌렸어요.');
   }
 
   function onStandeeScaleInput(i) {
@@ -4829,9 +4926,17 @@
     return lab;
   }
   function goodsThumb(src, cls) {
+    if (!src) {
+      var sp = document.createElement('span');
+      sp.className = 'goods-thumb slot-empty' + (cls ? ' ' + cls : '');
+      sp.setAttribute('aria-hidden', 'true');
+      sp.textContent = '＋';
+      return sp;
+    }
     var img = document.createElement('img');
     img.className = 'goods-thumb' + (cls ? ' ' + cls : '');
     img.alt = '';
+    img.draggable = false;
     img.src = assetUrl(src);
     return img;
   }
@@ -4945,7 +5050,7 @@
     list.forEach(function (p) {
       var row = document.createElement('div');
       row.className = 'goods-row'; row.dataset.id = p.id;
-      row.appendChild(goodsThumb(p.dynamic ? (currentHolder().img || 'assets/emblem-heart.webp') : p.img));
+      row.appendChild(goodsThumb(p.dynamic ? (currentHolder().img || '') : p.img));
       var main = document.createElement('div'); main.className = 'goods-main';
       var line = document.createElement('div'); line.className = 'goods-line';
       line.appendChild(goodsNameInput(p.name, 20, '전프레 이름', function (val) {
@@ -5145,7 +5250,7 @@
     saveMetaNow();
     preloadCakeToppers();
     afterGoodsChange();
-    toast('케이크 토퍼를 기본값(현우 · 나기 SD)으로 되돌렸어요.');
+    toast('케이크 토퍼를 기본값(빈 슬롯)으로 되돌렸어요.');
   }
 
   /* ── 예절샷 포토존 배경 관리 (meta.photoBgs) ── */
@@ -5163,6 +5268,12 @@
     var list = photoBgList();
     var token = ++photoBgToken;
     box.textContent = '';
+    if (!list.length) {
+      var emp = document.createElement('p');
+      emp.className = 'empty-admin';
+      emp.textContent = '포토존 배경이 없어요(기본 공란). 아래 ＋ 배경 추가로 사진을 올려 보세요!';
+      box.appendChild(emp);
+    }
     list.forEach(function (bg) {
       var row = document.createElement('div');
       row.className = 'goods-row'; row.dataset.id = bg.id;
@@ -5239,9 +5350,9 @@
     var list = photoBgList();
     var next = list.filter(function (b) { return b.id !== id; });
     if (!next.length) {
-      state.meta.photoBgs = defaultPhotoBgs();
+      state.meta.photoBgs = [];
       saveMetaNow(); afterPhotoBgChange();
-      toast('배경이 모두 삭제되어 기본 배경 3종으로 되돌렸어요.');
+      toast('배경을 모두 지웠어요. 기본값은 빈 슬롯이에요.');
       return;
     }
     state.meta.photoBgs = next;
@@ -5252,7 +5363,7 @@
   function resetPhotoBgsAll() {
     state.meta.photoBgs = defaultPhotoBgs();
     saveMetaNow(); afterPhotoBgChange();
-    toast('예절샷 배경을 기본 배경 3종으로 되돌렸어요.');
+    toast('포토존 배경을 기본값(빈 슬롯)으로 되돌렸어요.');
   }
 
   /* ─────────────────────────────────────────────
@@ -5719,6 +5830,7 @@
     av.done = true;
     state.visitor.avatar = av;
     saveVisitor().catch(function (e) { console.warn(e); });
+    if (window.SaengkaOnline && window.SaengkaOnline.refreshMe) window.SaengkaOnline.refreshMe();
     var wasEdit = state.avatarMode === 'edit' && state.entered;
     if (wasEdit) {
       showScreen('cafe');
@@ -5837,7 +5949,7 @@
 
   function buildNpcs() {
     var starts = [
-      /* v4.2 · 현우 스폰(1010,900)은 v4.1에서 j 테이블이 (940,940)으로 옮겨온 뒤 solid(869..1011,902..978)+r22 안에 들어가 멈춰 있던 자리 — v4.2에서 j가 (1120,595)로 빠져 다시 자유. 그래도 만일을 대비해 스폰 시 cafeNearestFree로 빈 자리를 보장 */
+      /* v5.0 · 캐릭터 1 스폰(1010,900)은 solid(869..1011,902..978)+r22 안에 들어가 멈춰 있던 자리 — j가 (1120,595)로 빠져 다시 자유. 그래도 만일을 대비해 스폰 시 cafeNearestFree로 빈 자리를 보장 */
       { x: 1010, y: 900, facing: -1, phase: 0, speed: 56, wait: 2.2 },
       { x: 610, y: 860, facing: 1, phase: 2.1, speed: 50, wait: 3.1 }
     ];
@@ -5989,7 +6101,7 @@
     if (!last || !last.drink) return null;
     var cons = syncConsumption();
     if (cons.drink <= 0) return null;
-    return { drink: last.drink, holder: last.holder || 'emblem' };
+    return { drink: last.drink, holder: last.holder || 'holder1' };
   }
   function heldDrinkLevel() {
     var last = lastOrder();
@@ -6169,7 +6281,7 @@
     if (cafe.nearSeat) sitDownOnSeat(cafe.nearSeat);
   }
 
-  /* v3.1 · 좌석 앉기 / 일어나기 */
+  /* v3.1 · 좌석 앉기 / 일어서기 */
   function sitDownOnSeat(seat) {
     if (!seat || cafe.sit) return;
     var p = cafe.player;
@@ -6434,6 +6546,9 @@
       }
       cafe.nearSeat = nearest;
     }
+    /* v5.0 · 온라인 친구 아바타 보간 이동 + 내 좌표 전송(2초 디바운스는 online.js) */
+    updatePeerViews(dt);
+    pushOnlinePos();
     cafeSyncZoneUi();
   }
 
@@ -6456,26 +6571,34 @@
       ['part_plant_a', './assets/parts/plant_a.png'],
       ['part_plant_b', './assets/parts/plant_b.png'],
       ['part_table_4', './assets/parts/table_4.png'],
-      ['part_table_2', './assets/parts/table_2.png'],
-      ['frame1', './assets/poster-mirror.webp'],
-      ['frame2', './assets/selfie-frame.webp'],
-      ['frame3', './assets/night3d.webp'],
-      ['frame4', './assets/kiss-color.webp'],
-      ['frame5', './assets/photobooth-handheart.webp'],
-      ['poster', './assets/poster-mirror.webp'],
-      ['kissbw', './assets/kiss-bw.webp'],
-      ['holder_emblem', './assets/emblem-heart.webp'],
-      ['holder_sd', './assets/sd-cat-bunny.webp']
+      ['part_table_2', './assets/parts/table_2.png']
     ];
     var jobs = list.map(function (it) {
       return loadImage(it[1]).then(function (img) { cafe.images[it[0]] = img; cafe.srcs[it[0]] = it[1]; }).catch(function () {});
     });
     jobs.push(cafeReloadNpcImages());
     jobs.push(cafeReloadStandeeImages());
+    jobs.push(cafeReloadGalleryImages());
     return Promise.all(jobs).then(function () {
       cafe.imagesReady = true;
       cafeBgTheme = ''; /* v3.4: 배경 준비 완료 → 다음 cafeBuildBackground()에서 캐시 생성 */
     });
+  }
+  /* v5.0 · 카페 벽면 액자 5개 — 주인장이 올린 전시 사진(state.gallery) 앞 5장을 벽에 걸고, 없으면 빈 슬롯 */
+  function cafeReloadGalleryImages() {
+    var list = (state.gallery || []).slice(0, 5);
+    var jobs = [];
+    for (var i = 0; i < 5; i++) {
+      var src = list[i] ? list[i].src : '';
+      if (!src) { delete cafe.images['gal' + i]; delete cafe.srcs['gal' + i]; continue; }
+      (function (idx, s) {
+        var url = assetUrl(s);
+        jobs.push(loadFreshImage(url).then(function (img) {
+          cafe.images['gal' + idx] = img; cafe.srcs['gal' + idx] = url;
+        }).catch(function () { delete cafe.images['gal' + idx]; delete cafe.srcs['gal' + idx]; }));
+      })(i, src);
+    }
+    return Promise.all(jobs);
   }
   /* v3.2 · 등신대 전용 이미지 (NPC SD 이미지와 분리 · meta.npcs[i].standeeImg) */
   function cafeReloadStandeeImages(only) {
@@ -6483,12 +6606,13 @@
     return Promise.all(idxs.map(function (i) {
       var src = standeeSrc(i);
       var url = assetUrl(src);
+      if (!src) { delete cafe.images['standee' + i]; delete cafe.srcs['standee' + i]; return Promise.resolve(); }
       return loadFreshImage(url).then(function (img) {
         cafe.images['standee' + i] = img;
         cafe.srcs['standee' + i] = src;
         delete cropCache[src];
         getCrop(src, img);
-      }).catch(function () {});
+      }).catch(function () { delete cafe.images['standee' + i]; delete cafe.srcs['standee' + i]; });
     }));
   }
   function cafeReloadNpcImages(only) {
@@ -6496,12 +6620,13 @@
     return Promise.all(idxs.map(function (i) {
       var src = npcSrc(i);
       var url = assetUrl(src);
+      if (!src) { delete cafe.images['npc' + i]; delete cafe.srcs['npc' + i]; return Promise.resolve(); }
       return loadFreshImage(url).then(function (img) {
         cafe.images['npc' + i] = img;
         cafe.srcs['npc' + i] = src;
         delete cropCache[src];
         getCrop(src, img);
-      }).catch(function () {});
+      }).catch(function () { delete cafe.images['npc' + i]; delete cafe.srcs['npc' + i]; });
     }));
   }
 
@@ -6732,10 +6857,10 @@
     ctx.restore();
   }
 
-  /* 벽면: 전시 액자 5개 (업로드 갤러리 기본 이미지 — 원본 색 그대로) */
+  /* 벽면: 전시 액자 5개 — v5.0: 주인장이 올린 전시 사진(앞 5장)을 순서대로 걸고, 사진이 없으면 깔끔한 빈 액자 */
   function drawCafeGalleryFrames(ctx, P, theme) {
     var im = cafe.images;
-    var gImgs = [im.frame1, im.frame2, im.frame3, im.frame4, im.frame5];
+    var gImgs = [im.gal0, im.gal1, im.gal2, im.gal3, im.gal4];
     var f = CAFE_WALL.frames;
     for (var i = 0; i < 5; i++) {
       var x = f.x0 + i * (f.w + f.gap), y = f.y, w = f.w, h = f.h;
@@ -6751,7 +6876,21 @@
       if (gImgs[i]) {
         ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
         drawCover(ctx, gImgs[i], ix, iy, iw, ih);
-      } else { ctx.fillStyle = P.accentXL; ctx.fillRect(ix, iy, iw, ih); }
+      } else {
+        /* v5.0 · 빈 액자(빈 슬롯) — 점선 테두리 + 사진 안내 */
+        ctx.fillStyle = P.accentXL; ctx.fillRect(ix, iy, iw, ih);
+        ctx.strokeStyle = P.accent; ctx.globalAlpha = 0.65; ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 4]);
+        rr(ctx, ix + 5, iy + 5, iw - 10, ih - 10, 3); ctx.stroke();
+        ctx.setLineDash([]); ctx.globalAlpha = 1;
+        ctx.fillStyle = P.accentD; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = '800 ' + Math.max(7, Math.round(iw * 0.22)) + 'px ' + PIXF9;
+        ctx.fillText('＋', ix + iw / 2, iy + ih / 2 - 4);
+        ctx.font = '700 ' + Math.max(6, Math.round(iw * 0.14)) + 'px ' + PIXF9;
+        ctx.fillStyle = P.inkSoft;
+        ctx.fillText('PHOTO', ix + iw / 2, iy + ih / 2 + ih * 0.20);
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      }
       ctx.restore();
       ctx.fillStyle = i % 2 ? P.accent : P.blue;
       heartPath(ctx, x + w / 2, y + h - 13, 5.5); ctx.fill();
@@ -6761,7 +6900,7 @@
     }
   }
 
-  /* 벽면 안내 칠판 (sign_frame 파츠 안쪽) — 분필 HAPPY DAY */
+  /* 벽면 안내 칠판 (sign_frame 파츠 안쪽) — 입간판 문구(signboardTextVal)를 분필 글씨로 */
   function drawNoticeChalkText(ctx, P, theme) {
     var c = CAFE_WALL.chalk, w = c.w, h = c.h;
     var ix = c.x + w * (13 / 154), iy = c.y + h * (15 / 231), iw = w * (128 / 154), ih = h * (202 / 231);
@@ -6775,10 +6914,13 @@
     var cA = cBgLum > 165 ? '0.86' : '0.92';
     ctx.font = '800 ' + sz + 'px ' + PIXF;
     ctx.fillStyle = 'rgba(' + cRgb[0] + ',' + cRgb[1] + ',' + cRgb[2] + ',' + cA + ')';
-    ctx.fillText('HAPPY', ix + iw / 2, iy + ih * 0.31);
-    ctx.fillText('DAY', ix + iw / 2, iy + ih * 0.49);
+    var txt = signboardTextVal();
+    var lines = wrapWords(ctx, txt, iw * 0.86, 2);
+    var lh = Math.round(sz * 1.05);
+    var ty0 = iy + ih * 0.42 - (lines.length - 1) * lh / 2;
+    lines.forEach(function (ln, li) { ctx.fillText(ln, ix + iw / 2, ty0 + li * lh); });
     ctx.fillStyle = cBgLum > 165 ? (art.signLine || '#F6A8C0') : (art.signboardBorder || art.signLine || '#F6A8C0');
-    heartPath(ctx, ix + iw / 2, iy + ih * 0.67, sz * 0.42); ctx.fill();
+    heartPath(ctx, ix + iw / 2, iy + ih * (lines.length > 1 ? 0.72 : 0.67), sz * 0.42); ctx.fill();
     ctx.strokeStyle = 'rgba(' + cRgb[0] + ',' + cRgb[1] + ',' + cRgb[2] + ',0.5)'; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.moveTo(ix + iw * 0.2, iy + ih * 0.80); ctx.lineTo(ix + iw * 0.8, iy + ih * 0.80); ctx.stroke();
     ctx.restore();
@@ -7111,6 +7253,22 @@
       ctx.translate(cx, baseY);
       paintCutout(ctx, img, src, h);
       ctx.restore();
+    } else {
+      /* v5.0 · 빈 슬롯 등신대 — 점선 실루엣 프레임 + 안내 문구 */
+      var bw0 = h * 0.52, bh0 = h * 0.92;
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.72)';
+      rr(ctx, cx - bw0 / 2, baseY - bh0 - 2, bw0, bh0, 14); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.setLineDash([9, 7]);
+      rr(ctx, cx - bw0 / 2, baseY - bh0 - 2, bw0, bh0, 14); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '800 ' + Math.round(bw0 * 0.42) + 'px ' + SANS;
+      ctx.fillText('＋', cx, baseY - bh0 * 0.56);
+      ctx.font = '700 ' + Math.round(bw0 * 0.19) + 'px ' + PIXF9;
+      ctx.fillStyle = P.inkSoft;
+      ctx.fillText('등신대', cx, baseY - bh0 * 0.31);
+      ctx.restore();
     }
     // 이름표
     ctx.fillStyle = col;
@@ -7127,13 +7285,27 @@
     var img = im[key];
     var src = cafe.srcs[key] || npcSrc(n.idx);
     var h = 106;
-    var cr = getCrop(src, img);
+    var cr = img ? getCrop(src, img) : { sx: 0, sy: 0, sw: 1, sh: 1 };
     var w = h * (cr.sw / cr.sh);
     /* v3.1: bob(둥실)·sq(찌그러짐) 완전 제거 → 정지 시 고정, 이동 시 스르륵만 */
     ctx.save();
     ctx.fillStyle = 'rgba(60,40,30,0.22)';
     ctx.beginPath(); ctx.ellipse(n.x, n.y + 1, Math.max(18, w * 0.34), 7, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+    if (!img) {
+      /* v5.0 · 빈 슬롯 NPC — 점선 원형 자리표시 (이미지를 올리면 바로 캐릭터로 바뀜) */
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.60)';
+      ctx.beginPath(); ctx.arc(n.x, n.y - 46, 36, 0, Math.PI * 2); ctx.fill();
+      var ncol = n.idx === 0 ? P.blue : P.accent;
+      ctx.strokeStyle = ncol; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.arc(n.x, n.y - 46, 36, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = ncol; ctx.font = '800 34px ' + SANS; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('＋', n.x, n.y - 48);
+      ctx.restore();
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    }
     if (img) {
       ctx.save();
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
@@ -7445,6 +7617,7 @@
       ents.push({ y: sdy, kind: 'standee', idx: 1, x: sdcx + sdx });
     }
     cafe.npcs.forEach(function (n) { ents.push({ y: n.y, kind: 'npc', npc: n }); });
+    Object.keys(peerViews).forEach(function (uid) { var pv = peerViews[uid]; ents.push({ y: pv.y, kind: 'peer', uid: uid }); });
     ents.push({ y: cafe.player.y, kind: 'player' });
     ents.sort(function (a, b) { return a.y - b.y; });
     cafe.labels = [];
@@ -7452,6 +7625,7 @@
     ents.forEach(function (e) {
       if (e.kind === 'standee') drawCafeStandeeEntity(ctx, e.x, e.y, e.idx, P, im, !!e.single);
       else if (e.kind === 'npc') drawCafeNpc(ctx, e.npc, im, t, P);
+      else if (e.kind === 'peer') drawCafePeer(ctx, peerViews[e.uid], P);
       else drawCafePlayer(ctx, t, P, im);
     });
     // 4) 위 도트 레이어 (목표점 · 먼지 · 문 반짝임)
@@ -8137,7 +8311,7 @@
   }
 
   /* ─────────────────────────────────────────────
-     16. 현우 & 나기 등신대 기념샷 (1080×1080 · 도트 포스트카드)
+     16. 캐릭터 등신대 기념샷 (1080×1080 · 도트 포스트카드) + v5.0 최대 5명 단체샷
      v3.8 · 가로로 넓은 등신대 자동 fit(비례 축소 + 간격 보정) · 대상 선택 · 드래그 이동 · 크기 슬라이더 · 위치 초기화
      ───────────────────────────────────────────── */
   var standeePhotoCanvas = null;
@@ -8225,16 +8399,20 @@
   function bindStandeePreviewDrag() {
     var img = el('standeePhotoImg');
     if (!img) return;
+    /* v5.0 · 투명 보호층(.img-protect-layer)이 이미지 위를 덮어도 드래그가 되도록 래퍼에서 포인터를 받는다 */
+    var surface = img.closest('.standee-preview-wrap') || img;
     var drag = { active: false, pid: null, x: 0, y: 0 };
-    img.addEventListener('pointerdown', function (e) {
+    surface.addEventListener('pointerdown', function (e) {
       if (!standeeEdit || img.dataset.ready !== '1') return;
+      if (e.target && e.target.closest && e.target.closest('.standee-loading')) return;
       drag.active = true; drag.pid = e.pointerId;
       drag.x = e.clientX; drag.y = e.clientY;
-      try { img.setPointerCapture(e.pointerId); } catch (err) {}
+      try { surface.setPointerCapture(e.pointerId); } catch (err) {}
       img.classList.add('dragging');
+      if (surface !== img) surface.classList.add('dragging');
       e.preventDefault();
     });
-    img.addEventListener('pointermove', function (e) {
+    surface.addEventListener('pointermove', function (e) {
       if (!drag.active || !standeeEdit) return;
       var rect = img.getBoundingClientRect();
       if (!rect.width) return;
@@ -8252,16 +8430,18 @@
       if (!drag.active) return;
       drag.active = false;
       img.classList.remove('dragging');
-      try { if (drag.pid != null) img.releasePointerCapture(drag.pid); } catch (err) {}
+      if (surface !== img) surface.classList.remove('dragging');
+      try { if (drag.pid != null) surface.releasePointerCapture(drag.pid); } catch (err) {}
       drag.pid = null;
     }
-    img.addEventListener('pointerup', endDrag);
-    img.addEventListener('pointercancel', endDrag);
+    surface.addEventListener('pointerup', endDrag);
+    surface.addEventListener('pointercancel', endDrag);
   }
 
   function openStandeePhoto() {
     resetStandeeEdit();
     openModal(el('standeeModal'));
+    renderGroupShotList();
     var loading = el('standeeLoading');
     loading.textContent = '사진을 찍는 중… 📸';
     loading.classList.remove('hidden');
@@ -8468,6 +8648,21 @@
         octx.translate(cx, feet - 2);
         paintCutout(octx, img, key, h);
         octx.restore();
+      } else {
+        /* v5.0 · 빈 슬롯 등신대 — 점선 프레임 + 안내 문구 */
+        var bw1 = h * 0.52, bh1 = h * 0.94;
+        hdRound(octx, cx - bw1 / 2, feet - 2 - bh1, bw1, bh1, 22, 'rgba(255,255,255,0.82)', null);
+        octx.save();
+        octx.strokeStyle = col; octx.lineWidth = 6; octx.setLineDash([16, 12]);
+        rr(octx, cx - bw1 / 2, feet - 2 - bh1, bw1, bh1, 22); octx.stroke();
+        octx.setLineDash([]);
+        octx.fillStyle = col; octx.textAlign = 'center'; octx.textBaseline = 'middle';
+        octx.font = '800 ' + Math.round(bw1 * 0.40) + 'px ' + SANS;
+        octx.fillText('＋', cx, feet - bh1 * 0.58);
+        octx.font = '700 ' + Math.round(bw1 * 0.17) + 'px ' + PIXF9;
+        octx.fillStyle = P.inkSoft;
+        octx.fillText('등신대 사진', cx, feet - bh1 * 0.30);
+        octx.restore();
       }
     }
     if (single) {
@@ -8477,7 +8672,8 @@
       standee(im1, standeeSrc(1), draw1.cx, draw1.feet, draw1.h, P.accent);
     }
 
-    /* 내 캐릭터(음료 포함) — 2명: 두 등신대 사이 정중앙 앞쪽 / 1명: 등신대 옆·앞에 자연스럽게 · v3.8 편집 반영 */
+    /* 내 캐릭터(음료 포함) — 2명: 두 등신대 사이 정중앙 앞쪽 / 1명: 등신대 옆·앞에 자연스럽게 · v3.8 편집 반영
+       v5.0 · 👥 단체샷(최대 5명)이면 본인 + 같은 방 친구를 겹치지 않게 기본 정렬 (본인은 기존 편집 av 그대로) */
     var avNk = isNekoninId(av.species);
     var avDim = avatarFrameSize(av);
     var spr = getAvatarSprite(av, avNk ? {
@@ -8491,13 +8687,71 @@
     var avZ = eav.zoom / 100;
     var avH = avBaseH * avZ, avW = Math.round(avH * avDim.w / avDim.h);
     var avCX = avBaseCX + eav.dx, avFeet = avBaseFeet + eav.dy;
-    octx.save();
-    octx.fillStyle = 'rgba(60,40,30,0.22)';
-    octx.beginPath(); octx.ellipse(avCX, avFeet + 2, 92 * avZ, 18 * avZ, 0, 0, Math.PI * 2); octx.fill();
-    octx.imageSmoothingEnabled = false;
-    octx.drawImage(spr, avCX - Math.round(avW / 2), avFeet - avH, avW, avH);
-    octx.restore();
-    octx.imageSmoothingEnabled = true;
+    var gMembers = groupShotMembers(av, nick);
+    var nGroup = gMembers.length;
+    var groupInfo = { count: nGroup, uids: gMembers.map(function (m) { return m.uid; }), slots: [], overlap: false };
+    if (nGroup > 1) {
+      var presets = {
+        2: { xs: [300, 780], feet: [910, 910], hs: [230, 230], selfIdx: 0 },
+        3: { xs: [218, 540, 862], feet: [878, 914, 878], hs: [200, 232, 200], selfIdx: 1 },
+        4: { xs: [212, 426, 655, 869], feet: [872, 902, 902, 872], hs: [185, 215, 215, 185], selfIdx: 1 },
+        5: { xs: [97, 292, 519, 746, 940], feet: [862, 890, 916, 890, 862], hs: [165, 200, 230, 200, 165], selfIdx: 2 }
+      };
+      var pset = presets[nGroup];
+      var slots = [];
+      var otherIdx = 0;
+      for (var gi = 0; gi < nGroup; gi++) {
+        var mem = (gi === pset.selfIdx) ? gMembers[0] : gMembers[1 + otherIdx++];
+        slots.push({ member: mem, x: pset.xs[gi], feet: pset.feet[gi], h: pset.hs[gi] });
+      }
+      /* 뒤쪽(발이 위) → 앞쪽 순서로 그리기 — 본인이 맨 앞 */
+      slots.sort(function (a, b) { return (a.feet - b.feet) || (a.member.isMe ? 1 : -1); });
+      slots.forEach(function (slot) {
+        var m = slot.member;
+        var mav = m.isMe ? av : normalizeAvatar(m.avatar);
+        var isNk = isNekoninId(mav.species);
+        var mDim = avatarFrameSize(mav);
+        var mspr = getAvatarSprite(mav, isNk ? { dir: 'down', col: 1, drink: '', holder: '', level: 0 } : { ear: true, tail: true, blink: false, drink: '', holder: '', level: 0 });
+        var dxm = m.isMe ? eav.dx : 0, dym = m.isMe ? eav.dy : 0, zm = m.isMe ? (eav.zoom / 100) : 1;
+        var mh = slot.h * zm, mw = Math.round(mh * mDim.w / mDim.h);
+        var mx = slot.x + dxm, mfeet = slot.feet + dym;
+        octx.save();
+        octx.fillStyle = 'rgba(60,40,30,0.22)';
+        octx.beginPath(); octx.ellipse(mx, mfeet + 2, mw * 0.40, Math.max(12, mh * 0.075), 0, 0, Math.PI * 2); octx.fill();
+        octx.imageSmoothingEnabled = false;
+        octx.drawImage(mspr, Math.round(mx - mw / 2), Math.round(mfeet - mh), mw, mh);
+        octx.restore();
+        octx.imageSmoothingEnabled = true;
+        /* 이름표 pill (발밑 · 하단 패널 위) */
+        var nmTxt = String(m.nick || '손님').slice(0, 10);
+        octx.save();
+        octx.font = '800 22px ' + PIXF9; octx.textAlign = 'center'; octx.textBaseline = 'middle';
+        var nw2 = Math.min(200, Math.max(64, Math.ceil(octx.measureText(nmTxt).width) + 28));
+        var px2 = Math.max(12, Math.min(1068 - nw2, Math.round(mx - nw2 / 2)));
+        var py2 = Math.round(mfeet + 6);
+        hdRound(octx, px2, py2, nw2, 34, 12, P.out, null);
+        hdRound(octx, px2 + 3, py2 + 3, nw2 - 6, 28, 9, m.isMe ? P.accent : P.cream, null);
+        octx.fillStyle = m.isMe ? '#FFFFFF' : P.ink;
+        octx.fillText(nmTxt, px2 + nw2 / 2, py2 + 18);
+        octx.restore();
+        groupInfo.slots.push({ uid: m.uid, nick: m.nick || '', isMe: !!m.isMe, x: Math.round(mx), feet: Math.round(mfeet), h: Math.round(mh), w: mw, l: Math.round(mx - mw / 2), r: Math.round(mx + mw / 2) });
+        if (m.isMe) { avCX = mx; avFeet = mfeet; avH = mh; avW = mw; }
+      });
+      for (var oi = 0; oi < groupInfo.slots.length; oi++) {
+        for (var oj = oi + 1; oj < groupInfo.slots.length; oj++) {
+          var ga = groupInfo.slots[oi], gb = groupInfo.slots[oj];
+          if (ga.r > gb.l && gb.r > ga.l) groupInfo.overlap = true;
+        }
+      }
+    } else {
+      octx.save();
+      octx.fillStyle = 'rgba(60,40,30,0.22)';
+      octx.beginPath(); octx.ellipse(avCX, avFeet + 2, 92 * avZ, 18 * avZ, 0, 0, Math.PI * 2); octx.fill();
+      octx.imageSmoothingEnabled = false;
+      octx.drawImage(spr, avCX - Math.round(avW / 2), avFeet - avH, avW, avH);
+      octx.restore();
+      octx.imageSmoothingEnabled = true;
+    }
 
     /* 검증용 메타 (화면에는 표시되지 않음) */
     var r0 = draw0.cx + draw0.w / 2, l0 = draw0.cx - draw0.w / 2;
@@ -8519,7 +8773,8 @@
       gap: single ? 0 : Math.round(l1 - r0),
       overlap: single ? false : (r0 > l1),
       inBounds: single ? (l0 >= -0.5 && r0 <= 1080.5) : (l0 >= -0.5 && r0 <= 1080.5 && l1 >= -0.5 && r1 <= 1080.5),
-      src0: standeeSrc(0), src1: single ? '' : standeeSrc(1)
+      src0: standeeSrc(0), src1: single ? '' : standeeSrc(1),
+      group: groupInfo
     };
 
     /* 상단 타이틀 · 날짜 pill (고해상도 Galmuri) */
@@ -8630,7 +8885,7 @@
     el('ticketFooter').value = td.footer;
     el('ticketNumberPrefix').value = td.numberPrefix;
     el('ticketAccentPicker').value = td.accent;
-    el('ticketImgThumb').src = td.image || './assets/emblem-heart.webp';
+    setSlotPreview(el('ticketImgThumb'), td.image, el('ticketImgThumbEmpty'));
     var box = el('ticketAccentSwatches');
     box.textContent = '';
     TICKET_ACCENT_PRESETS.forEach(function (p) {
@@ -8712,6 +8967,7 @@
   function saveTicketDesignNow() {
     if (ticketSaveTimer) { clearTimeout(ticketSaveTimer); ticketSaveTimer = null; }
     if (!state.meta) return Promise.resolve();
+    notifyOnlineMeta();
     return storage.saveMeta(state.meta).then(function () {
       refreshIssuedTicketAfterDesign();
     }).catch(function (e) { console.warn(e); });
@@ -8758,7 +9014,7 @@
       var dataUrl = await compressImageFile(file, 512, 0.85);
       var td = currentTicketDesign();
       td.image = dataUrl;
-      el('ticketImgThumb').src = dataUrl;
+      setSlotPreview(el('ticketImgThumb'), dataUrl, el('ticketImgThumbEmpty'));
       renderTicketDesignPreview();
       renderInviteEmblem();
       await saveTicketDesignNow();
@@ -8772,17 +9028,17 @@
   function resetTicketImage() {
     var td = currentTicketDesign();
     td.image = '';
-    el('ticketImgThumb').src = './assets/emblem-heart.webp';
+    setSlotPreview(el('ticketImgThumb'), '', el('ticketImgThumbEmpty'));
     renderTicketDesignPreview();
     renderInviteEmblem();
     saveTicketDesignNow();
-    toast('티켓 이미지를 기본 엠블럼으로 되돌렸어요 ♡');
+    toast('티켓 이미지를 빈 슬롯으로 되돌렸어요 ♡');
   }
 
   /* v3.3 · 관리 → 카페 정보 · 입간판(포스터) 사진 미리보기/업로드/복원 · v3.4 문구 입력칸 연동 */
   function renderAdminSignboard() {
     var pv = el('signboardPreview');
-    if (pv) pv.src = assetUrl(signboardSrc());
+    setSlotPreview(pv, signboardSrc(), el('signboardPreviewEmpty'));
     var tx = el('fSignboardText');
     if (tx) tx.value = (state.meta && state.meta.signboardText) || '';
   }
@@ -8828,7 +9084,218 @@
     await saveMetaNow();
     renderAdminSignboard();
     await sfReloadImages();
-    toast('입간판 사진을 기본 포스터로 되돌렸어요.');
+    toast('입간판 사진을 빈 슬롯으로 되돌렸어요.');
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     v5.0 · 🌐 온라인 함께하기(online.js 연동) + 👥 단체샷(최대 5명)
+     · 방에 연결되지 않았으면 onlinePeers = [] → 완전 로컬 모드 그대로
+     · 접속자 아바타는 부드러운 보간 이동 · 방명록은 id 기준 병합
+     ════════════════════════════════════════════════════════════ */
+  var onlinePeers = [];
+  var peerViews = {};
+  var peerSigPrev = '';
+  var groupShot = { on: false, selected: {} };
+  var lastPosPush = { x: 0, y: 0, dir: '' };
+
+  function onlineOthers() {
+    return (onlinePeers || []).filter(function (p) { return p && !p.isMe && p.uid; });
+  }
+  function groupShotMembers(selfAv, selfNick) {
+    var list = [{ isMe: true, uid: 'me', nick: selfNick || 'GUEST', avatar: selfAv }];
+    if (!groupShot.on) return list;
+    onlineOthers().forEach(function (p) {
+      if (groupShot.selected[p.uid] && list.length < 5) list.push({ isMe: false, uid: p.uid, nick: p.nick || '손님', avatar: normalizeAvatar(p.avatar) });
+    });
+    return list;
+  }
+  function renderGroupShotList() {
+    var btn = el('groupShotToggle'), note = el('groupShotNote'), list = el('groupShotList'), cnt = el('groupShotCount'), box = el('groupShotBox');
+    if (!btn) return;
+    var others = onlineOthers();
+    var st = window.SaengkaOnline ? window.SaengkaOnline.getStatus() : null;
+    var joined = !!(st && st.joined);
+    /* 선택된 친구 중 사라진 사람 정리 */
+    var validUids = {}; others.forEach(function (p) { validUids[p.uid] = 1; });
+    Object.keys(groupShot.selected).forEach(function (u) { if (!validUids[u]) delete groupShot.selected[u]; });
+    var selCount = Object.keys(groupShot.selected).length;
+    btn.textContent = groupShot.on ? '단체샷 끄기' : '단체샷 켜기';
+    btn.setAttribute('aria-pressed', groupShot.on ? 'true' : 'false');
+    btn.classList.toggle('active', groupShot.on);
+    var myNick = (state.visitor.nickname || '').trim() || 'GUEST';
+    if (!joined) note.textContent = '온라인 방에 참여하면 함께 접속한 친구와 최대 5명까지 단체샷을 찍을 수 있어요. 지금은 본인 1명으로 찍혀요.';
+    else if (!others.length) note.textContent = '지금은 혼자 접속 중이에요 — 본인 1명으로 찍혀요. 친구가 이 방에 들어오면 여기에 나타나요 ♡';
+    else note.textContent = groupShot.on ? '함께 찍을 친구를 골라 보세요 (본인 포함 최대 5명 · 체크하면 바로 반영)' : '단체샷을 켜면 함께 접속한 친구를 골라 최대 5명까지 함께 찍을 수 있어요.';
+    list.classList.toggle('hidden', !groupShot.on);
+    list.textContent = '';
+    if (groupShot.on) {
+      var meRow = document.createElement('label');
+      meRow.className = 'group-shot-item me';
+      meRow.innerHTML = '<input type="checkbox" checked disabled><span>⭐ ' + esc(myNick) + ' (나)</span>';
+      list.appendChild(meRow);
+      others.forEach(function (p) {
+        var on = !!groupShot.selected[p.uid];
+        var dis = !on && selCount >= 4;
+        var row = document.createElement('label');
+        row.className = 'group-shot-item' + (on ? ' checked' : '') + (dis ? ' disabled' : '');
+        var cb = document.createElement('input');
+        cb.type = 'checkbox'; cb.checked = on; cb.disabled = dis; cb.dataset.uid = p.uid;
+        cb.addEventListener('change', function () { onGroupShotCheck(p.uid, cb.checked); });
+        var sp = document.createElement('span'); sp.textContent = '🐾 ' + (p.nick || '손님');
+        row.append(cb, sp);
+        list.appendChild(row);
+      });
+    }
+    if (cnt) cnt.textContent = '선택 ' + (1 + selCount) + ' / 5명';
+    if (box) box.classList.toggle('on', groupShot.on);
+  }
+  function onGroupShotCheck(uid, checked) {
+    if (checked) {
+      if (Object.keys(groupShot.selected).length >= 4) {
+        toast('최대 5명까지 함께 찍을 수 있어요! (본인 포함)');
+        renderGroupShotList();
+        return;
+      }
+      groupShot.selected[uid] = true;
+    } else {
+      delete groupShot.selected[uid];
+    }
+    renderGroupShotList();
+    shotStandeePhoto();
+  }
+  function onGroupShotToggle() {
+    groupShot.on = !groupShot.on;
+    if (!groupShot.on) groupShot.selected = {};
+    renderGroupShotList();
+    shotStandeePhoto();
+    toast(groupShot.on ? '👥 단체샷 모드! 함께 찍을 친구를 골라 보세요 (최대 5명)' : '단체샷을 껐어요 — 본인 1명 기념샷으로 돌아갔어요');
+  }
+
+  function onOnlinePeers(peers) {
+    peers = Array.isArray(peers) ? peers : [];
+    onlinePeers = peers;
+    var others = onlineOthers();
+    var seen = {};
+    others.forEach(function (p) {
+      seen[p.uid] = 1;
+      var pv = peerViews[p.uid];
+      if (!pv) pv = peerViews[p.uid] = { uid: p.uid, x: p.x, y: p.y, tx: p.x, ty: p.y, dir: p.dir || 'down', dirTarget: p.dir || 'down', moving: false, walk: 0, nick: p.nick, avatar: p.avatar };
+      pv.tx = p.x; pv.ty = p.y; pv.dirTarget = p.dir || 'down'; pv.nick = p.nick || '손님'; pv.avatar = p.avatar;
+    });
+    Object.keys(peerViews).forEach(function (u) { if (!seen[u]) delete peerViews[u]; });
+    var sig = peers.map(function (p) { return p.uid + ':' + (p.nick || '') + ':' + ((p.avatar && p.avatar.species) || '') + ':' + (p.isMe ? 'me' : ''); }).join('|');
+    if (sig !== peerSigPrev) {
+      peerSigPrev = sig;
+      renderGroupShotList();
+      if (groupShot.on && !el('standeeModal').classList.contains('hidden')) shotStandeePhoto();
+    }
+  }
+  function updatePeerViews(dt) {
+    Object.keys(peerViews).forEach(function (uid) {
+      var pv = peerViews[uid];
+      var dx = pv.tx - pv.x, dy = pv.ty - pv.y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d > 0.5) {
+        var k = 1 - Math.exp(-dt * 9);
+        pv.x += dx * k; pv.y += dy * k;
+        pv.moving = d > 4;
+        if (Math.abs(dx) > 1.5 || Math.abs(dy) > 1.5) {
+          if (Math.abs(dy) >= Math.abs(dx)) pv.dir = dy > 0 ? 'down' : 'up';
+          else pv.dir = dx > 0 ? 'right' : 'left';
+        }
+        if (pv.moving) pv.walk += dt * 9.5;
+      } else {
+        pv.x = pv.tx; pv.y = pv.ty; pv.moving = false; pv.dir = pv.dirTarget || pv.dir;
+      }
+    });
+  }
+  function drawCafePeer(ctx, pv, P) {
+    var av = normalizeAvatar(pv.avatar);
+    var dim = avatarFrameSize(av);
+    var dir = pv.dir || 'down';
+    var col = pv.moving ? [0, 1, 2, 1][Math.floor(pv.walk * 0.7) % 4] : 1;
+    var spr = getAvatarSprite(av, { dir: dir, col: col, drink: '', holder: '', level: 0 });
+    var nhPx = 108, nwPx = Math.round(nhPx * dim.w / dim.h);
+    ctx.save();
+    ctx.fillStyle = 'rgba(60,40,30,0.20)';
+    ctx.beginPath(); ctx.ellipse(pv.x, pv.y + 1, 30, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(spr, Math.round(pv.x - nwPx / 2), Math.round(pv.y - nhPx), nwPx, nhPx);
+    ctx.restore();
+    ctx.imageSmoothingEnabled = true;
+    cafe.labels.push({ x: pv.x, y: pv.y - nhPx - 8, text: pv.nick || '손님', color: P.blue });
+  }
+  function pushOnlinePos(force) {
+    if (!window.SaengkaOnline || !window.SaengkaOnline.getStatus) return;
+    var st = window.SaengkaOnline.getStatus();
+    if (!st || !st.joined) return;
+    var p = cafe.player;
+    var dir = p.dir || 'down';
+    if (!force && lastPosPush.dir === dir && Math.abs(lastPosPush.x - p.x) < 1 && Math.abs(lastPosPush.y - p.y) < 1) return;
+    lastPosPush.x = p.x; lastPosPush.y = p.y; lastPosPush.dir = dir;
+    window.SaengkaOnline.updatePos(p.x, p.y, dir);
+  }
+
+  /* ── 온라인에서 받은 데이터를 앱에 적용 ── */
+  function applyOnlineMeta(remoteMeta) {
+    if (!remoteMeta || typeof remoteMeta !== 'object') return;
+    var m = normalizeMeta(remoteMeta);
+    state.meta = m;
+    if (storage && storage.saveMeta) storage.saveMeta(m).catch(function (e) { console.warn(e); });
+    applyTheme(m.theme, false);
+    buildNpcs();
+    applyCharLabels();
+    preloadCakeToppers();
+    renderAll();
+    renderAdminNpc(); renderAdminGoods(); renderAdminPhotoBgs(); renderAdminSignboard(); renderTicketDesignForm();
+    renderInviteEmblem();
+    renderCookieOption();
+    cafeReloadNpcImages(); cafeReloadStandeeImages();
+    cafeReloadGalleryImages().then(function () {
+      cafeBuildBackground();
+      if (state.screen === 'cafe' && state.entered) drawCafe();
+    });
+    sfReloadImages();
+    if (!el('standeeModal').classList.contains('hidden')) shotStandeePhoto();
+  }
+  function mergeGuestbookLocalRemote(local, remote) {
+    var map = {}, out = [];
+    (Array.isArray(local) ? local : []).forEach(function (g) { if (g && g.id) map[g.id] = g; });
+    (Array.isArray(remote) ? remote : []).forEach(function (g) { if (g && g.id) map[g.id] = Object.assign({}, map[g.id] || {}, g); });
+    Object.keys(map).forEach(function (id) {
+      var g = map[id];
+      out.push({
+        id: String(g.id), nickname: String(g.nickname || '익명').slice(0, 20), message: String(g.message || '').slice(0, 200),
+        color: ['pink', 'blue', 'cream', 'mint'].indexOf(g.color) >= 0 ? g.color : 'pink', createdAt: Number(g.createdAt) || Date.now()
+      });
+    });
+    out.sort(function (a, b) { return a.createdAt - b.createdAt; });
+    if (out.length > 200) out = out.slice(out.length - 200);
+    return out;
+  }
+  function applyOnlineGuestbook(remoteList) {
+    var remote = Array.isArray(remoteList) ? remoteList : [];
+    var merged = mergeGuestbookLocalRemote(state.guestbook, remote);
+    state.guestbook = merged;
+    if (storage && storage.replaceGuestbook) storage.replaceGuestbook(merged).catch(function (e) { console.warn(e); });
+    renderGuestbook(); renderAdminGuest();
+    if (state.screen === 'cafe' && state.entered) drawCafe();
+    if (merged.length !== remote.length && window.SaengkaOnline) window.SaengkaOnline.pushGuestbook(merged);
+  }
+  function applyOnlineToppers(list) {
+    state.visitor.cakeToppers = normalizePlacedToppers(list);
+    scheduleVisitorSave(120);
+    if (!el('guestbookModal').classList.contains('hidden')) renderCakeToppers();
+    if (state.screen === 'cafe' && state.entered) drawCafe();
+  }
+  function pushOnlineGuestbook() {
+    if (window.SaengkaOnline && window.SaengkaOnline.getStatus().joined) window.SaengkaOnline.pushGuestbook(state.guestbook);
+  }
+  function pushOnlineToppers() {
+    if (window.SaengkaOnline && window.SaengkaOnline.getStatus().joined) window.SaengkaOnline.pushToppers(state.visitor.cakeToppers || []);
+  }
+  function syncOnlineBody() {
+    /* 온라인 모달도 .modal 이므로 body.modal-open 자동 적용 — 별도 처리 없음 */
   }
 
   /* ─────────────────────────────────────────────
@@ -8867,6 +9334,7 @@
       state.visitor.nickname = (el('avatarNick').value || '').slice(0, 12);
       scheduleVisitorSave(220);
       updateCafeHeader();
+      if (window.SaengkaOnline && window.SaengkaOnline.refreshMe) window.SaengkaOnline.refreshMe();
     });
     el('avatarBtn').addEventListener('click', function () { openAvatarScreen('edit'); });
     el('ticketViewBtn').addEventListener('click', openTicketModal);
@@ -8884,6 +9352,7 @@
     /* v3.8 · 등신대 기념샷 편집: 대상 선택 · 크기 슬라이더 · 위치 초기화 · 미리보기 드래그 */
     el('standeeEditorScale').addEventListener('input', function () { setStandeeZoom(el('standeeEditorScale').value); });
     el('standeeResetPosBtn').addEventListener('click', resetStandeePositions);
+    if (el('groupShotToggle')) el('groupShotToggle').addEventListener('click', onGroupShotToggle);
     bindStandeePreviewDrag();
 
     // 관리 모드 · 티켓 디자인
@@ -8962,6 +9431,7 @@
     renderAvatarOptions();
     syncAvatarNickInput();
     drawTopAvatar();
+    renderGroupShotList();
     updateCafeHeader();
     if (state.tab === 'yejeol' && state.screen === 'cafe') renderPhotoStage();
     if (state.screen === 'cafe' && state.entered) { cafeEnsureSize(); drawCafe(); drawMinimap(); }
@@ -9132,15 +9602,15 @@
     });
     // v3.2 · 굿즈 · 전프레 · 럭드 · 쿠키 · 토퍼 · 포토존 배경 관리
     el('addHolderBtn').addEventListener('click', function () {
-      state.meta.holders = holdersList().concat([{ id: 'holder-' + Date.now(), name: '새 컵홀더', img: 'assets/emblem-heart.webp' }]);
+      state.meta.holders = holdersList().concat([{ id: 'holder-' + Date.now(), name: '새 컵홀더', img: '' }]);
       saveMetaNow(); afterGoodsChange(); toast('새 컵홀더를 추가했어요!');
     });
     el('addPerkBtn').addEventListener('click', function () {
-      state.meta.perks = perksList().concat([{ id: 'perk-' + Date.now(), name: '새 특전', tag: '특전', grade: '기본', dynamic: false, img: 'assets/emblem-heart.webp' }]);
+      state.meta.perks = perksList().concat([{ id: 'perk-' + Date.now(), name: '새 특전', tag: '특전', grade: '기본', dynamic: false, img: '' }]);
       saveMetaNow(); afterGoodsChange(); toast('새 전프레를 추가했어요!');
     });
     el('addLuckyBtn').addEventListener('click', function () {
-      state.meta.luckyItems = luckyItems().concat([{ id: 'lucky-' + Date.now(), name: '새 럭드 굿즈', grade: 'N', img: 'assets/emblem-heart.webp' }]);
+      state.meta.luckyItems = luckyItems().concat([{ id: 'lucky-' + Date.now(), name: '새 럭드 굿즈', grade: 'N', img: '' }]);
       saveMetaNow(); afterGoodsChange(); toast('새 럭드 굿즈를 추가했어요!');
     });
     el('cookieImgUpload').addEventListener('change', onCookieImgUpload);
@@ -9238,6 +9708,7 @@
         /* v3.2 · 첫 실행부터 모든 신규 필드를 포함한 기본 meta 저장 */
         meta = normalizeMeta(null);
         await storage.saveMeta(meta);
+        notifyOnlineMeta();
         var now = Date.now();
         await storage.replaceGallery(DEFAULT_GALLERY.map(function (g, i) {
           return Object.assign({ addedAt: now - (DEFAULT_GALLERY.length - i) * 60000, custom: false }, g);
@@ -9266,6 +9737,25 @@
       ensurePixelFonts();
       sfEnsureImages().then(function () { if (state.screen === 'entrance') sfBuildStatic(); });
       registerServiceWorker();
+      /* v5.0 · online.js 연결 (실패해도 로컬 모드로 100% 동작) */
+      if (window.SaengkaOnline) {
+        try {
+          window.SaengkaOnline.init({
+            getMeta: function () { return state.meta; },
+            applyMeta: applyOnlineMeta,
+            getGuestbook: function () { return state.guestbook; },
+            applyGuestbook: applyOnlineGuestbook,
+            getToppers: function () { return state.visitor.cakeToppers || []; },
+            applyToppers: applyOnlineToppers,
+            getMe: function () { return { nick: (state.visitor.nickname || '').trim() || '손님', avatar: normalizeAvatar(state.visitor.avatar) }; },
+            getPos: function () { var p = cafe.player; return { x: p.x, y: p.y, dir: p.dir || 'down' }; },
+            onPeers: onOnlinePeers,
+            toast: function (msg, ms) { toast(msg, ms); },
+            renderGroupShot: renderGroupShotList
+          });
+          window.SaengkaOnline.boot();
+        } catch (e) { console.warn('[saengka] online boot', e); }
+      }
 
       window.__saengka = {
         state: state, storage: storage, cafe: cafe, sf: sf,
@@ -9362,7 +9852,15 @@
         getYt: function () { return yt; },
         saveYoutubeSetting: saveYoutubeSetting,
         clearYoutubeSetting: clearYoutubeSetting,
-        renderAdminYoutube: renderAdminYoutube
+        renderAdminYoutube: renderAdminYoutube,
+        /* v5.0 · 온라인 함께하기 · 단체샷 */
+        getPeerViews: function () { return peerViews; },
+        getGroupShot: function () { return groupShot; },
+        onOnlinePeers: onOnlinePeers,
+        renderGroupShotList: renderGroupShotList,
+        applyOnlineMeta: applyOnlineMeta,
+        applyOnlineGuestbook: applyOnlineGuestbook,
+        applyOnlineToppers: applyOnlineToppers
       };
     } catch (err) {
       console.error('[saengka] 초기화 실패', err);
@@ -9375,4 +9873,101 @@
   } else {
     init();
   }
+})();
+
+/* ════════════════════════════════════════════════════════════
+   v5.0 · 저장 방지(꾹 누르기·우클릭·드래그 저장 차단) — SaengkaProtect
+   · 이미지·캔버스: user-select:none · -webkit-touch-callout:none · -webkit-user-drag:none
+   · 모든 <img> 에 draggable="false" 자동 부여 (동적 이미지 포함 · MutationObserver)
+   · contextmenu(우클릭/롱프레스 메뉴) · dragstart 차단 — 단, input · textarea · contenteditable 은 예외
+   · 사진 컨테이너(갤러리 액자 · 티켓 미리보기 · 등신대 미리보기 · 포토존) 위에
+     투명 보호층(.img-protect-layer)을 덮어 일반 <img> 터치를 차단 (pointer-events: none 아님)
+   · canvas(카페 맵·외관)와 조이스틱 터치는 가로채지 않는다 — 이동·터치 100% 유지
+   · 저장 버튼(다운로드)은 canvas.toBlob → <a download> 라서 보호층과 무관하게 그대로 동작
+   ════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var OVERLAY_SEL = '.frame, .ticket-preview-wrap, .standee-preview-wrap, .photo-stage';
+  function isEditable(t) {
+    if (!t || t.nodeType !== 1) return false;
+    var tag = (t.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
+    if (t.isContentEditable) return true;
+    try { if (t.closest && t.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]')) return true; } catch (e) {}
+    return false;
+  }
+  function markImg(img) {
+    if (!img || img.nodeType !== 1) return;
+    try {
+      if (img.getAttribute('draggable') !== 'false') img.setAttribute('draggable', 'false');
+      if (img.draggable !== false) img.draggable = false;
+    } catch (e) {}
+  }
+  function addOverlay(box) {
+    if (!box || box.nodeType !== 1) return;
+    if (box.classList && box.classList.contains('gallery-empty')) return;
+    var has = false;
+    for (var i = 0; i < box.children.length; i++) {
+      if (box.children[i].classList && box.children[i].classList.contains('img-protect-layer')) { has = true; break; }
+    }
+    if (has) { box.classList.add('img-protect'); return; }
+    var layer = document.createElement('span');
+    layer.className = 'img-protect-layer' + (box.classList.contains('photo-stage') ? ' low' : '');
+    layer.setAttribute('aria-hidden', 'true');
+    box.appendChild(layer);
+    box.classList.add('img-protect');
+  }
+  function scan(root) {
+    var scope = (root && root.nodeType === 1) ? root : document;
+    if (!scope || !scope.querySelectorAll) return;
+    if (scope.tagName === 'IMG') markImg(scope);
+    var imgs = scope.querySelectorAll('img');
+    for (var i = 0; i < imgs.length; i++) markImg(imgs[i]);
+    if (scope.matches && scope.matches(OVERLAY_SEL)) addOverlay(scope);
+    var boxes = scope.querySelectorAll(OVERLAY_SEL);
+    for (var j = 0; j < boxes.length; j++) addOverlay(boxes[j]);
+  }
+
+  /* 우클릭 · 길게 누르기 메뉴 차단 (입력창은 예외) */
+  document.addEventListener('contextmenu', function (e) {
+    if (isEditable(e.target)) return;
+    e.preventDefault();
+  }, true);
+
+  /* 이미지/링크 드래그 저장 차단 (입력창 · 파일 선택은 예외) */
+  document.addEventListener('dragstart', function (e) {
+    if (isEditable(e.target)) return;
+    e.preventDefault();
+  }, true);
+
+  /* 일반 영역 텍스트 선택 드래그 방지 (입력창 · contenteditable 은 예외) — 카페 제목 등 복사 실수 방지 */
+  document.addEventListener('selectstart', function (e) {
+    if (isEditable(e.target)) return;
+    if (e.target && e.target.nodeType === 1 && e.target.closest && e.target.closest('.text-input, input, textarea, [contenteditable]')) return;
+    e.preventDefault();
+  }, true);
+
+  /* 동적으로 추가되는 이미지에도 draggable=false · 보호층 자동 적용 */
+  function observe() {
+    scan(document);
+    if (typeof MutationObserver === 'undefined' || !document.body) return;
+    var mo = new MutationObserver(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i];
+        if (m.type === 'childList') {
+          for (var j = 0; j < m.addedNodes.length; j++) {
+            var n = m.addedNodes[j];
+            if (n.nodeType === 1) scan(n);
+          }
+        } else if (m.type === 'attributes' && m.target && m.target.tagName === 'IMG') {
+          if (m.target.getAttribute('draggable') !== 'false' || m.target.draggable !== false) markImg(m.target);
+        }
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['draggable'] });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observe);
+  else observe();
+
+  window.SaengkaProtect = { scan: scan, markAll: function () { scan(document); } };
 })();
