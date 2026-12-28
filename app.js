@@ -581,9 +581,10 @@
     { x: 409,  y: 1622, w: 142, h: 76,  name: 'seat-d' },
     { x: 1129, y: 722,  w: 142, h: 76,  name: 'seat-e' },
     { x: 1162, y: 1494, w: 156, h: 132, name: 'seat-f' },
-    /* v3.6 추가 좌석 4세트 · v3.8 g(4인석)·h(2인석)는 케이크·보드와 자리를 맞바꿔 오른쪽(기존 케이크/보드 자리)으로 이동 */
-    { x: 917,  y: 1094, w: 156, h: 132, name: 'seat-g' },
-    { x: 699,  y: 1137, w: 142, h: 76,  name: 'seat-h' },
+    /* v3.6 추가 좌석 4세트 · v3.8 g(4인석)·h(2인석)는 케이크·보드와 자리를 맞바꿔 오른쪽으로 이동
+       v3.9 g·h를 바로 아래 빈 공간으로 이동 — 가운데 가로 통로 확보 (테이블 중심 g 995,1480 · h 770,1490) */
+    { x: 917,  y: 1414, w: 156, h: 132, name: 'seat-g' },
+    { x: 699,  y: 1452, w: 142, h: 76,  name: 'seat-h' },
     { x: 389,  y: 582,  w: 142, h: 76,  name: 'seat-i' },
     { x: 1049, y: 902,  w: 142, h: 76,  name: 'seat-j' }
   ];
@@ -609,13 +610,14 @@
     { id: 'f2', x: 1310, y: 1570, facing: -1, standX: 1358, standY: 1570 },
     { id: 'f3', x: 1240, y: 1521, facing: 1, standX: 1240, standY: 1476 },
     { id: 'f4', x: 1240, y: 1619, facing: 1, standX: 1240, standY: 1654 },
-    /* v3.6 추가 좌석 4세트 (g 4인석 · h/i/j 2인석 = 10석) · v3.8 g·h는 오른쪽으로 이동 (테이블 중심 g 995,1160 · h 770,1175) */
-    { id: 'g1', x: 925, y: 1170, facing: 1, standX: 879, standY: 1208 },
-    { id: 'g2', x: 1065, y: 1170, facing: -1, standX: 1109, standY: 1170 },
-    { id: 'g3', x: 995, y: 1121, facing: 1, standX: 995, standY: 1072 },
-    { id: 'g4', x: 995, y: 1219, facing: 1, standX: 995, standY: 1254 },
-    { id: 'h1', x: 716, y: 1185, facing: 1, standX: 676, standY: 1185 },
-    { id: 'h2', x: 824, y: 1185, facing: -1, standX: 864, standY: 1185 },
+    /* v3.6 추가 좌석 4세트 (g 4인석 · h/i/j 2인석 = 10석) · v3.8 g·h는 오른쪽으로 이동
+       v3.9 g·h를 아래 빈자리로 이동 (테이블 중심 g 995,1480 · h 770,1490) — 6좌석 좌표·stand 함께 이동 */
+    { id: 'g1', x: 925, y: 1490, facing: 1, standX: 879, standY: 1528 },
+    { id: 'g2', x: 1065, y: 1490, facing: -1, standX: 1109, standY: 1490 },
+    { id: 'g3', x: 995, y: 1441, facing: 1, standX: 995, standY: 1392 },
+    { id: 'g4', x: 995, y: 1539, facing: 1, standX: 995, standY: 1574 },
+    { id: 'h1', x: 716, y: 1500, facing: 1, standX: 676, standY: 1500 },
+    { id: 'h2', x: 824, y: 1500, facing: -1, standX: 864, standY: 1500 },
     { id: 'i1', x: 406, y: 630, facing: 1, standX: 366, standY: 620 },
     { id: 'i2', x: 514, y: 630, facing: -1, standX: 554, standY: 620 },
     { id: 'j1', x: 1066, y: 950, facing: 1, standX: 1026, standY: 950 },
@@ -628,8 +630,8 @@
     { cx: 480, cy: 1660, kind: 2 },
     { cx: 1200, cy: 760, kind: 2 },
     { cx: 1240, cy: 1560, kind: 4 },
-    { cx: 995, cy: 1160, kind: 4 },
-    { cx: 770, cy: 1175, kind: 2 },
+    { cx: 995, cy: 1480, kind: 4 },
+    { cx: 770, cy: 1490, kind: 2 },
     { cx: 460, cy: 620, kind: 2 },
     { cx: 1120, cy: 940, kind: 2 }
   ];
@@ -3954,7 +3956,59 @@
   /* ── v3.2 · 쿠키 그리기 (기본 하트 쿠키 / 주최자 이미지 + 베어 먹은 bite) ── */
   var cookieImgCache = new Map();
   var cookieImgJobs = new Map();
-  var COOKIE_BITES = [[0.80, 0.24, 0.20], [0.55, 0.14, 0.17], [0.86, 0.56, 0.18], [0.46, 0.50, 0.46]];
+  /* v3.9 · 한입 마스크 — 캔버스/이미지 여백과 무관하게 '실제 불투명 영역(bbox)'을 기준으로
+     위→아래로 단계별(75%=위 25% · 50%=위 50% · 25%=위 75% · 0%=빈 칸) 물결(치아) 경계를 잘라낸다.
+     세로로 좁은 커스텀 쿠키 이미지에서 50%·25%가 빈 여백만 잘려 똑같아 보이던 문제 수정. */
+  function cookieAlphaBBox(ctx, S) {
+    var data;
+    try { data = ctx.getImageData(0, 0, S, S).data; } catch (e) { return null; }
+    var x0 = S, y0 = S, x1 = -1, y1 = -1;
+    for (var y = 0; y < S; y++) {
+      var row = y * S * 4;
+      for (var x = 0; x < S; x++) {
+        if (data[row + x * 4 + 3] > 16) {
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+      }
+    }
+    if (x1 < 0) return null;
+    return { x0: x0, y0: y0, x1: x1 + 1, y1: y1 + 1 };
+  }
+  function cookieBiteCutY(xN, base, amp, tilt, cycles) {
+    /* 물결(치아) 경계 — 기본 높이 base ± amp, 첫 한입(n=1)은 오른쪽이 더 먹히도록 tilt */
+    var w = Math.sin(2 * Math.PI * cycles * xN + 0.65) * 0.62 + Math.sin(2 * Math.PI * cycles * 2.15 * xN + 2.1) * 0.38;
+    return base + amp * w + tilt * (xN - 0.5) * 2;
+  }
+  function applyCookieBiteMask(ctx, S, bbox, bites) {
+    var n = clamp(bites || 0, 0, 4);
+    if (!n || !bbox) return;
+    if (n >= 4) { ctx.clearRect(0, 0, S, S); return; }
+    var bw = bbox.x1 - bbox.x0, bh = bbox.y1 - bbox.y0;
+    var frac = n * 0.25;                                  /* 1→25% · 2→50% · 3→75% (위에서부터 먹은 비율) */
+    var base = bbox.y0 + bh * frac;
+    var amp = Math.min(bh * 0.042, S * 0.03, bw * 0.05);  /* 물결 진폭 */
+    var tilt = n === 1 ? bh * 0.085 : 0;                  /* 75% 첫 한입은 상단·오른쪽부터 */
+    var cycles = Math.max(2.5, Math.min(6, (bw / Math.max(1, bh)) * 2.2));
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.moveTo(bbox.x0 - 2, bbox.y0 - 2);
+    ctx.lineTo(bbox.x0 - 2, cookieBiteCutY(0, base, amp, tilt, cycles));
+    var steps = Math.max(24, Math.ceil(bw / 2));
+    for (var i = 1; i <= steps; i++) {
+      var xn = i / steps;
+      ctx.lineTo(bbox.x0 + bw * xn, cookieBiteCutY(xn, base, amp, tilt, cycles));
+    }
+    ctx.lineTo(bbox.x1 + 2, cookieBiteCutY(1, base, amp, tilt, cycles));
+    ctx.lineTo(bbox.x1 + 2, bbox.y0 - 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
   function drawContainSquare(ctx, img, x, y, w, h) {
     var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
     if (!iw || !ih) return;
@@ -3994,7 +4048,7 @@
   }
   function paintCookieCanvas(canvas, imgSrc, bites) {
     if (!canvas) return;
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { willReadFrequently: true });
     var S = canvas.width;
     ctx.clearRect(0, 0, S, S);
     if (imgSrc) {
@@ -4017,14 +4071,9 @@
     } else {
       drawDefaultCookieArt(ctx, S);
     }
-    var n = clamp(bites || 0, 0, 4);
-    for (var i = 0; i < n; i++) {
-      var b = COOKIE_BITES[i];
-      ctx.save();
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.beginPath(); ctx.arc(b[0] * S, b[1] * S, b[2] * S, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
+    /* v3.9 · 실제 불투명 영역(bbox) 기준 위→아래 물결 한입 마스크 (100%는 그대로 · 0%는 빈 칸) */
+    var bbox = cookieAlphaBBox(ctx, S);
+    applyCookieBiteMask(ctx, S, bbox, bites);
   }
 
   /* ─────────────────────────────────────────────
