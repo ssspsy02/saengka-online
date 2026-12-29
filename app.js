@@ -115,7 +115,9 @@
     youtubeUrl: '',
     youtubeTitle: '',
     youtubeId: '',
-    youtubeKind: ''
+    youtubeKind: '',
+    /* v5.6 · 럭키드로우 · 특전 이미지 다운로드 허용 여부 (기본 false = 차단 · 주인장이 설정에서 켜고 끔) */
+    allowRewardDownload: false
   };
   var SIGN_TEXT_FALLBACK = 'OPEN';
   /* v5.0 · 옛 기본값 마이그레이션 테이블(공개 템플릿에서는 비어 있음) */
@@ -170,6 +172,8 @@
   var PHOTO_BGS = [];
   /* v5.5 · 예절샷 포토존 배경 최대 4개 (아주 심플하게) */
   var MAX_PHOTO_BGS = 4;
+  /* v5.6 · 예절샷 방문자 합성 사진(레이어) 최대 4장 멀티 레이어 */
+  var MAX_PHOTO_LAYERS = 4;
   /* v5.5 · 온라인 전시 사진 동기화 안전선 (Firestore 문서 1MB ≒ 문자열 950k · 여유 있게 900k) */
   var GALLERY_SAFE_CHARS = 900000;
 
@@ -546,7 +550,8 @@
   var CAFE_SOLIDS = [
     { x: 44,   y: 330,  w: 486, h: 140, name: 'counter' },          /* CAFE 주문 카운터 */
     /* v5.5 · 럭드 머신 충돌 박스 축소 — 글래스 돔 뒤쪽(위)까지 막던 276px 박스를 아래 받침대 부분에만 맞춤 */
-    { x: 1368, y: 462,  w: 152, h: 132, name: 'lucky' },            /* LUCKY 럭드 머신 */
+    /* v5.6 · LUCKY 럭드 머신을 +40px 아래로 내리고 0.88배 축소(150×248 · footY 634) — 받침대도 그림에 딱 맞게 134×116 으로 축소 */
+    { x: 1376, y: 518,  w: 134, h: 116, name: 'lucky' },            /* LUCKY 럭드 머신 */
     { x: 1308, y: 996,  w: 244, h: 238, name: 'photo' },            /* PHOTO ZONE 아치 */
     /* v3.8 · 케이크 & GUEST BOARD 세트를 왼쪽(기존 g/h 자리)으로 이동 — 파츠 (210,1058,220×203) / (464,1078,190×166), 세트 중심 x=432 */
     { x: 214,  y: 1078, w: 214, h: 182, name: 'cake' },             /* 2단 케이크 (왼쪽) */
@@ -565,6 +570,8 @@
     { x: 1480, y: 1476, w: 72,  h: 98,  name: 'balloon-right-low' },  /* 포토월 아래 오른쪽 벽면 */
     { x: 106,  y: 1672, w: 70,  h: 102, name: 'balloon-bl' },         /* 아래쪽 왼쪽 코너 */
     { x: 654,  y: 1680, w: 64,  h: 94,  name: 'balloon-bc' },         /* 아래쪽 가운데 왼편 */
+    /* v5.6 · 케이크 바로 왼쪽 옆 풍선 — 받침대만 작게 막아 왼쪽·아래 통행 유지 (허리 높이 풍선 알맹이는 통과 가능) */
+    { x: 146,  y: 1170, w: 36,  h: 40,  name: 'balloon-cake' },      /* 케이크 왼쪽 옆 풍선 받침대 */
     { x: 1418, y: 1616, w: 66,  h: 100, name: 'balloon-br' },         /* 아래쪽 오른쪽 코너 */
     { x: 24,   y: 1760, w: 64,  h: 48,  name: 'plant-bl' },
     { x: 1516, y: 1760, w: 58,  h: 46,  name: 'plant-br' },
@@ -575,6 +582,8 @@
     { x: 369,  y: 862,  w: 142, h: 76,  name: 'seat-b' },
     { x: 142,  y: 1434, w: 156, h: 132, name: 'seat-c' },
     { x: 409,  y: 1622, w: 142, h: 76,  name: 'seat-d' },
+    /* v5.6 · GUEST BOARD 오른쪽 아래 · 아래 풍선 위 빈자리에 2인석 세트 k 추가 (중심 680,1360) */
+    { x: 609,  y: 1322, w: 142, h: 76,  name: 'seat-k' },
     /* v4.1 · e(럭드 머신 아래 2인석 → 4인석 전환) · v4.2 · e를 살짝 오른쪽으로 이동 (테이블 중심 1200,760 → 1290,775) */
     { x: 1212, y: 709,  w: 156, h: 132, name: 'seat-e' },
     /* v4.1 · f 4인석 세트(구 1162,1494,156×132)는 사용자 요청으로 완전히 삭제 */
@@ -619,7 +628,10 @@
     { id: 'i2', x: 514, y: 630, dir: 'left', facing: -1, standX: 554, standY: 620 },
     /* v4.2 · j 2인석을 오른쪽 위 빈자리(유튜브 스크린 ~ 럭드 사이, 1120,595)로 이동 — 테이블 중심 940,940 → 1120,595 */
     { id: 'j1', x: 1066, y: 605, dir: 'right', facing: 1, standX: 1026, standY: 605 },
-    { id: 'j2', x: 1174, y: 605, dir: 'left', facing: -1, standX: 1214, standY: 605 }
+    { id: 'j2', x: 1174, y: 605, dir: 'left', facing: -1, standX: 1214, standY: 605 },
+    /* v5.6 · k 2인석 (테이블 중심 680,1360) — GUEST BOARD 오른쪽 아래·아래 풍선 위 빈자리 · 왼쪽 의자→right / 오른쪽 의자→left */
+    { id: 'k1', x: 626, y: 1370, dir: 'right', facing: 1, standX: 586, standY: 1370 },
+    { id: 'k2', x: 734, y: 1370, dir: 'left', facing: -1, standX: 774, standY: 1370 }
   ];
   var CAFE_TABLES = [
     { cx: 190, cy: 820, kind: 4 },
@@ -630,11 +642,13 @@
     { cx: 1290, cy: 775, kind: 4 },
     { cx: 1160, cy: 1520, kind: 4 },
     { cx: 460, cy: 620, kind: 2 },
-    { cx: 1120, cy: 595, kind: 2 }
+    { cx: 1120, cy: 595, kind: 2 },
+    /* v5.6 · k 2인석 세트 추가 — 9세트 26석 (4인석 a·c·e·h 4 · 2인석 b·d·i·j·k 5) */
+    { cx: 680, cy: 1360, kind: 2 }
   ];
   var CAFE_ZONES = [
     { id: 'order', emoji: '☕', name: '주문 카운터', short: '주문 카운터', label: '주문 · 특전 받기', x: 280, y: 564, r: 100 },
-    { id: 'lucky', emoji: '🎁', name: '럭드 머신', short: '럭드 머신', label: '럭드 뽑기', x: 1352, y: 600, r: 100 },
+    { id: 'lucky', emoji: '🎁', name: '럭드 머신', short: '럭드 머신', label: '럭드 뽑기', x: 1348, y: 644, r: 100 },   /* v5.6 · 머신 +40px 아래로 내려 구역 표시도 함께 이동 */
     { id: 'gallery', emoji: '🖼️', name: '대형 전시 갤러리', short: '전시 갤러리', label: '벽면 전시 보기', x: 808, y: 360, r: 110 },
     { id: 'yejeol', emoji: '📸', name: '포토월', short: '포토월', label: '예절샷 찍기', x: 1424, y: 1304, r: 100 },
     /* v4.0 · 카페 가운데 유튜브 스크린 (기존 등신대 자리) · 등신대는 예절샷 포토존 바로 옆(왼쪽)으로 이동 */
@@ -666,7 +680,8 @@
     order: { drink: 'strawberry', holder: 'holder1', cookie: true },
     lucky: { drawing: false },
     guestPage: 1,
-    photo: { bg: 'banner', img: null, imgSrc: null, cx: 0.5, cy: 0.60, scale: 100, rot: 0, opacity: 100 },
+    /* v5.6 · 예절샷 방문자 합성 사진 — 최대 4장 멀티 레이어 (layers 배열 · activeId = 편집 중인 레이어) */
+    photo: { bg: 'banner', layers: [], activeId: '', layerSeq: 0 },
     guestColor: 'pink',
     cakeBlown: [false, false, false],
     lightbox: { open: false, index: 0 },
@@ -932,6 +947,8 @@
     var ytP0 = youtubeParse(out.youtubeUrl);
     out.youtubeId = ytP0.ok ? (ytP0.videoId || ytP0.listId) : '';
     out.youtubeKind = ytP0.ok ? ytP0.kind : '';
+    /* v5.6 · 럭키드로우·특전 이미지 저장 허용 (기본 차단 · true 일 때만 방문자 저장 버튼 노출) */
+    out.allowRewardDownload = !!(m && m.allowRewardDownload === true);
     /* v3.1 마이그레이션: 저장된 문구가 옛 기본값 그대로면 새 '최애 생일카페' 기본값으로 교체 */
     Object.keys(LEGACY_META_VALUES).forEach(function (k) {
       if (out[k] === LEGACY_META_VALUES[k]) out[k] = DEFAULT_META[k];
@@ -2471,7 +2488,7 @@
     if (name === 'gallery') renderGallery();
     if (name === 'order') { resetOrderPreview(); renderDrinks(); renderHolders(); renderCup(); renderShelf(); renderCookieOption(); updateOrderCta(); renderOrderPreview(); }
     if (name === 'lucky') { renderProbList(); renderDex(); }
-    if (name === 'yejeol') { normalizePhotoSelection(); renderBgOptions().then(function () { renderPhotoStage(); }); }
+    if (name === 'yejeol') { normalizePhotoSelection(); renderPhotoLayerDom(); renderBgOptions().then(function () { renderPhotoStage(); }); }
     if (name === 'guestbook') { renderGuestbook(); updateCakeUi(); renderCakeToppers(); }
     var sheet = modal.querySelector('.modal-sheet');
     if (sheet) sheet.scrollTop = 0;
@@ -2845,14 +2862,21 @@
     var tray = el('perkTray');
     if (!tray) return;
     tray.textContent = '';
+    var holderNow = holder || currentHolder();
+    var canDl = rewardDownloadAllowed();
     perksList().forEach(function (p, i) {
-      var imgSrc = p.dynamic ? holder.img : p.img;
+      var imgSrc = p.dynamic ? holderNow.img : p.img;
       var card = document.createElement('div');
       card.className = 'perk-card';
+      card.dataset.perkId = p.id;
       card.style.animationDelay = (i * 110) + 'ms';
       card.innerHTML = '<span class="perk-tag">전프레 · ' + esc(p.grade || '기본') + '</span>' +
         '<div class="perk-thumb">' + slotImgHtml(imgSrc, p.name) + '</div>' +
         '<p class="perk-name">' + esc(p.name) + '</p>';
+      /* v5.6 · 주인장이 이미지 다운로드를 허용했을 때만 저장 버튼 노출 · 카드를 누르면 특전 상세 보기 */
+      if (canDl) card.appendChild(perkSaveButton(p.id, imgSrc));
+      card.style.cursor = 'pointer';
+      card.addEventListener('click', function () { openPerkDetail(p.id); });
       tray.appendChild(card);
     });
   }
@@ -2865,16 +2889,260 @@
     var has = orders.length > 0;
     var hList = holdersList();
     var lastHolder = has ? (hList.filter(function (h) { return h.id === orders[orders.length - 1].holder; })[0] || hList[0]) : hList[0];
+    var canDl = rewardDownloadAllowed();
     perksList().forEach(function (p) {
       var item = document.createElement('div');
       item.className = 'shelf-item' + (has ? '' : ' locked');
+      item.dataset.perkId = p.id;
       var imgSrc = p.dynamic ? lastHolder.img : p.img;
       item.innerHTML = (has ? '<span class="shelf-count-badge">×' + orders.length + '</span>' : '') +
         '<div class="perk-thumb">' + slotImgHtml(imgSrc, p.name) + '</div>' +
         '<p class="perk-name">' + esc(p.name) + ' <small style="color:var(--ink-soft);font-weight:700">· ' + esc(p.grade || '기본') + '</small></p>';
+      /* v5.6 · 허용 + 주문해서 특전을 받은 상태일 때만 보관함 특전 저장 버튼 노출 · 누르면 특전 상세 보기 */
+      if (canDl && has) item.appendChild(perkSaveButton(p.id, imgSrc));
+      if (has) { item.style.cursor = 'pointer'; item.addEventListener('click', function () { openPerkDetail(p.id); }); }
       grid.appendChild(item);
     });
     el('shelfCount').textContent = orders.length + '세트';
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     v5.6 · 럭키드로우 · 특전 이미지 다운로드 허용 (meta.allowRewardDownload)
+     · 기본 false(차단) — 결과 카드·전프레 타래·보관함·특전 상세 어디에도 저장 버튼이 생기지 않음
+     · true(허용) — 뽑은 럭키드로우 결과 카드 · 특전 이미지를 PNG로 저장하는 버튼 노출
+     · 직접 호출(saveLuckyResultPng · downloadPerkImage)도 허용 여부를 먼저 검사해 차단
+     ════════════════════════════════════════════════════════════ */
+  function rewardDownloadAllowed() {
+    return !!(state.meta && state.meta.allowRewardDownload === true);
+  }
+  function rewardDlFileName(prefix, name, fallback) {
+    var base = String(name || fallback || 'image').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 24) || 'image';
+    return 'saengka-' + prefix + '-' + base + '.png';
+  }
+  function perkSaveButton(perkId, imgSrc) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mini-btn perk-save-btn';
+    b.dataset.perkSave = perkId;
+    b.textContent = '⬇ 이미지 저장';
+    b.setAttribute('aria-label', '특전 이미지 저장');
+    b.disabled = !imgSrc;
+    b.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); downloadPerkImage(perkId); });
+    return b;
+  }
+  function perkImageSrc(p) {
+    if (!p) return '';
+    var src = '';
+    if (p.dynamic) {
+      var hList = holdersList();
+      var lo = lastOrder();
+      var h = (lo && hList.filter(function (x) { return x.id === lo.holder; })[0]) || currentHolder() || hList[0];
+      src = h ? h.img : '';
+    } else src = p.img;
+    return isImgRef(src) ? src : '';
+  }
+  async function downloadPerkImage(perkId) {
+    if (!rewardDownloadAllowed()) { toast('주인장이 이미지 저장을 꺼 두었어요.'); return false; }
+    var list = perksList();
+    var p = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === perkId) p = list[i];
+    if (!p) return false;
+    var src = perkImageSrc(p);
+    if (!src) { toast('저장할 이미지가 없어요.'); return false; }
+    try {
+      var img = await loadFreshImage(assetUrl(src));
+      var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      var maxDim = 1400;
+      var k = Math.min(1, maxDim / Math.max(iw, ih));
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(iw * k)); c.height = Math.max(1, Math.round(ih * k));
+      var ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      await downloadCanvas(c, rewardDlFileName('perk', p.name, perkId));
+      toast('특전 이미지를 PNG로 저장했어요! ♡');
+      return true;
+    } catch (err) {
+      console.warn('[saengka] 특전 이미지 저장 실패', err);
+      toast('이미지를 저장하지 못했어요. 다시 시도해 주세요.');
+      return false;
+    }
+  }
+  /* 럭키드로우 결과 카드(720×960) — 등급 색 배경 + 경품 이미지 + 이름 + ONLINE SAENGKA */
+  async function buildLuckyCardCanvas(item) {
+    await ensurePixelFonts();
+    var W = 720, H = 960;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var ctx = c.getContext('2d');
+    var grade = (item && item.grade) || 'N';
+    var P = pixPalette();
+    ctx.save();
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    if (grade === 'SSR') { g.addColorStop(0, '#FFD3E8'); g.addColorStop(0.35, '#FFF3B8'); g.addColorStop(0.7, '#C9F0FF'); g.addColorStop(1, '#E4D4FF'); }
+    else if (grade === 'SR') { g.addColorStop(0, '#E7D6FF'); g.addColorStop(1, '#FFE9F8'); }
+    else if (grade === 'R') { g.addColorStop(0, '#D3E8FF'); g.addColorStop(1, '#F2F9FF'); }
+    else { g.addColorStop(0, '#FFF1E4'); g.addColorStop(1, '#FFFFFF'); }
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    /* 장식 점 */
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    for (var yy = 36; yy < H; yy += 44) for (var xx = (Math.round(yy / 44) % 2 ? 22 : 44); xx < W; xx += 44) { ctx.beginPath(); ctx.arc(xx, yy, 5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+    /* 프레임 */
+    ctx.save();
+    ctx.strokeStyle = P.out; ctx.lineWidth = 14; ctx.strokeRect(7, 7, W - 14, H - 14);
+    ctx.strokeStyle = P.accentL; ctx.lineWidth = 4; ctx.strokeRect(24, 24, W - 48, H - 48);
+    ctx.restore();
+    /* 상단 등급 배지 + 라벨 */
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    var meta = state.meta || DEFAULT_META;
+    ctx.fillStyle = P.accentD; ctx.textAlign = 'left';
+    ctx.font = '800 26px ' + PIXF9;
+    ctx.fillText('LUCKY DRAW', 52, 68);
+    var gLabel = grade;
+    ctx.font = '800 34px ' + PIXF;
+    var gw = Math.ceil(ctx.measureText(gLabel).width) + 44;
+    hdRound(ctx, W - 52 - gw, 42, gw, 52, 26, P.out, null);
+    hdRound(ctx, W - 52 - gw + 4, 46, gw - 8, 44, 22, grade === 'SSR' ? '#FFE08A' : grade === 'SR' ? '#E3C6FF' : grade === 'R' ? '#BFDDFF' : P.cream, null);
+    ctx.fillStyle = P.ink; ctx.textAlign = 'center';
+    ctx.fillText(gLabel, W - 52 - gw / 2, 68);
+    /* 카페 제목 */
+    ctx.font = '700 24px ' + PIXF9; ctx.fillStyle = P.inkSoft; ctx.textAlign = 'center';
+    var title = String(meta.title || DEFAULT_META.title).slice(0, 30);
+    ctx.fillText(title, W / 2, 116);
+    ctx.restore();
+    /* 경품 이미지 카드 */
+    var bx = 84, by = 156, bw = W - 168, bh = 520;
+    ctx.save();
+    ctx.fillStyle = 'rgba(74,53,56,0.16)'; rr(ctx, bx + 8, by + 10, bw, bh, 26); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; rr(ctx, bx, by, bw, bh, 26); ctx.fill();
+    ctx.strokeStyle = P.out; ctx.lineWidth = 8; rr(ctx, bx, by, bw, bh, 26); ctx.stroke();
+    ctx.restore();
+    var img = null;
+    if (item && isImgRef(item.img)) { try { img = await loadFreshImage(assetUrl(item.img)); } catch (e) { img = null; } }
+    ctx.save();
+    rr(ctx, bx + 18, by + 18, bw - 36, bh - 36, 18); ctx.clip();
+    if (img) {
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      drawCover(ctx, img, bx + 18, by + 18, bw - 36, bh - 36);
+    } else {
+      ctx.fillStyle = P.accentXL; ctx.fillRect(bx + 18, by + 18, bw - 36, bh - 36);
+      ctx.fillStyle = P.accentD; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '800 120px ' + SANS;
+      ctx.fillText('＋', W / 2, by + bh * 0.44);
+      ctx.font = '700 30px ' + PIXF9;
+      ctx.fillText('럭드 굿즈', W / 2, by + bh * 0.64);
+    }
+    ctx.restore();
+    /* 이름 + 등급 설명 */
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var nameTxt = String((item && item.name) || '럭드 굿즈').slice(0, 24);
+    var nsz = 54;
+    ctx.font = '800 ' + nsz + 'px ' + PIXF;
+    while (ctx.measureText(nameTxt).width > W - 120 && nsz > 26) { nsz -= 2; ctx.font = '800 ' + nsz + 'px ' + PIXF; }
+    ctx.fillStyle = P.ink;
+    ctx.fillText(nameTxt, W / 2, 740);
+    ctx.font = '700 30px ' + PIXF9; ctx.fillStyle = P.accentD;
+    ctx.fillText((window.SaengkaI18N && window.SaengkaI18N.t ? window.SaengkaI18N.t(LUCKY_GRADE_LABELS[grade] || '럭키드로우 경품') : (LUCKY_GRADE_LABELS[grade] || '럭키드로우 경품')), W / 2, 796);
+    ctx.font = '700 24px ' + PIXF9; ctx.fillStyle = P.inkSoft;
+    ctx.fillText('ONLINE SAENGKA · ' + fmtToday(), W / 2, 896);
+    ctx.restore();
+    return c;
+  }
+  async function saveLuckyResultPng(itemId) {
+    if (!rewardDownloadAllowed()) { toast('주인장이 이미지 저장을 꺼 두었어요.'); return false; }
+    var list = luckyItems();
+    var it = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === itemId) it = list[i];
+    if (!it) return false;
+    try {
+      var c = await buildLuckyCardCanvas(it);
+      await downloadCanvas(c, rewardDlFileName('lucky', it.name, it.id));
+      toast('럭키드로우 카드를 PNG로 저장했어요! ♡');
+      return true;
+    } catch (err) {
+      console.warn('[saengka] 럭키드로우 카드 저장 실패', err);
+      toast('이미지를 저장하지 못했어요. 다시 시도해 주세요.');
+      return false;
+    }
+  }
+  /* 허용 여부가 바뀌면(주인장 토글 · 온라인 meta 수신) 이미 열려 있는 방문자 화면을 즉시 갱신 */
+  function refreshRewardDownloadUi() {
+    var tray = el('perkTray');
+    if (tray && tray.childElementCount > 0) renderPerkTray(null, currentHolder());
+    renderShelf();
+    var rc = el('resultCard');
+    if (rc && !rc.classList.contains('hidden') && rc.dataset.itemId) {
+      var it = luckyItems().filter(function (x) { return x.id === rc.dataset.itemId; })[0];
+      if (it) showLuckyResult(it);
+    }
+    var dlg = el('perkDetailModal');
+    if (dlg && !dlg.classList.contains('hidden') && state.perkDetailId) renderPerkDetail(state.perkDetailId);
+  }
+  /* v5.6 · 관리 → 굿즈·전프레: 럭키드로우·특전 이미지 저장 허용 토글 */
+  function renderAdminRewardDl() {
+    var cb = el('fAllowRewardDownload');
+    if (!cb) return;
+    cb.checked = rewardDownloadAllowed();
+    var row = cb.closest('.switch-row');
+    if (row) row.classList.toggle('on', cb.checked);
+  }
+  function onRewardDownloadToggle() {
+    var cb = el('fAllowRewardDownload');
+    if (!cb) return;
+    state.meta.allowRewardDownload = !!cb.checked;
+    saveMetaNow();
+    renderAdminRewardDl();
+    refreshRewardDownloadUi();
+    toast(state.meta.allowRewardDownload ? '럭키드로우·특전 이미지 저장을 허용했어요!' : '럭키드로우·특전 이미지 저장을 꺼 두었어요.');
+  }
+  /* v5.6 · 특전 상세 보기 모달 — 허용(true)일 때만 여기에도 저장 버튼을 넣는다 */
+  function findPerk(perkId) {
+    var list = perksList();
+    for (var i = 0; i < list.length; i++) if (list[i].id === perkId) return list[i];
+    return null;
+  }
+  function renderPerkDetail(perkId) {
+    var p = findPerk(perkId);
+    if (!p) return;
+    state.perkDetailId = p.id;
+    var imgSrc = perkImageSrc(p);
+    var imgBox = el('perkDetailImg');
+    if (imgBox) imgBox.innerHTML = imgSrc ? '<img src="' + assetUrl(imgSrc) + '" alt="' + esc(p.name || '') + '" draggable="false">' : '<span class="slot-empty slot-fill" aria-hidden="true">＋</span>';
+    var nm = el('perkDetailName'); if (nm) nm.textContent = p.name || '';
+    var mt = el('perkDetailMeta'); if (mt) mt.textContent = '전프레 · ' + (p.grade || '기본') + ' · ' + (p.tag || '특전');
+    var actions = el('perkDetailActions');
+    if (actions) actions.textContent = '';
+    var allowed = rewardDownloadAllowed();
+    var note = el('perkDetailLockNote');
+    if (note) note.classList.toggle('hidden', allowed);
+    if (actions && allowed) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn btn-primary small perk-detail-save';
+      b.id = 'perkDetailSaveBtn';
+      b.textContent = '⬇ 이미지 저장';
+      b.setAttribute('aria-label', '특전 이미지 저장');
+      b.disabled = !imgSrc;
+      b.addEventListener('click', function () { downloadPerkImage(p.id); });
+      actions.appendChild(b);
+    }
+  }
+  function openPerkDetail(perkId) {
+    var p = findPerk(perkId);
+    if (!p) return;
+    var m = el('perkDetailModal');
+    if (!m) return;
+    renderPerkDetail(p.id);
+    openModal(m);
+    if (window.SaengkaProtect && window.SaengkaProtect.scan) window.SaengkaProtect.scan(m);
+  }
+  function closePerkDetail() {
+    var m = el('perkDetailModal');
+    if (!m) return;
+    closeModal(m);
+    state.perkDetailId = '';
   }
 
   /* ─────────────────────────────────────────────
@@ -2927,12 +3195,24 @@
     var grade = item.grade || 'N';
     var rc = el('resultCard');
     rc.className = 'result-card rarity-' + String(grade).toLowerCase();
+    rc.dataset.itemId = String(item.id || '');
     rc.innerHTML = '<div class="result-holo" aria-hidden="true"></div>' +
       '<span class="rarity-tag">' + esc(grade) + '</span>' +
       '<span class="rank-badge">LUCKY · ' + esc(grade) + '</span>' +
       '<div class="result-img-wrap">' + slotImgHtml(item.img, item.name) + '</div>' +
       '<p class="result-name">' + esc(item.name) + '</p>' +
       '<p class="result-tier">' + esc(LUCKY_GRADE_LABELS[grade] || '럭키드로우 경품') + '</p>';
+    /* v5.6 · 주인장이 이미지 다운로드를 허용(true)했을 때만 뽑은 결과 카드에 저장 버튼 노출 */
+    if (rewardDownloadAllowed()) {
+      var sb = document.createElement('button');
+      sb.type = 'button';
+      sb.className = 'btn btn-secondary small lucky-save-btn';
+      sb.id = 'luckySaveBtn';
+      sb.textContent = '⬇ 결과 카드 PNG 저장';
+      sb.setAttribute('aria-label', '럭키드로우 결과 카드 저장');
+      sb.addEventListener('click', function (e) { e.stopPropagation(); saveLuckyResultPng(item.id); });
+      rc.appendChild(sb);
+    }
   }
 
   function drawLucky() {
@@ -3306,6 +3586,103 @@
     if (state.tab === 'yejeol') renderPhotoStage();
   }
 
+  /* ════════════════════════════════════════════════════════════
+     v5.6 · 예절샷 방문자 합성 사진 — 최대 4장 멀티 레이어
+     · state.photo.layers = [ { id, src, img, name, cx, cy, scale, rot, opacity } ]  (index 0 = 맨 뒤 · 뒤에 추가한 사진이 위)
+     · state.photo.activeId = 지금 편집 중인 레이어 id
+     · 드래그 · 크기 · 회전 · 투명도는 선택된 레이어에만 적용되고, PNG 저장에는 모든 레이어가 순서대로 합성된다.
+     ════════════════════════════════════════════════════════════ */
+  function photoLayers() {
+    var p = state.photo;
+    if (!Array.isArray(p.layers)) p.layers = [];
+    return p.layers;
+  }
+  function findPhotoLayer(id) {
+    var list = photoLayers();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function photoActiveLayer() {
+    var list = photoLayers();
+    var ly = findPhotoLayer(state.photo.activeId);
+    if (!ly) { ly = list[0] || null; if (ly) state.photo.activeId = ly.id; }
+    return ly;
+  }
+  function photoLayerIndex(id) {
+    var list = photoLayers();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return i;
+    return -1;
+  }
+  function defaultPhotoLayerItem(src, img, name) {
+    return { id: '', src: src || '', img: img || null, name: String(name || '').slice(0, 40), cx: 0.5, cy: 0.60, scale: 100, rot: 0, opacity: 100 };
+  }
+
+  /* 레이어 img DOM 을 layers 배열과 1:1 로 다시 구성 (최대 4장) + 썸네일 바 갱신 */
+  function renderPhotoLayerDom() {
+    var box = el('photoLayers');
+    if (!box) return;
+    var list = photoLayers();
+    box.textContent = '';
+    list.forEach(function (ly, i) {
+      var img = document.createElement('img');
+      img.className = 'photo-user-img';
+      img.id = 'photoLayerImg-' + i;
+      img.dataset.layerId = ly.id;
+      img.setAttribute('alt', '내가 올린 사진');
+      img.setAttribute('draggable', 'false');
+      img.draggable = false;
+      img.src = ly.src;
+      box.appendChild(img);
+      ly.el = img;
+    });
+    renderPhotoLayerBar();
+    applyPhotoTransform();
+  }
+
+  /* 썸네일 선택 바 — 각 썸네일 클릭 = 편집 대상 선택 · × = 해당 레이어만 삭제 */
+  function renderPhotoLayerBar() {
+    var bar = el('photoLayerBar');
+    if (!bar) return;
+    var p = state.photo;
+    var list = photoLayers();
+    bar.textContent = '';
+    bar.classList.toggle('hidden', !list.length);
+    list.forEach(function (ly, i) {
+      var wrap = document.createElement('div');
+      wrap.className = 'photo-layer-thumb' + (ly.id === p.activeId ? ' active' : '');
+      wrap.dataset.layerId = ly.id;
+      var pick = document.createElement('button');
+      pick.type = 'button';
+      pick.className = 'photo-layer-pick';
+      pick.dataset.pickLayer = ly.id;
+      pick.setAttribute('role', 'option');
+      pick.setAttribute('aria-selected', ly.id === p.activeId ? 'true' : 'false');
+      pick.setAttribute('aria-label', '합성 사진 선택');
+      pick.title = '합성 사진 선택';
+      var im = document.createElement('img');
+      im.src = ly.src; im.alt = ''; im.draggable = false; im.setAttribute('draggable', 'false');
+      var no = document.createElement('span'); no.className = 'photo-layer-no'; no.textContent = String(i + 1); no.setAttribute('aria-hidden', 'true');
+      pick.append(im, no);
+      pick.addEventListener('click', function () { selectPhotoLayer(ly.id); });
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'photo-layer-del';
+      del.dataset.delLayer = ly.id;
+      del.setAttribute('aria-label', '이 사진 삭제');
+      del.title = '삭제';
+      del.textContent = '×';
+      del.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); deletePhotoLayer(ly.id); });
+      wrap.append(pick, del);
+      bar.appendChild(wrap);
+    });
+  }
+
+  function selectPhotoLayer(id) {
+    if (!findPhotoLayer(id)) return;
+    state.photo.activeId = id;
+    applyPhotoTransform();
+  }
+
   async function renderPhotoStage() {
     var stage = el('photoStage');
     if (!stage) return;
@@ -3322,131 +3699,211 @@
     applyPhotoTransform();
   }
 
+  /* 모든 레이어의 위치·크기·회전·투명도를 layers 상태에서 화면에 반영 + 슬라이더·썸네일 활성 상태·업로드 라벨 갱신 */
   function applyPhotoTransform() {
-    var img = el('photoUserImg');
     var stage = el('photoStage');
+    if (!stage) return;
     var p = state.photo;
-    var hasImg = !!p.img;
-    img.classList.toggle('hidden', !hasImg);
-    el('photoHint').classList.toggle('hidden', hasImg);
-    if (!hasImg) return;
+    var list = photoLayers();
     var w = stage.clientWidth || 340;
-    img.style.width = (w * 0.62 * (p.scale / 100)) + 'px';
-    img.style.left = (p.cx * 100) + '%';
-    img.style.top = (p.cy * 100) + '%';
-    img.style.opacity = String(p.opacity / 100);
-    img.style.transform = 'translate(-50%, -50%) rotate(' + p.rot + 'deg)';
+    var hint = el('photoHint');
+    if (hint) hint.classList.toggle('hidden', list.length > 0);
+    list.forEach(function (ly, i) {
+      var img = ly.el || document.getElementById('photoLayerImg-' + i);
+      if (!img) return;
+      ly.el = img;
+      img.classList.toggle('active-layer', ly.id === p.activeId);
+      img.style.width = (w * 0.62 * (ly.scale / 100)) + 'px';
+      img.style.left = (ly.cx * 100) + '%';
+      img.style.top = (ly.cy * 100) + '%';
+      img.style.opacity = String(ly.opacity / 100);
+      img.style.transform = 'translate(-50%, -50%) rotate(' + ly.rot + 'deg)';
+    });
+    $$('#photoLayerBar .photo-layer-thumb').forEach(function (t) {
+      var on = t.dataset.layerId === p.activeId;
+      t.classList.toggle('active', on);
+      var pk = t.querySelector('.photo-layer-pick');
+      if (pk) pk.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    /* 업로드 버튼 라벨: 0장 → '📤 사진 올리기' / 1장 이상 → '＋ 사진 추가' */
+    var lab = el('photoUploadLabel');
+    if (lab) {
+      var mode = list.length ? 'add' : 'empty';
+      if (lab.dataset.mode !== mode) {
+        lab.dataset.mode = mode;
+        lab.textContent = list.length ? '＋ 사진 추가' : '📤 사진 올리기';
+      }
+    }
+    var cnt = el('photoLayerCount');
+    if (cnt) cnt.textContent = list.length + ' / ' + MAX_PHOTO_LAYERS + '장';
+    syncPhotoSliders();
   }
 
   function syncPhotoSliders() {
-    el('photoScale').value = state.photo.scale;
-    el('photoScaleOut').textContent = state.photo.scale + '%';
-    el('photoRotate').value = state.photo.rot;
-    el('photoRotateOut').textContent = state.photo.rot + '°';
-    el('photoOpacity').value = state.photo.opacity;
-    el('photoOpacityOut').textContent = state.photo.opacity + '%';
+    var ly = photoActiveLayer();
+    var sc = ly ? ly.scale : 100, rt = ly ? ly.rot : 0, op = ly ? ly.opacity : 100;
+    el('photoScale').value = sc;
+    el('photoScaleOut').textContent = sc + '%';
+    el('photoRotate').value = rt;
+    el('photoRotateOut').textContent = rt + '°';
+    el('photoOpacity').value = op;
+    el('photoOpacityOut').textContent = op + '%';
+    var dis = !ly;
+    ['photoScale', 'photoRotate', 'photoOpacity'].forEach(function (id) { var inp = el(id); if (inp) inp.disabled = dis; });
+    var sl = el('photoSliders');
+    if (sl) sl.classList.toggle('disabled', dis);
   }
 
-  function onPhotoUpload(ev) {
-    var file = ev.target.files && ev.target.files[0];
-    ev.target.value = '';
-    if (!file) return;
-    if (!/^image\//.test(file.type)) { toast('이미지 파일만 올릴 수 있어요!'); return; }
-    var reader = new FileReader();
-    reader.onload = function () {
-      var img = new Image();
-      img.onload = function () {
-        state.photo.img = img;
-        state.photo.imgSrc = reader.result;
-        state.photo.cx = 0.5;
-        state.photo.cy = 0.60;
-        state.photo.scale = 100;
-        state.photo.rot = 0;
-        state.photo.opacity = 100;
-        el('photoUserImg').src = reader.result;
-        syncPhotoSliders();
-        applyPhotoTransform();
-        toast('사진을 올렸어요! 드래그해서 위치를 옮겨 보세요 ♡');
+  /* 파일 1장 → { src(dataURL), img(HTMLImageElement), name } */
+  function readPhotoLayerFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//.test(file.type || '')) { reject(new Error('not-image')); return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        var img = new Image();
+        img.onload = function () { resolve({ src: reader.result, img: img, name: String(file.name || '').slice(0, 40) }); };
+        img.onerror = function () { reject(new Error('load')); };
+        img.src = reader.result;
       };
-      img.onerror = function () { toast('사진을 불러오지 못했어요.'); };
-      img.src = reader.result;
-    };
-    reader.onerror = function () { toast('사진을 읽지 못했어요.'); };
-    reader.readAsDataURL(file);
+      reader.onerror = function () { reject(new Error('read')); };
+      reader.readAsDataURL(file);
+    });
   }
 
+  async function onPhotoUpload(ev) {
+    var files = Array.prototype.slice.call((ev.target && ev.target.files) || []);
+    if (ev.target) ev.target.value = '';
+    if (!files.length) return;
+    var p = state.photo;
+    var list = photoLayers();
+    if (list.length >= MAX_PHOTO_LAYERS) { toast('합성 사진은 최대 ' + MAX_PHOTO_LAYERS + '장까지 올릴 수 있어요!'); return; }
+    var imgs = files.filter(function (f) { return /^image\//.test(f.type || ''); });
+    if (!imgs.length) { toast('이미지 파일만 올릴 수 있어요!'); return; }
+    var room = MAX_PHOTO_LAYERS - list.length;
+    var overflow = imgs.length > room;
+    if (overflow) imgs = imgs.slice(0, room);
+    var added = [];
+    for (var i = 0; i < imgs.length; i++) {
+      try {
+        var r = await readPhotoLayerFile(imgs[i]);
+        p.layerSeq = (p.layerSeq || 0) + 1;
+        var ly = defaultPhotoLayerItem(r.src, r.img, r.name);
+        ly.id = 'pl-' + Date.now() + '-' + p.layerSeq;
+        list.push(ly);
+        added.push(ly);
+      } catch (e) { /* 건너뜀 */ }
+    }
+    if (!added.length) { toast('사진을 불러오지 못했어요.'); return; }
+    p.activeId = added[added.length - 1].id;
+    renderPhotoLayerDom();
+    if (overflow) toast('합성 사진은 최대 ' + MAX_PHOTO_LAYERS + '장까지 올릴 수 있어요!');
+    else toast('사진을 추가했어요! 썸네일을 눌러 편집할 사진을 고르세요 ♡');
+  }
+
+  function deletePhotoLayer(id) {
+    var p = state.photo;
+    var list = photoLayers();
+    var idx = photoLayerIndex(id);
+    if (idx < 0) return;
+    list.splice(idx, 1);
+    if (p.activeId === id) p.activeId = list.length ? list[Math.min(idx, list.length - 1)].id : '';
+    renderPhotoLayerDom();
+    toast('선택한 사진을 삭제했어요.');
+  }
+
+  /* 초기화 = 올린 합성 사진(레이어) 전체 비우기 — 선택 안내 토스트 */
   function resetPhoto() {
-    state.photo.img = null;
-    state.photo.imgSrc = null;
-    state.photo.cx = 0.5;
-    state.photo.cy = 0.60;
-    state.photo.scale = 100;
-    state.photo.rot = 0;
-    state.photo.opacity = 100;
-    var img = el('photoUserImg');
-    img.removeAttribute('src');
-    syncPhotoSliders();
-    applyPhotoTransform();
-    toast('사진을 지웠어요. 다시 올려 보세요!');
+    var p = state.photo;
+    var n = photoLayers().length;
+    p.layers = [];
+    p.activeId = '';
+    renderPhotoLayerDom();
+    if (n > 0) toast('사진을 모두 지웠어요. 다시 올려 보세요!');
+    else toast('올린 사진이 없어요. 아래 버튼으로 사진을 올려 보세요 ♡');
   }
 
+  /* 레이어 이미지 드래그 — 잡은 레이어가 자동 선택되고 그 레이어만 움직임 */
   function bindPhotoDrag() {
-    var img = el('photoUserImg');
+    var box = el('photoLayers');
     var stage = el('photoStage');
-    var dragging = false, lastX = 0, lastY = 0, pid = null;
+    if (!box || !stage) return;
+    var dragging = false, lastX = 0, lastY = 0, pid = null, target = null;
 
-    img.addEventListener('pointerdown', function (e) {
-      if (!state.photo.img) return;
+    box.addEventListener('pointerdown', function (e) {
+      var img = (e.target && e.target.closest) ? e.target.closest('.photo-user-img') : null;
+      if (!img) return;
+      var id = img.dataset.layerId;
+      var ly = findPhotoLayer(id);
+      if (!ly) return;
+      if (state.photo.activeId !== id) selectPhotoLayer(id);
       dragging = true;
+      target = img;
       pid = e.pointerId;
       lastX = e.clientX;
       lastY = e.clientY;
       try { img.setPointerCapture(pid); } catch (err) {}
+      img.classList.add('dragging');
       e.preventDefault();
     });
-    img.addEventListener('pointermove', function (e) {
+    box.addEventListener('pointermove', function (e) {
       if (!dragging) return;
+      var ly = photoActiveLayer();
+      if (!ly) return;
       var rect = stage.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       var dx = e.clientX - lastX, dy = e.clientY - lastY;
       lastX = e.clientX;
       lastY = e.clientY;
-      state.photo.cx = clamp(state.photo.cx + dx / rect.width, -0.1, 1.1);
-      state.photo.cy = clamp(state.photo.cy + dy / rect.height, -0.1, 1.1);
+      ly.cx = clamp(ly.cx + dx / rect.width, -0.1, 1.1);
+      ly.cy = clamp(ly.cy + dy / rect.height, -0.1, 1.1);
       applyPhotoTransform();
     });
     function endDrag() {
       if (!dragging) return;
       dragging = false;
-      try { if (pid != null) img.releasePointerCapture(pid); } catch (err) {}
+      if (target) target.classList.remove('dragging');
+      try { if (pid != null && target) target.releasePointerCapture(pid); } catch (err) {}
       pid = null;
+      target = null;
     }
-    img.addEventListener('pointerup', endDrag);
-    img.addEventListener('pointercancel', endDrag);
+    box.addEventListener('pointerup', endDrag);
+    box.addEventListener('pointercancel', endDrag);
   }
 
-  async function saveYejeolShot() {
+  /* PNG 저장용 합성 캔버스 (1080×1350) — 배경 → 레이어 0..N 순서대로 → 폴라로이드 프레임 */
+  async function buildYejeolShotCanvas() {
     var W = 1080, H = 1350;
     var c = document.createElement('canvas');
     c.width = W; c.height = H;
     var ctx = c.getContext('2d');
+    await drawPhotoBg(ctx, W, H, state.photo.bg);
+    var list = photoLayers();
+    for (var i = 0; i < list.length; i++) {
+      var ly = list[i];
+      var img = ly.img;
+      if (!img && ly.src) { try { img = await loadImage(ly.src); } catch (e) { img = null; } }
+      if (!img) continue;
+      var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      if (!iw || !ih) continue;
+      var bw = W * 0.62 * (ly.scale / 100);
+      var bh = bw * (ih / iw);
+      ctx.save();
+      ctx.globalAlpha = ly.opacity / 100;
+      ctx.translate(ly.cx * W, ly.cy * H);
+      ctx.rotate(ly.rot * Math.PI / 180);
+      ctx.shadowColor = 'rgba(0,0,0,.22)';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 10;
+      ctx.drawImage(img, -bw / 2, -bh / 2, bw, bh);
+      ctx.restore();
+    }
+    drawPolaroidFrame(ctx, W, H);
+    return c;
+  }
+
+  async function saveYejeolShot() {
     try {
-      await drawPhotoBg(ctx, W, H, state.photo.bg);
-      var p = state.photo;
-      if (p.img) {
-        var bw = W * 0.62 * (p.scale / 100);
-        var bh = bw * (p.img.naturalHeight / p.img.naturalWidth);
-        ctx.save();
-        ctx.globalAlpha = p.opacity / 100;
-        ctx.translate(p.cx * W, p.cy * H);
-        ctx.rotate(p.rot * Math.PI / 180);
-        ctx.shadowColor = 'rgba(0,0,0,.22)';
-        ctx.shadowBlur = 24;
-        ctx.shadowOffsetY = 10;
-        ctx.drawImage(p.img, -bw / 2, -bh / 2, bw, bh);
-        ctx.restore();
-      }
-      drawPolaroidFrame(ctx, W, H);
+      var c = await buildYejeolShotCanvas();
       await downloadCanvas(c, 'saengka-yejeolshot-' + stamp() + '.png');
       toast('예절샷 PNG를 저장했어요! X에 자랑해 주세요 ♡');
     } catch (err) {
@@ -5346,6 +5803,7 @@
     renderAdminLucky();
     renderAdminCookie();
     renderAdminToppers();
+    renderAdminRewardDl();
   }
 
   async function onTopperUploadFile(ev) {
@@ -6917,27 +7375,38 @@
     frames: { x0: 462, y: 118, w: 104, h: 110, gap: 18 }               /* 전시 액자 5개 */
   };
   /* 바닥 파츠 배치 (world) */
+  /* v5.6 · 바닥 파츠는 발밑(footY) 기준 Y-sort 로 캐릭터·NPC·등신대와 함께 그린다.
+     → 플레이어가 오브젝트 뒤(player.y < footY)로 지나가면 오브젝트가 캐릭터보다 나중에(앞에) 그려져 자연스럽게 가려지고,
+       앞(player.y >= footY)에서는 캐릭터가 앞에 그려진다. (테이블은 좌석에 둘러싸여 있어 제외 · 기존처럼 배경 레이어) */
   var CAFE_FLOOR_PARTS = [
-    { name: 'counter',       x: 38,   y: 318,  w: 500, h: 154 },
-    { name: 'lucky_machine', x: 1352, y: 312,  w: 170, h: 282 },
-    { name: 'photo_zone',    x: 1304, y: 982,  w: 252, h: 258 },
+    { name: 'counter',       x: 38,   y: 318,  w: 500, h: 154, sort: true },
+    /* v5.6 · LUCKY 뽑기 기계를 +40px 아래로 + 0.88배(170×282 → 150×248) 축소 — 뒤쪽 바닥 통행 여유 확보 · 자리도 덜 차지함 (footY 634) */
+    { name: 'lucky_machine', x: 1362, y: 386,  w: 150, h: 248, sort: true, footY: 634 },
+    { name: 'photo_zone',    x: 1304, y: 982,  w: 252, h: 258, sort: true },
     /* v3.8 · 케이크 & GUEST BOARD 세트 — 왼쪽(기존 g/h 자리 · 세트 중심 x=432)으로 이동 */
-    { name: 'cake',          x: 210,  y: 1058, w: 220, h: 203 },
+    { name: 'cake',          x: 210,  y: 1058, w: 220, h: 203, sort: true },
+    /* v5.6 · 케이크 바로 왼쪽 옆에 풍선 1개 추가 (사용자 요청 — 수박 캐릭터가 서 있던 자리) */
+    { name: 'balloon_a',     x: 124,  y: 1064, w: 80,  h: 146, sort: true },
     /* v4.2 · 포토존 옆 풍선을 GUEST BOARD 바로 뒤쪽 오른쪽 모서리로 이동 — 보다 먼저 그려 보드에 가려진 채 풍선 3개만 보드 위로 빼꼼 올라옴 */
-    { name: 'balloon_b',     x: 598,  y: 1004, w: 72,  h: 144 },
-    { name: 'guest_board',   x: 464,  y: 1078, w: 190, h: 166 },
+    { name: 'balloon_b',     x: 598,  y: 1004, w: 72,  h: 144, sort: true },
+    { name: 'guest_board',   x: 464,  y: 1078, w: 190, h: 166, sort: true },
     /* v3.5 · 풍선 스탠드 7개 — 케이크 왼쪽 통로를 완전히 뚫고, 벽면/코너/포토존 옆 등 동선을 막지 않는 곳에 배치 (v4.2: 한 곳은 보드 뒤로) */
-    { name: 'balloon_a',     x: 552,  y: 312,  w: 80,  h: 146 },   /* v5.5 · 주문대 오른쪽 풍선 +50px 아래로 */
-    { name: 'balloon_b',     x: 1176, y: 298,  w: 74,  h: 148 },   /* v5.5 · OPEN 아래 풍선 +42px 아래로 */
-    { name: 'balloon_a',     x: 1478, y: 1440, w: 76,  h: 139 },
-    { name: 'balloon_a',     x: 104,  y: 1636, w: 74,  h: 135 },
-    { name: 'balloon_b',     x: 652,  y: 1646, w: 68,  h: 136 },
-    { name: 'balloon_b',     x: 1416, y: 1580, w: 70,  h: 140 },
-    { name: 'plant_a',       x: 22,   y: 1700, w: 66,  h: 108 },
-    { name: 'plant_a',       x: 18,   y: 690,  w: 58,  h: 95 },
-    { name: 'plant_b',       x: 1516, y: 1716, w: 58,  h: 80 },
-    { name: 'plant_b',       x: 1526, y: 650,  w: 52,  h: 72 }
+    /* v5.6 · 풍선 위치는 v5.5 그대로 유지 (사용자 지시: 풍선은 윗부분을 밟지 않으니 이동하지 않음) · Y-sort 만 적용 */
+    { name: 'balloon_a',     x: 552,  y: 312,  w: 80,  h: 146, sort: true },   /* v5.5 · 주문대 오른쪽 풍선 +50px 아래로 */
+    { name: 'balloon_b',     x: 1176, y: 298,  w: 74,  h: 148, sort: true },   /* v5.5 · OPEN 아래 풍선 +42px 아래로 */
+    { name: 'balloon_a',     x: 1478, y: 1440, w: 76,  h: 139, sort: true },
+    { name: 'balloon_a',     x: 104,  y: 1636, w: 74,  h: 135, sort: true },
+    { name: 'balloon_b',     x: 652,  y: 1646, w: 68,  h: 136, sort: true },
+    { name: 'balloon_b',     x: 1416, y: 1580, w: 70,  h: 140, sort: true },
+    { name: 'plant_a',       x: 22,   y: 1700, w: 66,  h: 108, sort: true },
+    { name: 'plant_a',       x: 18,   y: 690,  w: 58,  h: 95,  sort: true },
+    { name: 'plant_b',       x: 1516, y: 1716, w: 58,  h: 80,  sort: true },
+    { name: 'plant_b',       x: 1526, y: 650,  w: 52,  h: 72,  sort: true }
   ];
+  /* v5.6 · 풍선·식물처럼 캐릭터가 뒤로 지나갈 수 있는 파츠는 전부 Y-sort 대상 (footY = 파츠 발밑 = y + h) */
+  CAFE_FLOOR_PARTS.forEach(function (p) {
+    if (p.sort && p.footY == null) p.footY = p.y + p.h;
+  });
 
   function cafeBuildBackground() {
     var theme = currentTheme();
@@ -7411,23 +7880,28 @@
     drawYoutubeScreen(ctx, P, t, theme);
     // ── 포토존 아치 안쪽 배경 (파츠보다 먼저 — 투명 개구부로 보임)
     drawPhotoZoneBackdrop(ctx, P, t, theme);
-    // ── 바닥 파츠
+    // ── 바닥 파츠 — v5.6: sort(발밑 footY Y-sort) 파츠는 drawCafe 의 엔티티 정렬에 함께 들어가 캐릭터와 앞뒤를 올바르게 그린다
     for (var i = 0; i < CAFE_FLOOR_PARTS.length; i++) {
       var p = CAFE_FLOOR_PARTS[i];
-      drawPart(ctx, p.name, p.x, p.y, p.w, p.h, theme);
-      if (p.name === 'counter') drawCoffeeSteamHD(ctx, t);
-      if (p.name === 'cake') drawCakeSmokeHD(ctx, P, t);
-      if (p.name === 'guest_board') drawGuestbookOverlay(ctx, P, theme);
+      if (p.sort) continue;
+      drawFloorPartLive(ctx, p, theme, t, P);
     }
-    // ── 케이크 토퍼 오버레이 (방문자가 꽂은 토퍼)
-    drawCakeToppersMini(ctx, P);
-    // ── 테이블 세트 (v4.2 · 4인석 4 · 2인석 4 = 8세트 · 24석)
+    // ── 테이블 세트 (v4.2 · 4인석 4 · 2인석 4 = 8세트 · 24석) — 좌석에 둘러싸여 있어 배경 레이어 유지
     for (var ti = 0; ti < CAFE_TABLES.length; ti++) {
       var tb = CAFE_TABLES[ti];
       if (tb.kind === 4) drawPart(ctx, 'table_4', tb.cx - 82, tb.cy - 70, 164, 140, theme);
       else drawPart(ctx, 'table_2', tb.cx - 75, tb.cy - 41.5, 150, 83, theme);
     }
     ctx.restore();
+  }
+
+  /* v5.6 · 바닥 파츠 1개(+ 거기 붙는 오버레이: 커피 증기 · 촛불 연기 · 토퍼 · 방명록)를 그린다.
+     Y-sort 패스에서도 같은 함수를 써서 배경 패스와 그림 순서가 1:1로 같다. */
+  function drawFloorPartLive(ctx, p, theme, t, P) {
+    drawPart(ctx, p.name, p.x, p.y, p.w, p.h, theme);
+    if (p.name === 'counter') drawCoffeeSteamHD(ctx, t);
+    if (p.name === 'cake') { drawCakeSmokeHD(ctx, P, t); drawCakeToppersMini(ctx, P); }
+    if (p.name === 'guest_board') drawGuestbookOverlay(ctx, P, theme);
   }
 
   /* ── 도트 레이어: 엔티티 아래 (구역 반짝임, 커피 증기, 촛불) ── */
@@ -7860,14 +8334,26 @@
     }
     cafe.npcs.forEach(function (n) { ents.push({ y: n.y, kind: 'npc', npc: n }); });
     Object.keys(peerViews).forEach(function (uid) { var pv = peerViews[uid]; ents.push({ y: pv.y, kind: 'peer', uid: uid }); });
-    ents.push({ y: cafe.player.y, kind: 'player' });
-    ents.sort(function (a, b) { return a.y - b.y; });
+    /* v5.6 · Y-sort 바닥 파츠(럭드 머신 · 풍선 · 화분 · 케이크 · 방명록 보드 · 포토존 아치 · 카운터) — 발밑(footY) 기준.
+       · 캐릭터 뒤(player.y < obj.footY)면 파츠가 나중에 그려져 캐릭터를 가리고,
+       · 앞(player.y >= obj.footY)이면(footY 가 같은 경우 포함) 캐릭터가 나중에 그려져 앞에 선다. */
+    CAFE_FLOOR_PARTS.forEach(function (p) {
+      if (!p.sort) return;
+      ents.push({ y: (p.footY != null ? p.footY : p.y + p.h), kind: 'part', part: p, name: p.name });
+    });
+    ents.push({ y: cafe.player.y, kind: 'player', name: 'player' });
+    /* 같은 y 면 파츠 → 등신대/NPC/타인 → 플레이어 순 (플레이어가 항상 가장 앞) */
+    function sortRank(e) { return e.kind === 'part' ? 0 : (e.kind === 'player' ? 2 : 1); }
+    ents.sort(function (a, b) { return (a.y - b.y) || (sortRank(a) - sortRank(b)); });
     cafe.labels = [];
     cafe.bubbles = [];
+    if (cafe.trackSort) cafe.lastSortOrder = ents.map(function (e) { return { kind: e.kind, name: e.name || '', y: Math.round(e.y) }; });
+    var themeNow = currentTheme();
     ents.forEach(function (e) {
       if (e.kind === 'standee') drawCafeStandeeEntity(ctx, e.x, e.y, e.idx, P, im, !!e.single);
       else if (e.kind === 'npc') drawCafeNpc(ctx, e.npc, im, t, P);
       else if (e.kind === 'peer') drawCafePeer(ctx, peerViews[e.uid], P);
+      else if (e.kind === 'part') drawFloorPartLive(ctx, e.part, themeNow, t, P);
       else drawCafePlayer(ctx, t, P, im);
     });
     // 4) 위 도트 레이어 (목표점 · 먼지 · 문 반짝임)
@@ -8568,7 +9054,8 @@
   var standeePhotoUrl = null;
   var standeeBusy = false;
   var standeePending = false;
-  var standeeEdit = null;          /* { target:'s0'|'s1'|'av', items:{ s0:{dx,dy,zoom}, s1:{...}, av:{...} }, _confetti:false } */
+  var standeeEdit = null;          /* { target:'s0'|'s1'|'av'|'g:<uid>', items:{ s0:{dx,dy,zoom}, s1:{...}, av:{...}, 'g:<uid>':{...} }, _confetti:false } */
+  var standeeTargetsSig = '';      /* v5.6 · 대상 버튼 목록 시그니처 (변할 때만 DOM 재구성) */
   var standeeRebuildRaf = 0;
   var STANDEE_EDIT_DRAG_LIMIT = 520;
   var STANDEE_ZOOM_MIN = 30, STANDEE_ZOOM_MAX = 180;
@@ -8579,33 +9066,70 @@
   }
 
   function defaultStandeeEditItem() { return { dx: 0, dy: 0, zoom: 100 }; }
+  /* v5.6 · 단체샷에서 체크한 친구(최대 4명)는 'g:<uid>' 대상으로 편집 목록에 동적으로 추가된다 */
+  function standeeEditGroupTargets() {
+    if (!standeeEdit || !groupShot.on) return [];
+    var out = [];
+    onlineOthers().forEach(function (p) {
+      if (groupShot.selected[p.uid] && out.length < 4) out.push('g:' + p.uid);
+    });
+    return out;
+  }
   function standeeEditTargets() {
-    return charCount() === 1 ? ['s0', 'av'] : ['s0', 's1', 'av'];
+    var base = charCount() === 1 ? ['s0', 'av'] : ['s0', 's1', 'av'];
+    return base.concat(standeeEditGroupTargets());
   }
   function standeeTargetLabel(t) {
     if (t === 'av') return '내 캐릭터';
+    if (t.indexOf('g:') === 0) {
+      var uid = t.slice(2);
+      var p = onlineOthers().filter(function (x) { return x.uid === uid; })[0];
+      return p ? String(p.nick || '손님').slice(0, 12) : '친구';
+    }
     return npcDisplayName(t === 's1' ? 1 : 0) + ' 등신대';
+  }
+  function getStandeeEditItem(t) {
+    if (!standeeEdit) return defaultStandeeEditItem();
+    if (!standeeEdit.items[t]) standeeEdit.items[t] = defaultStandeeEditItem();
+    return standeeEdit.items[t];
+  }
+  function cleanupStandeeGroupItems() {
+    if (!standeeEdit) return;
+    Object.keys(standeeEdit.items).forEach(function (k) {
+      if (k.indexOf('g:') === 0 && !groupShot.selected[k.slice(2)]) delete standeeEdit.items[k];
+    });
   }
   function resetStandeeEdit() {
     standeeEdit = { target: 's0', items: { s0: defaultStandeeEditItem(), s1: defaultStandeeEditItem(), av: defaultStandeeEditItem() }, _confetti: false };
+    cleanupStandeeGroupItems();
+    standeeEditGroupTargets().forEach(function (t) { standeeEdit.items[t] = defaultStandeeEditItem(); });
     if (standeeEditTargets().indexOf(standeeEdit.target) < 0) standeeEdit.target = 's0';
-    renderStandeeTargets();
+    standeeTargetsSig = '';
+    renderStandeeTargets(true);
     syncStandeeEditorUi();
   }
-  function renderStandeeTargets() {
+  function renderStandeeTargets(force) {
     var box = el('standeeTargets');
     if (!box || !standeeEdit) return;
+    var targets = standeeEditTargets();
+    /* 지금 선택된 대상이 사라지면(친구 체크 해제 등) '내 캐릭터'(또는 첫 대상)로 되돌림 */
+    if (targets.indexOf(standeeEdit.target) < 0) standeeEdit.target = targets.indexOf('av') >= 0 ? 'av' : targets[0];
+    var labels = targets.map(standeeTargetLabel);
+    var sig = targets.join('|') + '##' + labels.join('|');
+    if (!force && sig === standeeTargetsSig && box.children.length === targets.length) { syncStandeeEditorUi(); return; }
+    standeeTargetsSig = sig;
     box.textContent = '';
-    standeeEditTargets().forEach(function (t) {
+    targets.forEach(function (t, i) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'standee-target-btn' + (standeeEdit.target === t ? ' active' : '');
+      b.className = 'standee-target-btn' + (t.indexOf('g:') === 0 ? ' friend' : '') + (standeeEdit.target === t ? ' active' : '');
       b.dataset.target = t;
       b.setAttribute('aria-pressed', standeeEdit.target === t ? 'true' : 'false');
-      b.textContent = standeeTargetLabel(t);
+      b.textContent = labels[i];
       b.addEventListener('click', function () { setStandeeTarget(t); });
       box.appendChild(b);
     });
+    syncStandeeEditorUi();
   }
   function syncStandeeEditorUi() {
     if (!standeeEdit) return;
@@ -8627,14 +9151,18 @@
   function setStandeeZoom(v) {
     if (!standeeEdit) return;
     var z = clamp(Math.round(Number(v) || 100), STANDEE_ZOOM_MIN, STANDEE_ZOOM_MAX);
-    var it = standeeEdit.items[standeeEdit.target] || (standeeEdit.items[standeeEdit.target] = defaultStandeeEditItem());
+    var it = getStandeeEditItem(standeeEdit.target);
     it.zoom = z;
     syncStandeeEditorUi();
     queueStandeeRebuild();
   }
+  /* v5.6 · 위치 초기화 — 등신대(s0·s1) · 본인(av) · 체크된 친구(g:<uid>) 전부 기본 위치/크기(100%)로 */
   function resetStandeePositions() {
     if (!standeeEdit) return;
     ['s0', 's1', 'av'].forEach(function (k) { standeeEdit.items[k] = defaultStandeeEditItem(); });
+    standeeEditGroupTargets().forEach(function (k) { standeeEdit.items[k] = defaultStandeeEditItem(); });
+    var img = el('standeePhotoImg');
+    if (img) { img.dataset.dragX = '0'; img.dataset.dragY = '0'; }
     syncStandeeEditorUi();
     queueStandeeRebuild();
     toast('등신대·캐릭터 위치를 처음 자리로 되돌렸어요 ♡');
@@ -8962,7 +9490,9 @@
         var isNk = isNekoninId(mav.species);
         var mDim = avatarFrameSize(mav);
         var mspr = getAvatarSprite(mav, isNk ? { dir: 'down', col: 1, drink: '', holder: '', level: 0 } : { ear: true, tail: true, blink: false, drink: '', holder: '', level: 0 });
-        var dxm = m.isMe ? eav.dx : 0, dym = m.isMe ? eav.dy : 0, zm = m.isMe ? (eav.zoom / 100) : 1;
+        /* v5.6 · 체크된 친구마다 독립적인 편집 상태({dx,dy,zoom})를 'g:<uid>' 키로 적용 — 본인은 기존 av 편집 그대로 */
+        var eFriend = m.isMe ? eav : ((edits && edits['g:' + m.uid]) || defaultStandeeEditItem());
+        var dxm = eFriend.dx || 0, dym = eFriend.dy || 0, zm = (eFriend.zoom || 100) / 100;
         var mh = slot.h * zm, mw = Math.round(mh * mDim.w / mDim.h);
         var mx = slot.x + dxm, mfeet = slot.feet + dym;
         octx.save();
@@ -8984,7 +9514,7 @@
         octx.fillStyle = m.isMe ? '#FFFFFF' : P.ink;
         octx.fillText(nmTxt, px2 + nw2 / 2, py2 + 18);
         octx.restore();
-        groupInfo.slots.push({ uid: m.uid, nick: m.nick || '', isMe: !!m.isMe, x: Math.round(mx), feet: Math.round(mfeet), h: Math.round(mh), w: mw, l: Math.round(mx - mw / 2), r: Math.round(mx + mw / 2) });
+        groupInfo.slots.push({ uid: m.uid, nick: m.nick || '', isMe: !!m.isMe, x: Math.round(mx), feet: Math.round(mfeet), h: Math.round(mh), w: mw, l: Math.round(mx - mw / 2), r: Math.round(mx + mw / 2), edit: { dx: dxm, dy: dym, zoom: eFriend.zoom || 100 } });
         if (m.isMe) { avCX = mx; avFeet = mfeet; avH = mh; avW = mw; }
       });
       for (var oi = 0; oi < groupInfo.slots.length; oi++) {
@@ -9019,7 +9549,7 @@
       ar0: +ar0.toFixed(3), ar1: single ? 0 : +ar1.toFixed(3),
       fitScale0: +lay.fit0.toFixed(3), fitScale1: single ? 0 : +lay.fit1.toFixed(3),
       av: { cx: Math.round(avCX), feet: Math.round(avFeet), h: Math.round(avH), w: avW, baseCx: avBaseCX, baseFeet: avBaseFeet, baseH: avBaseH },
-      edit: { target: standeeEdit ? standeeEdit.target : 's0', s0: { dx: e0.dx, dy: e0.dy, zoom: e0.zoom }, s1: { dx: e1.dx, dy: e1.dy, zoom: e1.zoom }, av: { dx: eav.dx, dy: eav.dy, zoom: eav.zoom } },
+      edit: { target: standeeEdit ? standeeEdit.target : 's0', s0: { dx: e0.dx, dy: e0.dy, zoom: e0.zoom }, s1: { dx: e1.dx, dy: e1.dy, zoom: e1.zoom }, av: { dx: eav.dx, dy: eav.dy, zoom: eav.zoom }, friends: (function () { var fo = {}; if (edits) Object.keys(edits).forEach(function (k) { if (k.indexOf('g:') === 0) fo[k.slice(2)] = { dx: edits[k].dx, dy: edits[k].dy, zoom: edits[k].zoom }; }); return fo; })() },
       gap: single ? 0 : Math.round(l1 - r0),
       overlap: single ? false : (r0 > l1),
       inBounds: single ? (l0 >= -0.5 && r0 <= 1080.5) : (l0 >= -0.5 && r0 <= 1080.5 && l1 >= -0.5 && r1 <= 1080.5),
@@ -9398,6 +9928,8 @@
     }
     if (cnt) cnt.textContent = '선택 ' + (1 + selCount) + ' / 5명';
     if (box) box.classList.toggle('on', groupShot.on);
+    /* v5.6 · 체크된 친구가 바뀌면 '움직일 대상' 버튼 목록도 즉시 동기화 (친구별 개별 드래그·크기 조절) */
+    if (standeeEdit) { cleanupStandeeGroupItems(); standeeEditGroupTargets().forEach(function (t) { getStandeeEditItem(t); }); renderStandeeTargets(); }
   }
   function onGroupShotCheck(uid, checked) {
     if (checked) {
@@ -9409,13 +9941,17 @@
       groupShot.selected[uid] = true;
     } else {
       delete groupShot.selected[uid];
+      if (standeeEdit) delete standeeEdit.items['g:' + uid];
     }
     renderGroupShotList();
     shotStandeePhoto();
   }
   function onGroupShotToggle() {
     groupShot.on = !groupShot.on;
-    if (!groupShot.on) groupShot.selected = {};
+    if (!groupShot.on) {
+      groupShot.selected = {};
+      cleanupStandeeGroupItems();
+    }
     renderGroupShotList();
     shotStandeePhoto();
     toast(groupShot.on ? '👥 단체샷 모드! 함께 찍을 친구를 골라 보세요 (최대 5명)' : '단체샷을 껐어요 — 본인 1명 기념샷으로 돌아갔어요');
@@ -9607,6 +10143,7 @@
     preloadCakeToppers();
     renderAll();
     renderAdminNpc(); renderAdminGoods(); renderAdminPhotoBgs(); renderAdminSignboard(); renderTicketDesignForm();
+    refreshRewardDownloadUi();
     renderInviteEmblem();
     renderCookieOption();
     cafeReloadNpcImages(); cafeReloadStandeeImages();
@@ -9907,18 +10444,21 @@
     el('photoResetBtn').addEventListener('click', resetPhoto);
     el('photoSaveBtn').addEventListener('click', saveYejeolShot);
     el('photoScale').addEventListener('input', function () {
-      state.photo.scale = Number(el('photoScale').value);
-      el('photoScaleOut').textContent = state.photo.scale + '%';
+      var ly = photoActiveLayer(); if (!ly) return;
+      ly.scale = Number(el('photoScale').value);
+      el('photoScaleOut').textContent = ly.scale + '%';
       applyPhotoTransform();
     });
     el('photoRotate').addEventListener('input', function () {
-      state.photo.rot = Number(el('photoRotate').value);
-      el('photoRotateOut').textContent = state.photo.rot + '°';
+      var ly = photoActiveLayer(); if (!ly) return;
+      ly.rot = Number(el('photoRotate').value);
+      el('photoRotateOut').textContent = ly.rot + '°';
       applyPhotoTransform();
     });
     el('photoOpacity').addEventListener('input', function () {
-      state.photo.opacity = Number(el('photoOpacity').value);
-      el('photoOpacityOut').textContent = state.photo.opacity + '%';
+      var ly = photoActiveLayer(); if (!ly) return;
+      ly.opacity = Number(el('photoOpacity').value);
+      el('photoOpacityOut').textContent = ly.opacity + '%';
       applyPhotoTransform();
     });
     bindPhotoDrag();
@@ -9986,6 +10526,10 @@
     el('topperResetAll').addEventListener('click', resetToppersAll);
     el('photoBgUpload').addEventListener('change', onPhotoBgAdd);
     el('photoBgResetAll').addEventListener('click', resetPhotoBgsAll);
+    /* v5.6 · 럭키드로우·특전 이미지 저장 허용 토글 + 특전 상세 모달 */
+    if (el('fAllowRewardDownload')) el('fAllowRewardDownload').addEventListener('change', onRewardDownloadToggle);
+    if (el('perkDetailCloseBtn')) el('perkDetailCloseBtn').addEventListener('click', closePerkDetail);
+    if (el('perkDetailModal')) el('perkDetailModal').addEventListener('click', function (e) { if (e.target === el('perkDetailModal')) closePerkDetail(); });
 
     el('galleryUpload').addEventListener('change', onGalleryUpload);
     el('exportBtn').addEventListener('click', exportBackup);
@@ -10189,6 +10733,8 @@
         openStandeePhoto: openStandeePhoto,
         shotStandeePhoto: shotStandeePhoto,
         getStandeeEdit: function () { return standeeEdit; },
+        standeeEditTargets: standeeEditTargets,
+        renderStandeeTargets: renderStandeeTargets,
         resetStandeeEdit: resetStandeeEdit,
         setStandeeTarget: setStandeeTarget,
         setStandeeZoom: setStandeeZoom,
@@ -10293,7 +10839,24 @@
         notifyOnlinePresence: notifyOnlinePresence,
         guestbookSigOf: guestbookSigOf,
         LUCKY_GRADE_PROB: LUCKY_GRADE_PROB,
-        MAX_PHOTO_BGS: MAX_PHOTO_BGS
+        MAX_PHOTO_BGS: MAX_PHOTO_BGS,
+        /* v5.6 · 예절샷 멀티 레이어 */
+        MAX_PHOTO_LAYERS: MAX_PHOTO_LAYERS,
+        photoLayers: photoLayers,
+        photoActiveLayer: photoActiveLayer,
+        selectPhotoLayer: selectPhotoLayer,
+        deletePhotoLayer: deletePhotoLayer,
+        resetPhoto: resetPhoto,
+        buildYejeolShotCanvas: buildYejeolShotCanvas,
+        applyPhotoTransform: applyPhotoTransform,
+        /* v5.6 · 럭키드로우 · 특전 이미지 다운로드 허용 */
+        rewardDownloadAllowed: rewardDownloadAllowed,
+        buildLuckyCardCanvas: buildLuckyCardCanvas,
+        saveLuckyResultPng: saveLuckyResultPng,
+        downloadPerkImage: downloadPerkImage,
+        openPerkDetail: openPerkDetail,
+        refreshRewardDownloadUi: refreshRewardDownloadUi,
+        onRewardDownloadToggle: onRewardDownloadToggle
       };
     } catch (err) {
       console.error('[saengka] 초기화 실패', err);

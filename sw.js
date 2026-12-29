@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 온라인 최애 생일카페 — sw.js (오프라인 PWA) v5.5 / cache saengka-v21
+   🎂 온라인 최애 생일카페 — sw.js (오프라인 PWA) v5.6 / cache saengka-v22
    · v5.5: 실기기 피드백 18종 일괄 개선(좌석 방향·타인 보간/음료/말풍선·NPC 말 걸기·전시 사진 온라인 동기화·룩드 확률·포토존 배경 4장·뷰포트 컬링·방명록 무깜빡임 등) · ?v=5.5 · cache saengka-v21
    · 모든 경로는 상대 경로('./') — GitHub Pages 서브경로(/saengka-online/)에서도 안전
    · v5.4: 개인 테마 유지(saengka_theme_override_v1) 버그 수정 · ?v=5.4 · cache saengka-v20
@@ -9,22 +9,23 @@
    · v5.0: 공개 클린 템플릿 — 개인 이미지 28장 제거 · online.js/firebase-config.js 추가
      HTML·JS·CSS·JSON 요청은 network-first(오프라인/실패 시에만 캐시 폴백) · 이미지·폰트만 cache-first
      → index.html 은 새 버전인데 app.js/styles.css/i18n.js/db.js 는 옛 캐시가 섞여 실행되는 '버전 엇갈림' 차단
-     → index.html 이 ./styles.css?v=5.5 · ./i18n.js?v=5.5 · ./db.js?v=5.5 · ./firebase-config.js?v=5.5 · ./online.js?v=5.5 · ./app.js?v=5.5 로 요청
-     → CORE_ASSETS 도 같은 ?v=5.5 URL 로 precache, 오프라인 매치는 ignoreSearch 로 안전 폴백
+     → index.html 이 ./styles.css?v=5.6 · ./i18n.js?v=5.6 · ./db.js?v=5.6 · ./firebase-config.js?v=5.6 · ./online.js?v=5.6 · ./app.js?v=5.6 로 요청
+     → CORE_ASSETS 도 같은 ?v=5.6 URL 로 precache, 오프라인 매치는 ignoreSearch 로 안전 폴백
+   · v5.6: 뒤로 지나가기 Y-sort(럭드 머신·풍선·화분·케이크·방명록·포토존·카운터) · 럭드 머신 +40px·0.88배 축소 · 케이크 옆 풍선 · GUEST BOARD 아래 2인석 k · 단체샷 체크 친구 개별 드래그/크기 · 예절샷 합성 사진 최대 4장 멀티 레이어 · 럭키드로우·특전 이미지 저장 허용 토글(allowRewardDownload) · ?v=5.6 · cache saengka-v22
    ════════════════════════════════════════════════════════════ */
-var CACHE_VERSION = 'saengka-v21';
+var CACHE_VERSION = 'saengka-v22';
 var CACHE_NAME = 'saengka-online-' + CACHE_VERSION;
 
 var CORE_ASSETS = [
   './',
   './index.html',
-  /* v5.5 · index.html 의 실제 요청 URL 과 같은 버전 쿼리 */
-  './styles.css?v=5.5',
-  './i18n.js?v=5.5',
-  './db.js?v=5.5',
-  './firebase-config.js?v=5.5',
-  './online.js?v=5.5',
-  './app.js?v=5.5',
+  /* v5.6 · index.html 의 실제 요청 URL 과 같은 버전 쿼리 */
+  './styles.css?v=5.6',
+  './i18n.js?v=5.6',
+  './db.js?v=5.6',
+  './firebase-config.js?v=5.6',
+  './online.js?v=5.6',
+  './app.js?v=5.6',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

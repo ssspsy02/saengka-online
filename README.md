@@ -1,10 +1,10 @@
-# 🎂 온라인 최애 생일카페 — `saengka-online` v5.5 (실기기 피드백 18종 일괄 개선 · 온라인 타인 보간 걷기/음료/말풍선 · 전시 사진 온라인 동기화 · NPC 말 걸기 · 룩드 확률 · 포토존 배경 최대 4장 · 뷰포트 컬링 · 방명록 무깜빡임 · 개인 테마 유지 · 무료 온라인 한도 초과 안내)
+# 🎂 온라인 최애 생일카페 — `saengka-online` v5.6 (뒤로 지나가기 Y-sort · 럭드 머신 이동/축소 · 케이크 옆 풍선 · 2인석 k · 단체샷 친구 개별 편집 · 예절샷 합성 사진 최대 4장 멀티 레이어 · 럭키드로우·특전 이미지 저장 허용 토글)
 
 소중한 날·기념일을 함께 축하하는 **온라인 최애 생일카페** 웹사이트입니다.
 순수 HTML / CSS / JS + Canvas 도트 렌더링 + 로컬 에셋 + IndexedDB + 오프라인 PWA + 무료 Firebase 실시간 온라인.
 외부 라이브러리·유료 API·AI 생성 이미지 0개(무료 0원)로 동작합니다.
 
-- **라이브**: https://ssspsy02.github.io/saengka-online/ (v5.5 · `sw.js` `CACHE_VERSION = 'saengka-v21'`)
+- **라이브**: https://ssspsy02.github.io/saengka-online/ (v5.6 · `sw.js` `CACHE_VERSION = 'saengka-v22'`)
 - **저장소**: https://github.com/ssspsy02/saengka-online (GitHub Pages `main` / `/ (root)` · `.nojekyll`)
 - 모든 경로가 `./` 상대 경로라 루트 배포든 서브경로(`/saengka-online/`) 배포든 그대로 동작합니다.
 
@@ -12,6 +12,22 @@
 > 이미지가 들어가야 할 모든 자리(액자·등신대·NPC·굿즈·전프레·컵홀더·토퍼·티켓·입간판 사진·포토존 배경 등)는
 > **깔끔한 점선 빈 슬롯(＋ 안내)** 으로 비어 있고, 주인장 관리(⚙)에서 사진을 올리면 그 즉시 반영됩니다.
 > AI 로 만든 기본 이미지·더미 이미지는 넣지 않았습니다.
+
+---
+
+## ✨ v5.6 업데이트 — 뒤로 지나가기·단체샷 친구 편집·예절샷 멀티 레이어·이미지 저장 허용
+
+1. **뒤로 지나가기 Y-sort (발밑 `footY` 기준)** — 바닥 파츠(럭키드로우 머신 · 풍선 · 화분 · 케이크 · 방명록 보드 · 포토존 아치 · 카운터)를 배경에 고정으로 그리지 않고 `drawCafe()` 의 엔티티 정렬에 함께 넣습니다. `player.y < obj.footY`(오브젝트 뒤)면 오브젝트가 캐릭터보다 나중에(앞에) 그려져 유리돔·풍선 위로 캐릭터가 올라가 보이지 않고, `player.y >= obj.footY`(앞)이면 캐릭터가 앞에 그려집니다. NPC · 온라인 친구 · 등신대도 같은 규칙. 충돌 박스는 기존처럼 아래 받침대만 막아 뒤쪽 통행은 그대로 가능합니다. (`CAFE_FLOOR_PARTS[].sort · footY` · `cafe.trackSort` 로 정렬 순서 검증 가능)
+2. **LUCKY 럭드 머신 재배치** — +40px 아래로 내리고 0.88배(170×282 → 150×248, `x=1362, y=386`, `footY=634`)로 살짝 축소해 뒤쪽 바닥 통행 여유를 확보했습니다. 받침대 충돌 박스도 그림에 맞춰 `1376, 518, 134×116`, 구역 표시도 `(1348, 644)` 로 이동. **풍선 위치는 v5.5 그대로** (Y-sort만 적용).
+3. **케이크 옆 풍선 추가** — 케이크(`210,1058`) 바로 왼쪽에 `balloon_a` 1개 (`124, 1064, 80×146`, `footY 1210`)를 추가하고 받침대만 작게 막는 충돌 박스(`balloon-cake` · `146, 1170, 36×40`)를 둡니다.
+4. **2인석 세트 k 추가** — GUEST BOARD 오른쪽 아래 · 아래 풍선 위 빈자리(테이블 중심 `680, 1360`)에 2인석 1세트(좌석 `k1` 왼쪽→`right`, `k2` 오른쪽→`left`, 충돌 박스 `seat-k` `609, 1322, 142×76`). 이제 9세트 26석(4인석 4 · 2인석 5).
+5. **`등신대 기념샷` 단체샷 — 체크한 친구도 개별 드래그·크기 조절** — 단체샷에서 친구를 체크하면 `움직일 대상`에 `[지죤]` 처럼 친구별 버튼이 동적으로 추가되고, 친구마다 독립적인 `{dx, dy, zoom}`(`standeeEdit.items['g:<uid>']`)을 저장합니다. 선택 후 미리보기 드래그 · 크기 슬라이더(30~180%)가 본인·등신대와 똑같이 작동하고, `위치 초기화`는 등신대·본인·체크된 친구 전원을 기본 아치형 정렬로 되돌립니다. PNG 저장(`buildStandeePhotoCanvas`)에도 각 친구의 실제 위치·크기가 그대로 반영됩니다.
+6. **`예절샷(PHOTO ZONE)` 합성 사진 최대 4장 멀티 레이어** — `사진 올리기`/`＋ 사진 추가`(다중 선택)로 최대 4장(`MAX_PHOTO_LAYERS = 4`, 초과 시 안내 토스트)까지 올리고, 썸네일 선택 바에서 편집 대상 선택 · `×` 로 레이어별 삭제. `크기` · `회전` · `투명도` 슬라이더와 드래그는 선택된 레이어에만 독립 적용되며, `예절샷 PNG 저장`은 올린 모든 레이어를 화면과 같은 순서·위치·크기·회전·투명도로 합성합니다. `초기화`는 합성 사진 전체를 비우고 안내 토스트를 띄웁니다. 주최자 포토존 배경 최대 4장(`meta.photoBgs`)은 그대로 유지.
+7. **럭키드로우 · 특전 이미지 다운로드 허용 토글 (`meta.allowRewardDownload`, 기본 `false`)** — 관리(⚙) → 🎁 굿즈·전프레 맨 아래 `이미지 다운로드 설정` 스위치. **끔(기본)**: 럭키드로우 결과 카드 · 특전 상세 · 전프레 타래 · 보관함 어디에도 저장 버튼이 없고 `saveLuckyResultPng` · `downloadPerkImage` 직접 호출도 차단. **켬**: 결과 카드(`⬇ 결과 카드 PNG 저장`, 720×960 카드 PNG) · 특전 상세/타래/보관함(`⬇ 이미지 저장`)에서 PNG 저장이 동작합니다. `keys.meta` 로 게스트에게 즉시 동기화(수신 즉시 열린 화면도 갱신).
+8. **특전 상세 보기 모달 추가** — 전프레 타래·보관함의 특전을 누르면 큰 이미지·이름·등급을 보여 주고, 다운로드 허용 시에만 저장 버튼이 보입니다.
+
+- **버전·캐시** — `index.html` 자산 쿼리 6종 `?v=5.6` · footer `ONLINE SAENGKA · v5.6` · `sw.js` `CACHE_VERSION = 'saengka-v22'` (`CORE_ASSETS` 6종 `?v=5.6`, network-first 유지) · `i18n.js` 4개 언어 신규 문구 대칭 + footer `v5.6` · `firebase-config.js` · `firestore.rules` · `db.js` · `online.js` 변경 없음.
+- **불변 유지** — v5.5 18종 수정, v5.4 개인 테마(`saengka_theme_override_v1`), v5.3 한도 초과 안내, `SaengkaProtect` 저장 방지, `firestore.rules`(`saengka/{cafeCode}` + `assets/{assetKey}`), 출처 표기(`LICENSE.txt`), 무료 0원.
 
 ---
 
@@ -167,7 +183,7 @@ python3 -m http.server 8080
 - **주인장 관리(⚙)**: 카페 정보·캐릭터·굿즈·전프레·럭드·토퍼·포토존 배경·전시·티켓 디자인·유튜브·방명록·백업/복원/초기화.
 - **테마 6종**(딸기 밀크 · 민트 소다 · 스카이 블루 · 라벤더 밀크 · 레트로 喫茶 · 화이트 갤러리) — 외관·내부·파츠·간판 색이 함께 변화.
 - **4개 언어**(한국어 · English · 日本語 · 中文) — `i18n.js`, 브라우저 언어 자동 감지, 첫 화면/내부 🌐 버튼.
-- **오프라인 PWA** — `sw.js` (`saengka-v21`) · HTML/JS/CSS/JSON 은 network-first, 이미지·폰트는 cache-first.
+- **오프라인 PWA** — `sw.js` (`saengka-v22`) · HTML/JS/CSS/JSON 은 network-first, 이미지·폰트는 cache-first.
 - **데이터 저장** — 이 기기 IndexedDB (`saengka-online`) · JSON 백업/복원.
 
 ---
@@ -184,7 +200,7 @@ saengka-online/
 ├── firestore.rules      Firestore 보안 규칙 전용본 (saengka/{cafeCode} + assets/{assetKey})
 ├── i18n.js              ko / en / ja / zh 번역 사전 + DOM 자동 번역
 ├── db.js                IndexedDB 저장소 (storageAdapter) + 구버전 저장 데이터 자동 정리(migrateLegacyData)
-├── sw.js                오프라인 PWA 서비스워커 (CACHE_VERSION = 'saengka-v21')
+├── sw.js                오프라인 PWA 서비스워커 (CACHE_VERSION = 'saengka-v22')
 ├── manifest.json        PWA 매니페스트
 ├── assets/
 │   ├── storefront_user.png     손그림 카페 외관
@@ -211,6 +227,7 @@ saengka-online/
 
 ## 📜 버전 메모
 
+- **v5.6** — 뒤로 지나가기 Y-sort(발밑 footY) · 럭드 머신 +40px·0.88배 · 케이크 옆 풍선 · 2인석 k(9세트 26석) · 단체샷 체크 친구 개별 드래그/크기 · 예절샷 합성 사진 최대 4장 멀티 레이어 · 럭키드로우·특전 이미지 저장 허용 토글(`allowRewardDownload`) · 특전 상세 모달 · `?v=5.6` · `CACHE_VERSION = 'saengka-v22'`.
 - **v5.5** — 실기기 피드백 18종 일괄 개선(좌석 방향·타인 보간/음료/말풍선·NPC 말 걸기·전시 사진 온라인 동기화·룩드 확률·포토존 배경 4장·뷰포트 컬링·방명록 무깜빡임) · `?v=5.5` · `CACHE_VERSION = 'saengka-v21'`.
 - **v5.4** — 개인 테마 유지 버그 수정(각자 고른 테마 유지 · 처음엔 주최자 테마 따라감 · `saengka_theme_override_v1`) · `?v=5.4` · `CACHE_VERSION = 'saengka-v20'`.
 - **v5.3** — 무료 온라인 한도 초과(`resource-exhausted` · `quota`) 전용 친절 안내 문구 · 상단 칩 `한도 초과 · 로컬 모드` · 로컬 모드 폴백 · 4개 언어 대칭 · `?v=5.3` · `CACHE_VERSION = 'saengka-v19'`.
