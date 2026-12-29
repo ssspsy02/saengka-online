@@ -554,7 +554,7 @@
     return { changed: ctx.changed, meta: out.meta, gallery: out.gallery, guestbook: out.guestbook, visitor: out.visitor, version: LOCAL_CLEAN_V };
   }
 
-  /* localStorage 에 남은 옛 생카 흔적(있다면)도 정리 — 언어 설정(saengka_lang)은 보존 */
+  /* localStorage 에 남은 옛 생카 흔적(있다면)도 정리 — 언어 설정(saengka_lang)과 v5.4 개인 테마(saengka_theme_override_v1)는 보존 */
   function cleanLegacyLocalStorage() {
     try {
       var ls = global.localStorage;
@@ -563,7 +563,7 @@
       for (var i = ls.length - 1; i >= 0; i--) {
         var k = ls.key(i);
         if (!k || k.indexOf('saengka') !== 0) continue;
-        if (k === 'saengka_lang' || k === LS_MARK_KEY) continue;
+        if (k === 'saengka_lang' || k === LS_MARK_KEY || k === 'saengka_theme_override_v1') continue;
         var v = ls.getItem(k) || '';
         if (LEGACY_NAME_RE.test(v) || /assets\/[\w./-]+\.(?:webp|png|jpe?g|gif)/i.test(v)) {
           ls.removeItem(k); removed = true;

@@ -1,10 +1,10 @@
-# 🎂 온라인 최애 생일카페 — `saengka-online` v5.3 (무료 온라인 한도 초과 친절 안내 · 기본 이름 최애 생일카페 · 구버전 저장 데이터 자동 정리 · 공개 클린 템플릿 · 저장 방지 · 전용 Firebase 실시간 온라인 · 최대 5명 단체샷)
+# 🎂 온라인 최애 생일카페 — `saengka-online` v5.4 (개인 테마 유지 · 무료 온라인 한도 초과 친절 안내 · 기본 이름 최애 생일카페 · 구버전 저장 데이터 자동 정리 · 공개 클린 템플릿 · 저장 방지 · 전용 Firebase 실시간 온라인 · 최대 5명 단체샷)
 
 소중한 날·기념일을 함께 축하하는 **온라인 최애 생일카페** 웹사이트입니다.
 순수 HTML / CSS / JS + Canvas 도트 렌더링 + 로컬 에셋 + IndexedDB + 오프라인 PWA + 무료 Firebase 실시간 온라인.
 외부 라이브러리·유료 API·AI 생성 이미지 0개(무료 0원)로 동작합니다.
 
-- **라이브**: https://ssspsy02.github.io/saengka-online/ (v5.3 · `sw.js` `CACHE_VERSION = 'saengka-v19'`)
+- **라이브**: https://ssspsy02.github.io/saengka-online/ (v5.4 · `sw.js` `CACHE_VERSION = 'saengka-v20'`)
 - **저장소**: https://github.com/ssspsy02/saengka-online (GitHub Pages `main` / `/ (root)` · `.nojekyll`)
 - 모든 경로가 `./` 상대 경로라 루트 배포든 서브경로(`/saengka-online/`) 배포든 그대로 동작합니다.
 
@@ -12,6 +12,18 @@
 > 이미지가 들어가야 할 모든 자리(액자·등신대·NPC·굿즈·전프레·컵홀더·토퍼·티켓·입간판 사진·포토존 배경 등)는
 > **깔끔한 점선 빈 슬롯(＋ 안내)** 으로 비어 있고, 주인장 관리(⚙)에서 사진을 올리면 그 즉시 반영됩니다.
 > AI 로 만든 기본 이미지·더미 이미지는 넣지 않았습니다.
+
+---
+
+## ✨ v5.4 업데이트
+
+- **각자 고른 테마 유지 버그 수정** — 방문자가 외관·카페의 `🎨`(또는 관리 ⚙ 설정 `#themeOptions`)로 테마를 직접 고른 뒤 온라인 방에 입장하면, `applyOnlineMeta(remoteMeta)` 가 주최자 테마로 덮어쓰던 문제를 고쳤습니다.
+  - `app.js`: 사용자가 직접 고른 테마를 `localStorage` 키 `saengka_theme_override_v1`(유효한 테마 id만 · `try/catch` 안전)에 저장합니다.
+  - 온라인 방에서 `applyOnlineMeta(remoteMeta)` 가 실행될 때 개인 테마가 있으면 **그 테마를 유지**(`applyTheme(override, false)`), 없으면 기존처럼 **주최자의 `remoteMeta.theme` 을 따라갑니다**.
+  - 주최자가 테마를 바꾸면 기존처럼 `meta.theme` 에 반영·방에 동기화(`pushMeta`)되고, 본인 기기에도 개인 테마로 저장됩니다.
+  - 앱 초기화·새로고침·백업 복원 때도 저장된 개인 테마를 우선 적용하고, 전체 데이터 초기화 때는 개인 테마도 함께 되돌립니다.
+  - `db.js` `cleanLegacyLocalStorage()` 가 `saengka_theme_override_v1` 를 지우지 않도록 예외 처리 · `migrateLegacyData()` 는 이 키를 건드리지 않음.
+- **버전·캐시** — `index.html` 자산 쿼리 6종 `?v=5.4` · footer `ONLINE SAENGKA · v5.4` · `sw.js` `CACHE_VERSION = 'saengka-v20'` (`CORE_ASSETS` 6종 `?v=5.4`, network-first 유지) · `i18n.js` footer 문자열 `ONLINE SAENGKA · v5.4` · `firebase-config.js` · `firestore.rules` · `online.js` 변경 없음.
 
 ---
 
@@ -129,7 +141,7 @@ python3 -m http.server 8080
 - **주인장 관리(⚙)**: 카페 정보·캐릭터·굿즈·전프레·럭드·토퍼·포토존 배경·전시·티켓 디자인·유튜브·방명록·백업/복원/초기화.
 - **테마 6종**(딸기 밀크 · 민트 소다 · 스카이 블루 · 라벤더 밀크 · 레트로 喫茶 · 화이트 갤러리) — 외관·내부·파츠·간판 색이 함께 변화.
 - **4개 언어**(한국어 · English · 日本語 · 中文) — `i18n.js`, 브라우저 언어 자동 감지, 첫 화면/내부 🌐 버튼.
-- **오프라인 PWA** — `sw.js` (`saengka-v19`) · HTML/JS/CSS/JSON 은 network-first, 이미지·폰트는 cache-first.
+- **오프라인 PWA** — `sw.js` (`saengka-v20`) · HTML/JS/CSS/JSON 은 network-first, 이미지·폰트는 cache-first.
 - **데이터 저장** — 이 기기 IndexedDB (`saengka-online`) · JSON 백업/복원.
 
 ---
@@ -146,7 +158,7 @@ saengka-online/
 ├── firestore.rules      Firestore 보안 규칙 전용본 (saengka/{cafeCode} + assets/{assetKey})
 ├── i18n.js              ko / en / ja / zh 번역 사전 + DOM 자동 번역
 ├── db.js                IndexedDB 저장소 (storageAdapter) + 구버전 저장 데이터 자동 정리(migrateLegacyData)
-├── sw.js                오프라인 PWA 서비스워커 (CACHE_VERSION = 'saengka-v19')
+├── sw.js                오프라인 PWA 서비스워커 (CACHE_VERSION = 'saengka-v20')
 ├── manifest.json        PWA 매니페스트
 ├── assets/
 │   ├── storefront_user.png     손그림 카페 외관
@@ -173,6 +185,7 @@ saengka-online/
 
 ## 📜 버전 메모
 
+- **v5.4** — 개인 테마 유지 버그 수정(각자 고른 테마 유지 · 처음엔 주최자 테마 따라감 · `saengka_theme_override_v1`) · `?v=5.4` · `CACHE_VERSION = 'saengka-v20'`.
 - **v5.3** — 무료 온라인 한도 초과(`resource-exhausted` · `quota`) 전용 친절 안내 문구 · 상단 칩 `한도 초과 · 로컬 모드` · 로컬 모드 폴백 · 4개 언어 대칭 · `?v=5.3` · `CACHE_VERSION = 'saengka-v19'`.
 - **v5.2** — 기본 카페 이름 `최애 생일카페` 변경 · 구버전(v4.x 이하) 브라우저 저장 데이터 자동 정리(`LOCAL_CLEAN_V = 'v52-clean'` · 삭제 28장 경로 제거 · 옛 이름 문구 교체 · data URL 사진 보존) · `?v=5.2` · `CACHE_VERSION = 'saengka-v18'`.
 - **v5.1** — 온라인 생카 전용 Firebase 프로젝트 `saengka-online` 연결(마이룸과 완전 분리) · `firebase-config.js` 교체 · `firestore.rules` 전용본(`saengka/{cafeCode}` + `assets/{assetKey}`) · `?v=5.1` · `CACHE_VERSION = 'saengka-v17'`.

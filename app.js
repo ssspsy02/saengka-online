@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 온라인 최애 생일카페 — app.js  (v5.2 · 기본 이름 최애 생일카페 · 구버전 저장 데이터 자동 정리 · 공개 클린 템플릿 · 저장 방지 · 무료 Firebase 실시간 온라인 · 최대 5명 단체샷)
+   🎂 온라인 최애 생일카페 — app.js  (v5.4 · 개인 테마 유지 · 무료 온라인 한도 초과 안내 · 기본 이름 최애 생일카페 · 구버전 저장 데이터 자동 정리 · 공개 클린 템플릿 · 저장 방지 · 무료 Firebase 실시간 온라인 · 최대 5명 단체샷)
    순수 바닐라 JS · 외부 라이브러리 0 · 무료 0원
    · 카페 외관(도트) → SSR 화이트 플래시 → 초대장 → 캐릭터 아바타(피포야 고양이·곰 32종)
    · 풀스크린 + 카메라 추적 대형 카페 맵 (1600×1840 = 도트 400×460 @4x)
@@ -15,6 +15,21 @@
      ───────────────────────────────────────────── */
   var THEMES = ['strawberry', 'mint', 'sky', 'lavender', 'retro', 'gallery'];
   var THEME_LABELS = { strawberry: '딸기 밀크', mint: '민트 소다', sky: '스카이 블루', lavender: '라벤더 밀크', retro: '레트로 喫茶', gallery: '화이트 갤러리' };
+  /* v5.4 · 개인 테마 유지 — 사용자가 🎨 로 직접 고른 테마를 기기에 기억해 두고, 온라인 방에서도 주최자 테마로 덮어쓰지 않는다.
+     고른 적이 없으면(키 없음) 기존처럼 주최자의 remoteMeta.theme 을 따라간다. */
+  var THEME_OVERRIDE_KEY = 'saengka_theme_override_v1';
+  function readThemeOverride() {
+    try {
+      var v = window.localStorage.getItem(THEME_OVERRIDE_KEY);
+      return (typeof v === 'string' && THEMES.indexOf(v) >= 0) ? v : null;
+    } catch (e) { return null; }
+  }
+  function saveThemeOverride(t) {
+    try { if (THEMES.indexOf(t) >= 0) window.localStorage.setItem(THEME_OVERRIDE_KEY, t); } catch (e) {}
+  }
+  function clearThemeOverride() {
+    try { window.localStorage.removeItem(THEME_OVERRIDE_KEY); } catch (e) {}
+  }
 
   var SANS = '"Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
   var SERIF = '"Gowun Batang", "Noto Serif KR", "Noto Serif CJK KR", "Nanum Myeongjo", Georgia, serif';
@@ -1156,6 +1171,7 @@
   function applyTheme(theme, persist) {
     var t = THEMES.indexOf(theme) >= 0 ? theme : 'strawberry';
     if (state.meta) state.meta.theme = t;
+    if (persist) saveThemeOverride(t);   /* v5.4 · 사용자가 직접 고른 테마만 개인 테마로 기억 */
     document.documentElement.dataset.theme = t;
     var tc = document.querySelector('meta[name="theme-color"]');
     if (tc) {
@@ -4447,6 +4463,7 @@
   }
   async function resetAllData() {
     try {
+      clearThemeOverride();   /* v5.4 · 전체 초기화는 직접 고른 개인 테마도 함께 되돌린다 */
       var meta = Object.assign({}, DEFAULT_META);
       meta.npcs = defaultNpcs();
       meta.ticketDesign = defaultTicketDesign();
@@ -9259,6 +9276,9 @@
       }
     } catch (eOnlineClean) { incoming = remoteMeta; }
     var m = normalizeMeta(incoming);
+    /* v5.4 · 내가 직접 고른 개인 테마가 있으면 주최자 테마로 덮어쓰지 않고 유지, 없으면 주최자 테마를 따라간다 */
+    var personalTheme = readThemeOverride();
+    if (personalTheme) m.theme = personalTheme;
     state.meta = m;
     if (storage && storage.saveMeta) storage.saveMeta(m).catch(function (e) { console.warn(e); });
     applyTheme(m.theme, false);
@@ -9419,6 +9439,9 @@
     var guestbook = await storage.getGuestbook();
     var visitor = await storage.getVisitor();
     state.meta = normalizeMeta(meta);
+    /* v5.4 · 백업 복원 등으로 다시 읽은 meta 에도 직접 고른 개인 테마가 있으면 우선 적용 */
+    var reloadThemeOverride = readThemeOverride();
+    if (reloadThemeOverride) state.meta.theme = reloadThemeOverride;
     state.gallery = gallery;
     state.guestbook = guestbook;
     state.visitor = normalizeVisitor(visitor);
@@ -9757,6 +9780,9 @@
       }
 
       state.meta = normalizeMeta(meta);
+      /* v5.4 · 새로고침해도 내가 직접 고른 개인 테마 우선 적용 */
+      var initThemeOverride = readThemeOverride();
+      if (initThemeOverride) state.meta.theme = initThemeOverride;
       state.gallery = gallery;
       state.guestbook = guestbook;
       state.visitor = normalizeVisitor(visitor);
