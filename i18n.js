@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 온라인 최애 생일카페 — i18n.js (v5.2 · 한국어 / English / 日本語 / 中文)
+   🎂 온라인 최애 생일카페 — i18n.js (v5.3 · 한국어 / English / 日本語 / 中文)
    · UI 문구만 번역한다. 주최자·방문자가 직접 입력한 데이터(카페 이름·부제·입간판 문구·캐릭터 이름·NPC 대사·방명록 메모·굿즈/전프레 이름)는 번역하지 않고 원문 그대로 보존.
    · 첫 접속 시 navigator.language 자동 감지(지원 언어 외엔 한국어), 선택은 localStorage('saengka_lang')에 저장.
    · DOM 텍스트 노드 + 속성(placeholder · aria-label · title · alt)을 사전으로 번역하고 MutationObserver로 동적 재렌더(토스트·모달·라벨)도 즉시 번역.
@@ -603,7 +603,7 @@
 "유튜브 링크를 확인해 주세요. watch?v= · youtu.be/ · shorts/ · playlist?list= 형태만 받을 수 있어요.": "Please check the YouTube link. Only watch?v= · youtu.be/ · shorts/ · playlist?list= links are accepted.",
 "미니 플레이어로 틀었어요! 카페를 걸어 다니며 들을 수 있어요 ♡": "Now playing in the mini player! Enjoy it while walking around the cafe ♡",
 "유튜브 스크린을 껐어요.": "Turned off the YouTube screen.",
-"ONLINE SAENGKA · v5.2": "ONLINE SAENGKA · v5.2",
+"ONLINE SAENGKA · v5.3": "ONLINE SAENGKA · v5.3",
 "소중한 날을 함께 축하하러 와 줘서 고마워요! 따뜻한 한 잔과 마음을 가득 담아 드릴게요 ♡": "Thank you for coming to celebrate the special day together! A warm cup and lots of love for you ♡",
 "주최 · 최애 생일카페 준비위원회": "Hosted by · Birthday Cafe Committee",
 "캐릭터 1 & 캐릭터 2 등신대": "Character 1 & Character 2 standees",
@@ -651,6 +651,8 @@
 "이 코드는 온라인 생카 방이 아니에요.": "This code is not an online cafe room.",
 "실시간 방 권한이 없어요. Firebase 콘솔에 firestore.rules(saengka 규칙)를 게시했는지 확인해 주세요. 지금은 로컬 모드로 계속 쓸 수 있어요.": "No permission for the realtime room. Please check that firestore.rules (saengka rules) is published in the Firebase console. You can keep using local mode.",
 "인터넷 연결이 불안정해요. 잠시 후 다시 시도해 주세요. 지금은 로컬 모드로 계속 동작해요.": "The internet connection is unstable. Please try again shortly. Local mode keeps working.",
+"한도 초과 · 로컬 모드": "Quota exceeded · Local mode",
+"오늘 무료 온라인 한도가 다 찼어요! 한국 시간 오후 5시쯤 다시 열려요. 지금은 로컬 모드로 계속 구경할 수 있어요 ♡": "Today's free online quota is all used up! It opens again around 5 PM KST. You can keep looking around in local mode for now ♡",
 "초대 링크를 복사했어요! 친구에게 보내 보세요 ♡": "Copied the invite link! Send it to your friends ♡",
 "방 코드를 복사했어요!": "Copied the room code!",
 "온라인 방에서 나왔어요. 이제 로컬 모드로 동작해요.": "Left the online room. Now running in local mode.",
@@ -1264,7 +1266,7 @@
 "유튜브 링크를 확인해 주세요. watch?v= · youtu.be/ · shorts/ · playlist?list= 형태만 받을 수 있어요.": "YouTubeリンクを確認してください。watch?v= · youtu.be/ · shorts/ · playlist?list= の形式のみ受け付けます。",
 "미니 플레이어로 틀었어요! 카페를 걸어 다니며 들을 수 있어요 ♡": "ミニプレイヤーで再生しました！カフェを歩きながら聴けます ♡",
 "유튜브 스크린을 껐어요.": "YouTubeスクリーンを消しました。",
-"ONLINE SAENGKA · v5.2": "ONLINE SAENGKA · v5.2",
+"ONLINE SAENGKA · v5.3": "ONLINE SAENGKA · v5.3",
 "소중한 날을 함께 축하하러 와 줘서 고마워요! 따뜻한 한 잔과 마음을 가득 담아 드릴게요 ♡": "大切な日を一緒にお祝いに来てくれてありがとう！温かい一杯とたっぷりの気持ちを込めておもてなします ♡",
 "주최 · 최애 생일카페 준비위원회": "主催 · 推しバースデーカフェ準備委員会",
 "캐릭터 1 & 캐릭터 2 등신대": "キャラクター1＆キャラクター2 等身大パネル",
@@ -1312,6 +1314,8 @@
 "이 코드는 온라인 생카 방이 아니에요.": "このコードはオンライン記念カフェのルームではありません。",
 "실시간 방 권한이 없어요. Firebase 콘솔에 firestore.rules(saengka 규칙)를 게시했는지 확인해 주세요. 지금은 로컬 모드로 계속 쓸 수 있어요.": "リアルタイムルームの権限がありません。Firebaseコンソールに firestore.rules（saengka ルール）が公開されているか確認してください。ローカルモードはそのまま使えます。",
 "인터넷 연결이 불안정해요. 잠시 후 다시 시도해 주세요. 지금은 로컬 모드로 계속 동작해요.": "インターネット接続が不安定です。少し後で再試行してください。ローカルモードは動作し続けます。",
+"한도 초과 · 로컬 모드": "上限超過 · ローカルモード",
+"오늘 무료 온라인 한도가 다 찼어요! 한국 시간 오후 5시쯤 다시 열려요. 지금은 로컬 모드로 계속 구경할 수 있어요 ♡": "今日の無料オンラインの上限がいっぱいになりました！韓国時間の午後5時ごろにまた開きます。今はローカルモードで引き続き見学できます ♡",
 "초대 링크를 복사했어요! 친구에게 보내 보세요 ♡": "招待リンクをコピーしました！友達に送ってみてください ♡",
 "방 코드를 복사했어요!": "ルームコードをコピーしました！",
 "온라인 방에서 나왔어요. 이제 로컬 모드로 동작해요.": "オンラインルームから退出しました。ローカルモードで動作します。",
@@ -1925,7 +1929,7 @@
 "유튜브 링크를 확인해 주세요. watch?v= · youtu.be/ · shorts/ · playlist?list= 형태만 받을 수 있어요.": "请检查 YouTube 链接。只接受 watch?v= · youtu.be/ · shorts/ · playlist?list= 形式。",
 "미니 플레이어로 틀었어요! 카페를 걸어 다니며 들을 수 있어요 ♡": "已用迷你播放器播放！可以一边逛咖啡店一边听 ♡",
 "유튜브 스크린을 껐어요.": "已关闭 YouTube 屏幕。",
-"ONLINE SAENGKA · v5.2": "ONLINE SAENGKA · v5.2",
+"ONLINE SAENGKA · v5.3": "ONLINE SAENGKA · v5.3",
 "소중한 날을 함께 축하하러 와 줘서 고마워요! 따뜻한 한 잔과 마음을 가득 담아 드릴게요 ♡": "感谢你来一起庆祝这珍贵的日子！为你准备了一杯温暖与满满的心意 ♡",
 "주최 · 최애 생일카페 준비위원회": "主办 · 本命生日咖啡店筹备委员会",
 "캐릭터 1 & 캐릭터 2 등신대": "角色1 & 角色2 等身立牌",
@@ -1973,6 +1977,8 @@
 "이 코드는 온라인 생카 방이 아니에요.": "这个代码不是在线纪念咖啡店房间。",
 "실시간 방 권한이 없어요. Firebase 콘솔에 firestore.rules(saengka 규칙)를 게시했는지 확인해 주세요. 지금은 로컬 모드로 계속 쓸 수 있어요.": "没有实时房间权限。请确认 Firebase 控制台中已发布 firestore.rules（saengka 规则）。本地模式可以继续使用。",
 "인터넷 연결이 불안정해요. 잠시 후 다시 시도해 주세요. 지금은 로컬 모드로 계속 동작해요.": "网络连接不稳定。请稍后再试。本地模式会继续运行。",
+"한도 초과 · 로컬 모드": "额度已用完 · 本地模式",
+"오늘 무료 온라인 한도가 다 찼어요! 한국 시간 오후 5시쯤 다시 열려요. 지금은 로컬 모드로 계속 구경할 수 있어요 ♡": "今天的免费在线额度已经用完了！韩国时间下午5点左右会重新开放。现在可以用本地模式继续逛逛 ♡",
 "초대 링크를 복사했어요! 친구에게 보내 보세요 ♡": "已复制邀请链接！发给朋友吧 ♡",
 "방 코드를 복사했어요!": "已复制房间代码！",
 "온라인 방에서 나왔어요. 이제 로컬 모드로 동작해요.": "已离开在线房间。现在以本地模式运行。",

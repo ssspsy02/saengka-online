@@ -1,5 +1,6 @@
 /* ════════════════════════════════════════════════════════════════════════
-   🌐 온라인 생카 v5.2 — 무료 Firebase 실시간 온라인 (online.js)
+   🌐 온라인 생카 v5.3 — 무료 Firebase 실시간 온라인 (online.js)
+   · v5.3: 무료 Spark 일일 한도 초과(resource-exhausted · quota) 전용 친절 안내 + 칩 "한도 초과 · 로컬 모드" + 로컬 모드 폴백
    ────────────────────────────────────────────────────────────────────────
    · 온라인 생카 전용 무료 Firebase Spark 프로젝트(saengka-online · 마이룸과 완전 분리, 0원)
    · Firestore 경로 (전용 프로젝트 안 saengka/ 만 사용 — 절대 충돌 없음)
@@ -40,6 +41,8 @@
   var GUEST_MAX = 150;                  /* 방명록 문서에 담는 최대 개수 (문서 1MB 보호) */
   var CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   var CODE_RE = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+  /* v5.3 · 무료 Firebase 일일 한도(쓰기 2만·읽기 5만 건) 초과 — Daily Pacific midnight(한국 시간 오후 5시쯤)에 리셋 */
+  var QUOTA_MSG = '오늘 무료 온라인 한도가 다 찼어요! 한국 시간 오후 5시쯤 다시 열려요. 지금은 로컬 모드로 계속 구경할 수 있어요 ♡';
 
   var CFG = (window.SAENGKA_FIREBASE_CONFIG && typeof window.SAENGKA_FIREBASE_CONFIG === 'object') ? window.SAENGKA_FIREBASE_CONFIG : {};
   function configReady() {
@@ -54,6 +57,7 @@
   var state = {
     connecting: false,
     error: '',
+    errorQuota: false,      /* v5.3 · 지금 error 가 한도 초과 안내인지 */
     peers: [],
     presenceRaw: {},
     roomMetaRaw: null,
@@ -100,8 +104,19 @@
       });
     });
   }
+  function errCodeOf(err) {
+    if (!err) return '';
+    return String(err.code || (err._delegate && err._delegate.code) || '');
+  }
+  function isQuotaErr(err) {
+    if (!err) return false;
+    if (/resource-exhausted/i.test(errCodeOf(err))) return true;   /* code === 'resource-exhausted' */
+    var msg = (err.message) ? err.message : String(err || '');
+    return /resource-exhausted|quota/i.test(msg);
+  }
   function errText(err) {
     if (err && err.saengkaFriendly) return err.message;
+    if (isQuotaErr(err)) return QUOTA_MSG;                        /* v5.3 · 한도 초과 전용 친절 안내 */
     var msg = (err && err.message) ? err.message : String(err || '');
     if (/permission|insufficient|missing or insufficient/i.test(msg)) {
       return '실시간 방 권한이 없어요. Firebase 콘솔에 firestore.rules(saengka 규칙)를 게시했는지 확인해 주세요. 지금은 로컬 모드로 계속 쓸 수 있어요.';
@@ -114,7 +129,7 @@
     }
     return '온라인 연결에 문제가 생겼어요. 잠시 후 다시 시도해 주세요. 지금은 로컬 모드로 계속 동작해요.';
   }
-  function setError(msg) { state.error = msg || ''; }
+  function setError(msg, quota) { state.error = msg || ''; state.errorQuota = !!(msg && quota); }
   function normalizeCode(raw) {
     var s = String(raw == null ? '' : raw).toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (s.length > 8) s = s.slice(0, 8);
@@ -326,7 +341,7 @@
     if (state.connecting) return Promise.resolve(false);
     if (!configReady()) { setError('Firebase 설정(firebase-config.js)이 비어 있어 지금은 로컬 모드로 동작해요.'); renderUI(); return Promise.resolve(false); }
     if (sess && sess.joined) { notify('이미 온라인 방에 접속 중이에요 · 방 코드 ' + sess.code); return Promise.resolve(true); }
-    state.connecting = true; state.error = ''; renderUI();
+    state.connecting = true; setError(''); renderUI();
     var fbRef = null;
     return ensureFirebase().then(function (fb) {
       fbRef = fb;
@@ -338,8 +353,9 @@
       return true;
     }).catch(function (err) {
       state.connecting = false;
-      setError(errText(err)); renderUI();
-      notify('방을 만들지 못했어요 — ' + errText(err), 4200);
+      var q = isQuotaErr(err);
+      setError(errText(err), q); renderUI();
+      notify(q ? errText(err) : ('방을 만들지 못했어요 — ' + errText(err)), 4200);
       return false;
     });
   }
@@ -406,7 +422,7 @@
       renderUI();
       return Promise.resolve(false);
     }
-    state.connecting = true; state.error = ''; renderUI();
+    state.connecting = true; setError(''); renderUI();
     var fbRef = null;
     return ensureFirebase().then(function (fb) {
       fbRef = fb;
@@ -430,8 +446,9 @@
       });
     }).catch(function (err) {
       state.connecting = false;
-      setError(errText(err)); renderUI();
-      notify((auto ? '초대 링크로 입장하지 못했어요 — ' : '입장하지 못했어요 — ') + errText(err), 4200);
+      var q = isQuotaErr(err);
+      setError(errText(err), q); renderUI();
+      notify(q ? errText(err) : ((auto ? '초대 링크로 입장하지 못했어요 — ' : '입장하지 못했어요 — ') + errText(err)), 4200);
       return false;
     });
   }
@@ -489,9 +506,10 @@
   }
   function failHard(err) {
     var msg = errText(err);
+    var q = isQuotaErr(err) || msg === QUOTA_MSG;
     detachSession(false);
     state.connecting = false;
-    setError(msg);
+    setError(msg, q);
     renderUI();
     if (hooks.onPeers) { try { hooks.onPeers([]); } catch (e) {} }
     if (!state.silentAuto) notify(msg, 4500);
@@ -502,7 +520,7 @@
     if (was && was.joined) { try { removePresence(); } catch (e) {} }
     detachSession(false);
     state.connecting = false;
-    state.error = '';
+    setError('');
     if (hooks.onPeers) { try { hooks.onPeers([]); } catch (e) {} }
     renderUI();
     if (!silent) notify('온라인 방에서 나왔어요. 이제 로컬 모드로 동작해요.');
@@ -543,6 +561,7 @@
   }
   function onListenErr(err) {
     if (!sess) return;
+    if (isQuotaErr(err)) { failHard(err); return; }   /* v5.3 · 한도 초과는 재시도 없이 바로 로컬 모드 폴백 */
     var msg = (err && err.message) ? err.message : String(err || '');
     if (/permission|insufficient/i.test(msg)) { failHard(err); return; }
     sess.listenFail++;
@@ -632,6 +651,7 @@
     }).catch(function (err) {
       if (sess !== s) return;
       s.lastMetaSig = '';
+      if (isQuotaErr(err)) { failHard(err); return; }
       setError(errText(err)); renderUI();
       notify('카페 설정을 온라인에 올리지 못했어요 — ' + errText(err), 3800);
     });
@@ -651,7 +671,7 @@
       var s = sess;
       s.lastGuestSig = sig;
       withTimeout(s.roomRef.update({ 'keys.guestbook': g, updatedBy: s.uid, updatedAt: Date.now() }), REQ_TIMEOUT_MS, '방명록을 저장하는 데 15초 넘게 걸렸어요.')
-        .catch(function (err) { if (sess === s) { s.lastGuestSig = ''; setError(errText(err)); renderUI(); } });
+        .catch(function (err) { if (sess === s) { s.lastGuestSig = ''; if (isQuotaErr(err)) { failHard(err); return; } setError(errText(err)); renderUI(); } });
     }, GUEST_DEBOUNCE_MS);
   }
   function pushToppers(list) {
@@ -667,7 +687,7 @@
       var s = sess;
       s.lastToppersSig = sig;
       withTimeout(s.roomRef.update({ 'keys.toppers': t, updatedBy: s.uid, updatedAt: Date.now() }), REQ_TIMEOUT_MS, '토퍼를 저장하는 데 15초 넘게 걸렸어요.')
-        .catch(function (err) { if (sess === s) { s.lastToppersSig = ''; setError(errText(err)); renderUI(); } });
+        .catch(function (err) { if (sess === s) { s.lastToppersSig = ''; if (isQuotaErr(err)) { failHard(err); return; } setError(errText(err)); renderUI(); } });
     }, TOPPER_DEBOUNCE_MS);
   }
 
@@ -687,7 +707,7 @@
       .catch(function (err) {
         state.lastSentPresenceKey = '';
         var msg = (err && err.message) ? err.message : String(err || '');
-        if (/permission|insufficient/i.test(msg)) { failHard(err); return; }
+        if (/permission|insufficient/i.test(msg) || isQuotaErr(err)) { failHard(err); return; }
         setError(errText(err)); renderUI();
       });
     updatePeersFromPresence();
@@ -833,7 +853,7 @@
     var chip = el('onlineStateChip');
     if (chip) {
       chip.classList.remove('ok', 'warn');
-      if (state.error) { chip.textContent = '연결 오류 · 로컬 모드'; chip.classList.add('warn'); }
+      if (state.error) { chip.textContent = state.errorQuota ? '한도 초과 · 로컬 모드' : '연결 오류 · 로컬 모드'; chip.classList.add('warn'); }
       else if (connecting) { chip.textContent = '연결 중…'; chip.classList.add('warn'); }
       else if (joined) { chip.textContent = '온라인 연결됨'; chip.classList.add('ok'); }
       else chip.textContent = '로컬 모드';
@@ -955,7 +975,7 @@
   function getStatus() {
     return {
       joined: isJoined(), code: sess ? sess.code : '', owner: sess ? sess.owner : '', uid: sess ? sess.uid : '',
-      connecting: state.connecting, error: state.error, peers: state.peers.slice(), max: MAX_PLAYERS
+      connecting: state.connecting, error: state.error, errorQuota: !!state.errorQuota, peers: state.peers.slice(), max: MAX_PLAYERS
     };
   }
 

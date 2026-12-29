@@ -1,27 +1,28 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 온라인 최애 생일카페 — sw.js (오프라인 PWA) v5.2 / cache saengka-v18
+   🎂 온라인 최애 생일카페 — sw.js (오프라인 PWA) v5.3 / cache saengka-v19
    · 모든 경로는 상대 경로('./') — GitHub Pages 서브경로(/saengka-online/)에서도 안전
+   · v5.3: 무료 Firebase 한도 초과(resource-exhausted) 전용 친절 안내 + '한도 초과 · 로컬 모드' 칩 + 로컬 모드 폴백 · ?v=5.3 · cache saengka-v19
    · v5.2: 기본 카페 이름 최애 생일카페 · 구버전(v4.x 이하) 브라우저 저장 데이터 자동 정리(LOCAL_CLEAN_V = v52-clean) · ?v=5.2 · cache saengka-v18
    · v5.1: Firebase 프로젝트를 온라인 생카 전용 saengka-online 으로 교체 · firestore.rules 전용본
    · v5.0: 공개 클린 템플릿 — 개인 이미지 28장 제거 · online.js/firebase-config.js 추가
      HTML·JS·CSS·JSON 요청은 network-first(오프라인/실패 시에만 캐시 폴백) · 이미지·폰트만 cache-first
      → index.html 은 새 버전인데 app.js/styles.css/i18n.js/db.js 는 옛 캐시가 섞여 실행되는 '버전 엇갈림' 차단
-     → index.html 이 ./styles.css?v=5.2 · ./i18n.js?v=5.2 · ./db.js?v=5.2 · ./firebase-config.js?v=5.2 · ./online.js?v=5.2 · ./app.js?v=5.2 로 요청
-     → CORE_ASSETS 도 같은 ?v=5.2 URL 로 precache, 오프라인 매치는 ignoreSearch 로 안전 폴백
+     → index.html 이 ./styles.css?v=5.3 · ./i18n.js?v=5.3 · ./db.js?v=5.3 · ./firebase-config.js?v=5.3 · ./online.js?v=5.3 · ./app.js?v=5.3 로 요청
+     → CORE_ASSETS 도 같은 ?v=5.3 URL 로 precache, 오프라인 매치는 ignoreSearch 로 안전 폴백
    ════════════════════════════════════════════════════════════ */
-var CACHE_VERSION = 'saengka-v18';
+var CACHE_VERSION = 'saengka-v19';
 var CACHE_NAME = 'saengka-online-' + CACHE_VERSION;
 
 var CORE_ASSETS = [
   './',
   './index.html',
-  /* v5.2 · index.html 의 실제 요청 URL 과 같은 버전 쿼리 */
-  './styles.css?v=5.2',
-  './i18n.js?v=5.2',
-  './db.js?v=5.2',
-  './firebase-config.js?v=5.2',
-  './online.js?v=5.2',
-  './app.js?v=5.2',
+  /* v5.3 · index.html 의 실제 요청 URL 과 같은 버전 쿼리 */
+  './styles.css?v=5.3',
+  './i18n.js?v=5.3',
+  './db.js?v=5.3',
+  './firebase-config.js?v=5.3',
+  './online.js?v=5.3',
+  './app.js?v=5.3',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
