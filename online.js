@@ -1,5 +1,6 @@
 /* ════════════════════════════════════════════════════════════════════════
-   🌐 온라인 생카 v5.3 — 무료 Firebase 실시간 온라인 (online.js)
+   🌐 온라인 생카 v5.5 — 무료 Firebase 실시간 온라인 (online.js)
+   · v5.5: 전시 사진(state.gallery) assets 서브컬렉션(gallery__*) 동기화 · presence 에 음료·쿠키·말풍선(drink/cookie/bubble/bubbleAt) 포함 · isConnected/isOwner 공개 · 2초 스로틀 유지
    · v5.3: 무료 Spark 일일 한도 초과(resource-exhausted · quota) 전용 친절 안내 + 칩 "한도 초과 · 로컬 모드" + 로컬 모드 폴백
    ────────────────────────────────────────────────────────────────────────
    · 온라인 생카 전용 무료 Firebase Spark 프로젝트(saengka-online · 마이룸과 완전 분리, 0원)
@@ -38,6 +39,9 @@
   var GUEST_DEBOUNCE_MS = 400;
   var TOPPER_DEBOUNCE_MS = 400;
   var ASSET_MAX_CHARS = 950000;         /* Firestore 문서 1MB 한도 안전선 (data URL 문자열 길이) */
+  var GALLERY_PREFIX = 'gallery__';     /* v5.5 · 전시 사진 assets 키 접두어 */
+  var GALLERY_MAX = 80;                 /* v5.5 · 전시 사진 최대 동기화 수 */
+  var GALLERY_DEBOUNCE_MS = 400;        /* v5.5 · 전시 목록 쓰기 디바운스 */
   var GUEST_MAX = 150;                  /* 방명록 문서에 담는 최대 개수 (문서 1MB 보호) */
   var CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   var CODE_RE = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/;
@@ -63,10 +67,12 @@
     roomMetaRaw: null,
     guestRaw: [],
     toppersRaw: [],
+    galleryRaw: [],
     assets: {},
     myPresence: null,
     lastPos: null,
     lastSentPresenceKey: '',
+    lastPresenceSentAt: 0,   /* v5.5 · presence 쓰기 간격 보호(2초 스로틀) 기준 시각 */
     silentAuto: false
   };
   var uiBound = false;
@@ -192,12 +198,18 @@
   function currentPresencePayload() {
     var m = me();
     var p = myPos();
+    var drink = (typeof m.drink === 'string' && /^[A-Za-z0-9_-]{1,24}$/.test(m.drink)) ? m.drink : '';
     return {
       nick: String(m.nick || '손님').slice(0, 12),
       avatar: sanitizeAvatar(m.avatar),
       x: Math.round(Number(p.x) || 800),
       y: Math.round(Number(p.y) || 1740),
       dir: ['down', 'left', 'right', 'up'].indexOf(p.dir) >= 0 ? p.dir : 'down',
+      /* v5.5 · 타인에게도 보이는 상태 — 남은 음료>0 일 때 음료 id · 쿠키>0 여부 · 말풍선(최대 60자) · 말풍선 시각 */
+      drink: drink,
+      cookie: !!m.cookie,
+      bubble: String(m.bubble == null ? '' : m.bubble).slice(0, 60),
+      bubbleAt: Number(m.bubbleAt) || 0,
       ts: Date.now()
     };
   }
@@ -268,6 +280,82 @@
     }
     return out;
   }
+  /* ── v5.5 · 전시 사진(gallery) 직렬화/복원 — 이미지는 assets gallery__* 로 분리, 방 문서엔 짧은 메타만 ── */
+  function galleryKeyFor(item, i) {
+    var base = String((item && item.id) || ('g' + i)).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    return (GALLERY_PREFIX + (base || ('g' + i))).slice(0, 120);
+  }
+  function serializeGallery(list) {
+    var assets = [], small = [], seen = {};
+    (Array.isArray(list) ? list : []).slice(0, GALLERY_MAX).forEach(function (it, i) {
+      if (!it || typeof it !== 'object') return;
+      var src = typeof it.src === 'string' ? it.src : '';
+      var out = {
+        id: String(it.id || ('g-' + i)).slice(0, 80),
+        src: '',
+        caption: String(it.caption || '').slice(0, 50),
+        order: Number(it.order) || (i + 1),
+        addedAt: Number(it.addedAt) || 0,
+        custom: !!it.custom
+      };
+      if (/^data:image\//.test(src)) {
+        if (src.length > ASSET_MAX_CHARS) return;   /* 950k 초과 이미지는 문서 보호를 위해 건너뜀 (앱에서 미리 축소) */
+        var key = galleryKeyFor(it, i), n = 1;
+        while (seen[key]) { n++; key = galleryKeyFor(it, i) + '_' + n; }
+        seen[key] = 1;
+        assets.push({ key: key, v: src });
+        out.src = 'assetref:' + key;
+      } else {
+        out.src = src.slice(0, 4000);
+      }
+      small.push(out);
+    });
+    return { small: small, assets: assets };
+  }
+  function resolveGallery(rawList, assetMap) {
+    if (!Array.isArray(rawList)) return [];
+    var out = [];
+    rawList.forEach(function (it, i) {
+      if (!it || typeof it !== 'object') return;
+      var src = typeof it.src === 'string' ? it.src : '';
+      if (src.indexOf('assetref:') === 0) {
+        var k = src.slice(9);
+        src = (assetMap && typeof assetMap[k] === 'string') ? assetMap[k] : '';
+      }
+      if (!src) return;
+      out.push({
+        id: String(it.id || ('g-' + Date.now() + '-' + i)),
+        src: src,
+        caption: String(it.caption || '').slice(0, 50),
+        order: Number(it.order) || (i + 1),
+        addedAt: Number(it.addedAt) || Date.now(),
+        custom: !!it.custom
+      });
+    });
+    out.sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+    return out.slice(0, GALLERY_MAX);
+  }
+  function galleryRefsReady(rawList) {
+    var ok = true;
+    (Array.isArray(rawList) ? rawList : []).forEach(function (it) {
+      if (it && typeof it.src === 'string' && it.src.indexOf('assetref:') === 0) {
+        if (typeof state.assets[it.src.slice(9)] !== 'string') ok = false;
+      }
+    });
+    return ok;
+  }
+  function gallerySig(rawList) {
+    var refs = [];
+    (Array.isArray(rawList) ? rawList : []).forEach(function (it) {
+      if (it && typeof it.src === 'string' && it.src.indexOf('assetref:') === 0) refs.push(it.src.slice(9));
+    });
+    var fp = refs.map(function (k) {
+      var v = state.assets[k];
+      return k + '=' + (typeof v === 'string' ? (v.length + ':' + v.slice(-24)) : '∅');
+    }).join('|');
+    return hashStr(JSON.stringify(rawList || []) + '|' + fp);
+  }
+
   function assetsFingerprint(rawMeta) {
     var refs = collectAssetRefs(rawMeta, []);
     return refs.map(function (k) {
@@ -369,18 +457,24 @@
       }
       var meta = hooks.getMeta ? hooks.getMeta() : {};
       var ser = serializeMeta(meta || {});
+      var gal = serializeGallery(hooks.getGallery ? hooks.getGallery() : []);
       var guest = trimGuestbook(hooks.getGuestbook ? hooks.getGuestbook() : []);
       var toppers = trimToppers(hooks.getToppers ? hooks.getToppers() : []);
       var my = currentPresencePayload();
       var presence = {}; presence[fb.uid] = my;
       var now = Date.now();
-      var keys = { owner: fb.uid, meta: ser.small, guestbook: guest, toppers: toppers, presence: presence, createdAt: now, ver: 1 };
+      var keys = { owner: fb.uid, meta: ser.small, gallery: gal.small, guestbook: guest, toppers: toppers, presence: presence, createdAt: now, ver: 1 };
       var data = { kind: 'saengka', keys: keys, updatedAt: now, updatedBy: fb.uid };
       return withTimeout(ref.set(data), REQ_TIMEOUT_MS, '방을 만드는 데 15초 넘게 걸렸어요. 다시 시도해 주세요.').then(function () {
-        /* 방 문서 먼저 만든 뒤, 큰 이미지(assets) 업로드 */
+        /* 방 문서 먼저 만든 뒤, 큰 이미지(assets) 업로드 — meta 이미지 + 전시 사진(gallery__*) */
         state.myPresence = my;
-        return uploadAssetList(ref.collection('assets'), fb.uid, ser.assets).then(function (uploadedSigs) {
-          return { code: code, metaSig: hashStr(JSON.stringify(ser.small) + '|' + assetSigOf(ser.assets)), uploadedSigs: uploadedSigs };
+        return uploadAssetList(ref.collection('assets'), fb.uid, ser.assets.concat(gal.assets)).then(function (uploadedSigs) {
+          return {
+            code: code,
+            metaSig: hashStr(JSON.stringify(ser.small) + '|' + assetSigOf(ser.assets)),
+            gallerySig: gallerySig(gal.small),
+            uploadedSigs: uploadedSigs
+          };
         });
       });
     }).then(function (res) {
@@ -461,20 +555,21 @@
       uid: fb.uid, db: fb.db, code: code, roomRef: roomRef,
       assetsCol: roomRef.collection('assets'),
       unsubs: [], joined: true, owner: '', listenFail: 0,
-      lastMetaSig: '', lastGuestSig: '', lastToppersSig: '',
-      uploadedSig: {}, metaTimer: null, guestTimer: null, topperTimer: null, posTimer: null, heartbeat: null,
-      pendingMeta: null, pendingGuest: null, pendingToppers: null, lastPruneAt: 0, applyTimer: null,
+      lastMetaSig: '', lastGuestSig: '', lastToppersSig: '', lastGallerySig: '',
+      uploadedSig: {}, metaTimer: null, guestTimer: null, topperTimer: null, galleryTimer: null, posTimer: null, heartbeat: null,
+      pendingMeta: null, pendingGuest: null, pendingToppers: null, pendingGallery: null, lastPruneAt: 0, applyTimer: null,
       creating: !!(opts && opts.created)
     };
     if (opts && opts.created && createRoom._pending && createRoom._pending.code === code) {
       sess.lastMetaSig = createRoom._pending.metaSig;
+      sess.lastGallerySig = createRoom._pending.gallerySig || '';
       sess.uploadedSig = createRoom._pending.uploadedSigs || {};
       sess.owner = fb.uid;
       createRoom._pending = null;
     }
     state.assets = {};
     state.peers = [];
-    state.roomMetaRaw = null; state.guestRaw = []; state.toppersRaw = []; state.presenceRaw = {};
+    state.roomMetaRaw = null; state.guestRaw = []; state.toppersRaw = []; state.galleryRaw = []; state.presenceRaw = {};
     state.myPresence = currentPresencePayload();
     try {
       sess.unsubs.push(sess.roomRef.onSnapshot(onRoomSnap, onListenErr));
@@ -497,11 +592,12 @@
     if (!sess) return;
     try { sess.unsubs.forEach(function (u) { try { u(); } catch (e) {} }); } catch (e) {}
     if (sess.heartbeat) clearInterval(sess.heartbeat);
-    ['metaTimer', 'guestTimer', 'topperTimer', 'posTimer', 'applyTimer'].forEach(function (k) { if (sess[k]) { clearTimeout(sess[k]); sess[k] = null; } });
+    ['metaTimer', 'guestTimer', 'topperTimer', 'galleryTimer', 'posTimer', 'applyTimer'].forEach(function (k) { if (sess[k]) { clearTimeout(sess[k]); sess[k] = null; } });
     sess = null;
     if (!keepState) {
-      state.peers = []; state.presenceRaw = {}; state.roomMetaRaw = null; state.guestRaw = []; state.toppersRaw = []; state.assets = {};
+      state.peers = []; state.presenceRaw = {}; state.roomMetaRaw = null; state.guestRaw = []; state.toppersRaw = []; state.galleryRaw = []; state.assets = {};
       state.lastSentPresenceKey = '';
+      state.lastPresenceSentAt = 0;
     }
   }
   function failHard(err) {
@@ -541,6 +637,7 @@
     state.roomMetaRaw = (keys.meta && typeof keys.meta === 'object') ? keys.meta : state.roomMetaRaw;
     state.guestRaw = Array.isArray(keys.guestbook) ? keys.guestbook : [];
     state.toppersRaw = Array.isArray(keys.toppers) ? keys.toppers : [];
+    state.galleryRaw = Array.isArray(keys.gallery) ? keys.gallery : [];
     state.presenceRaw = (keys.presence && typeof keys.presence === 'object') ? keys.presence : {};
     sess.listenFail = 0;
     scheduleApply();
@@ -610,6 +707,13 @@
     if (tsig !== sess.lastToppersSig) {
       sess.lastToppersSig = tsig;
       try { if (hooks.applyToppers) hooks.applyToppers(state.toppersRaw || []); } catch (e) { console.warn('[saengka-online] applyToppers', e); }
+    }
+    /* ④ v5.5 · 전시 사진 (assetref → assets 해석해서 전달) — 참조 이미지가 아직 도착 전이면 다음 assets 스냅샷을 기다린다 */
+    var galSig = gallerySig(state.galleryRaw);
+    if (galSig !== sess.lastGallerySig && galleryRefsReady(state.galleryRaw)) {
+      sess.lastGallerySig = galSig;
+      var resolvedGal = resolveGallery(state.galleryRaw || [], state.assets);
+      try { if (hooks.applyGallery) hooks.applyGallery(resolvedGal); } catch (e) { console.warn('[saengka-online] applyGallery', e); }
     }
   }
 
@@ -691,14 +795,58 @@
     }, TOPPER_DEBOUNCE_MS);
   }
 
+  /* ── v5.5 · 전시 사진(gallery) 쓰기 — 주최자만, 큰 이미지는 assets gallery__* 로 분리 ── */
+  function pushGallery(list) {
+    if (!sess || !sess.joined) return;
+    if (!isHostOrOpen()) return;
+    sess.pendingGallery = Array.isArray(list) ? list : [];
+    if (sess.galleryTimer) clearTimeout(sess.galleryTimer);
+    sess.galleryTimer = setTimeout(function () {
+      if (!sess) return;
+      sess.galleryTimer = null;
+      flushGallery();
+    }, GALLERY_DEBOUNCE_MS);
+  }
+  function flushGallery() {
+    if (!sess || !sess.joined || !sess.pendingGallery) return;
+    var list = sess.pendingGallery; sess.pendingGallery = null;
+    var ser = serializeGallery(list);
+    var sig = hashStr(JSON.stringify(ser.small));   /* 참조만 비교 — 이미지 내용은 uploadedSig 로 판단 */
+    if (sig === sess.lastGallerySig) return;
+    var s = sess;
+    var toUpload = ser.assets.filter(function (a) {
+      return s.uploadedSig[a.key] !== hashStr(a.v.length + ':' + a.v.slice(0, 32) + a.v.slice(-32));
+    });
+    s.lastGallerySig = sig;
+    var chain = Promise.resolve();
+    toUpload.forEach(function (a) {
+      chain = chain.then(function () {
+        if (!sess || sess !== s) throw friendly('방 연결이 끊겼어요.');
+        return withTimeout(s.assetsCol.doc(a.key).set({ k: a.key, v: a.v, t: Date.now(), by: s.uid }), REQ_TIMEOUT_MS, '전시 사진을 올리는 데 15초 넘게 걸렸어요.')
+          .then(function () { s.uploadedSig[a.key] = hashStr(a.v.length + ':' + a.v.slice(0, 32) + a.v.slice(-32)); });
+      });
+    });
+    chain.then(function () {
+      if (!sess || sess !== s) return;
+      return withTimeout(s.roomRef.update({ 'keys.gallery': ser.small, updatedBy: s.uid, updatedAt: Date.now() }), REQ_TIMEOUT_MS, '전시 사진 목록을 저장하는 데 15초 넘게 걸렸어요.');
+    }).catch(function (err) {
+      if (sess !== s) return;
+      s.lastGallerySig = '';
+      if (isQuotaErr(err)) { failHard(err); return; }
+      setError(errText(err)); renderUI();
+      notify('전시 사진을 온라인에 올리지 못했어요 — ' + errText(err), 3800);
+    });
+  }
+
   /* ── 접속자 presence ── */
   function sendPresenceNow(force) {
     if (!sess || !sess.joined) return;
     var payload = currentPresencePayload();
     state.myPresence = payload;
-    var key = [payload.x, payload.y, payload.dir, payload.nick, JSON.stringify(payload.avatar)].join('|');
+    var key = [payload.x, payload.y, payload.dir, payload.nick, JSON.stringify(payload.avatar), payload.drink, payload.cookie ? '1' : '0', payload.bubble, payload.bubbleAt].join('|');
     if (!force && key === state.lastSentPresenceKey) return;
     state.lastSentPresenceKey = key;
+    state.lastPresenceSentAt = Date.now();
     var patch = {};
     patch['keys.presence.' + sess.uid] = payload;
     patch.updatedBy = sess.uid;
@@ -740,18 +888,26 @@
       /* 타이머가 도는 동안 또 움직였다면 다음 2초 창을 예약 (꼬리 전송) */
       if (state.lastPos) {
         var lx = state.lastPos.x, ly = state.lastPos.y, ld = state.lastPos.dir;
-        var mk = [Math.round(lx), Math.round(ly), ld, String(me().nick || '손님').slice(0, 12), JSON.stringify(sanitizeAvatar(me().avatar))].join('|');
+        var mpNow = currentPresencePayload();
+        var mk = [Math.round(lx), Math.round(ly), ld, mpNow.nick, JSON.stringify(mpNow.avatar), mpNow.drink, mpNow.cookie ? '1' : '0', mpNow.bubble, mpNow.bubbleAt].join('|');
         if (mk !== state.lastSentPresenceKey && sess && !sess.posTimer) {
           sess.posTimer = setTimeout(function () { if (!sess) return; sess.posTimer = null; sendPresenceNow(false); }, POS_DEBOUNCE_MS);
         }
       }
     }, POS_DEBOUNCE_MS);
   }
-  function refreshMe() {
+  /* v5.5 · 상태 변경(말풍선·음료·쿠키·닉네임) 알림 — 2초 쓰기 스로틀을 절대 깨지 않고 예약한다 */
+  function requestPresence() {
     if (!sess || !sess.joined) return;
-    if (sess.posTimer) return;
-    sess.posTimer = setTimeout(function () { if (!sess) return; sess.posTimer = null; sendPresenceNow(false); }, 300);
+    if (sess.posTimer) return;   /* 예약된 전송이 있으면 그 안에 최신 payload 가 함께 나간다 */
+    var wait = Math.max(0, POS_DEBOUNCE_MS - (Date.now() - (state.lastPresenceSentAt || 0)));
+    sess.posTimer = setTimeout(function () {
+      if (!sess) return;
+      sess.posTimer = null;
+      sendPresenceNow(false);
+    }, wait);
   }
+  function refreshMe() { requestPresence(); }
   function updatePeersFromPresence() {
     var now = Date.now();
     var pres = state.presenceRaw || {};
@@ -770,14 +926,21 @@
       if (now - ts > STALE_MS) { stale.push(uid); return; }
       list.push({
         uid: uid, nick: String(p.nick || '손님').slice(0, 12), avatar: sanitizeAvatar(p.avatar),
-        x: Number(p.x) || 800, y: Number(p.y) || 1740, dir: p.dir || 'down', ts: ts, isMe: false
+        x: Number(p.x) || 800, y: Number(p.y) || 1740, dir: p.dir || 'down',
+        drink: (typeof p.drink === 'string' && /^[A-Za-z0-9_-]{1,24}$/.test(p.drink)) ? p.drink : '',
+        cookie: !!p.cookie,
+        bubble: String(p.bubble == null ? '' : p.bubble).slice(0, 60),
+        bubbleAt: Number(p.bubbleAt) || 0,
+        ts: ts, isMe: false
       });
     });
     if (meUid) {
       var mp = state.myPresence || currentPresencePayload();
       selfEntry = {
         uid: meUid, nick: String(mp.nick || '손님').slice(0, 12), avatar: sanitizeAvatar(mp.avatar),
-        x: Number(mp.x) || 800, y: Number(mp.y) || 1740, dir: mp.dir || 'down', ts: Number(mp.ts) || now, isMe: true
+        x: Number(mp.x) || 800, y: Number(mp.y) || 1740, dir: mp.dir || 'down',
+        drink: mp.drink || '', cookie: !!mp.cookie, bubble: mp.bubble || '', bubbleAt: Number(mp.bubbleAt) || 0,
+        ts: Number(mp.ts) || now, isMe: true
       };
     }
     list.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
@@ -908,6 +1071,7 @@
         });
       }
     }
+    try { if (hooks.onStatus) hooks.onStatus(getStatus()); } catch (e) {}
   }
   function bindUi() {
     if (uiBound) return;
@@ -972,6 +1136,8 @@
     renderUI();
   }
   function getPeers() { return state.peers.slice(); }
+  function isConnected() { return isJoined(); }
+  function isOwner() { return !!(sess && sess.joined && (!sess.owner || sess.owner === sess.uid)); }
   function getStatus() {
     return {
       joined: isJoined(), code: sess ? sess.code : '', owner: sess ? sess.owner : '', uid: sess ? sess.uid : '',
@@ -989,10 +1155,14 @@
     openModal: openModal,
     closeModal: closeModal,
     pushMeta: pushMeta,
+    pushGallery: pushGallery,
     pushGuestbook: pushGuestbook,
     pushToppers: pushToppers,
     updatePos: updatePos,
     refreshMe: refreshMe,
+    requestPresence: requestPresence,
+    isConnected: isConnected,
+    isOwner: isOwner,
     getPeers: getPeers,
     getStatus: getStatus,
     renderUI: renderUI,

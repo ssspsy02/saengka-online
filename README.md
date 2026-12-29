@@ -1,10 +1,10 @@
-# 🎂 온라인 최애 생일카페 — `saengka-online` v5.4 (개인 테마 유지 · 무료 온라인 한도 초과 친절 안내 · 기본 이름 최애 생일카페 · 구버전 저장 데이터 자동 정리 · 공개 클린 템플릿 · 저장 방지 · 전용 Firebase 실시간 온라인 · 최대 5명 단체샷)
+# 🎂 온라인 최애 생일카페 — `saengka-online` v5.5 (실기기 피드백 18종 일괄 개선 · 온라인 타인 보간 걷기/음료/말풍선 · 전시 사진 온라인 동기화 · NPC 말 걸기 · 룩드 확률 · 포토존 배경 최대 4장 · 뷰포트 컬링 · 방명록 무깜빡임 · 개인 테마 유지 · 무료 온라인 한도 초과 안내)
 
 소중한 날·기념일을 함께 축하하는 **온라인 최애 생일카페** 웹사이트입니다.
 순수 HTML / CSS / JS + Canvas 도트 렌더링 + 로컬 에셋 + IndexedDB + 오프라인 PWA + 무료 Firebase 실시간 온라인.
 외부 라이브러리·유료 API·AI 생성 이미지 0개(무료 0원)로 동작합니다.
 
-- **라이브**: https://ssspsy02.github.io/saengka-online/ (v5.4 · `sw.js` `CACHE_VERSION = 'saengka-v20'`)
+- **라이브**: https://ssspsy02.github.io/saengka-online/ (v5.5 · `sw.js` `CACHE_VERSION = 'saengka-v21'`)
 - **저장소**: https://github.com/ssspsy02/saengka-online (GitHub Pages `main` / `/ (root)` · `.nojekyll`)
 - 모든 경로가 `./` 상대 경로라 루트 배포든 서브경로(`/saengka-online/`) 배포든 그대로 동작합니다.
 
@@ -12,6 +12,32 @@
 > 이미지가 들어가야 할 모든 자리(액자·등신대·NPC·굿즈·전프레·컵홀더·토퍼·티켓·입간판 사진·포토존 배경 등)는
 > **깔끔한 점선 빈 슬롯(＋ 안내)** 으로 비어 있고, 주인장 관리(⚙)에서 사진을 올리면 그 즉시 반영됩니다.
 > AI 로 만든 기본 이미지·더미 이미지는 넣지 않았습니다.
+
+---
+
+## ✨ v5.5 업데이트 — 실기기 피드백 18종 일괄 개선
+
+1. **앉기 자세** — 앉을 때 본인만 세로 0.82배로 찌그러지던 스케일을 제거(타인·NPC와 같은 1:1 비율). 좌석 방향을 테이블 마주보기로 통일(왼쪽 의자→`right` · 오른쪽→`left` · 위→`down` · 아래→`up`, 본인·타인·NPC 공통 `seatDirOf`).
+2. **온라인 타인 보간 걷기** — `peerViews` 렌더 루프에서 목표 좌표 `(tx, ty)`로 일정 속도(280px/s) 보간 이동 + 걷기 프레임·sway. 최초 입장·600px 이상 점프만 즉시 스냅. 2초 쓰기 스로틀 유지(추가 DB 쓰기 0).
+3. **타인 음료·쿠키·말풍선** — `presence` 에 `drink`(남은 양>0일 때 id) · `cookie` · `bubble`(최대 60자) · `bubbleAt` 포함, 변경 시에만·2초 스로틀 안에서 전송. 타인 렌더러가 손에 든 음료 아이콘·쿠키 아이콘과 4.5초 말풍선 표시.
+4. **룩드 확률** — `LUCKY_GRADE_PROB = { SSR: 0.5, SR: 6.5, R: 23, N: 70 }`(합계 100%). 확률표도 소수점 표시(0.5% · 6.5%).
+5. **NPC 말 걸기** — 카페 맵에서 NPC를 탭/클릭하면 등록 대사 중 하나를 랜덤→순차로 말풍선 출력 + 0.7초 반응 모션. 관리 → 캐릭터의 대사 목록(줄바꿈 편집)은 `meta.npcs[].lines` 로 온라인 동기화. NPC/플레이어 통과(충돌 없음)는 그대로 유지.
+6. **게스트 관리 버튼 숨김** — 온라인 방에 초대되어 입장한 게스트(`SaengkaOnline.isConnected() && !isOwner()`)에게 `관리(⚙)` 버튼을 숨기고 `openAdmin()` 진입도 차단. 방장·로컬 모드는 기존대로 표시.
+7. **다시 주문 ↻** — 음료·쿠키를 다 먹은 뒤 `다시 주문 ↻` 를 누르면 이전 주문을 100%로 자동 복원하지 않고, 빈 선택 상태(`drink:null · cookie:false`)로 주문 모달을 엽니다.
+8. **유튜브 스크린 간판** — 분홍 `유튜브 스크린` 라벨(상단 영역)까지 충돌 박스를 확장(`686,476,228×232`)해 글자 위를 걸어다니지 못하게 수정.
+9. **등신대 제목·프레임 배지 번역** — 캐릭터 이름은 원문 보존, 뒤의 `등신대 기념샷` 문구와 캔버스 프레임 배지(`등신대 기념샷 · 날짜`)가 en/ja/zh 로 번역(`TPL` 규칙 + `SaengkaI18N.t`).
+10. **NPC 온라인 워프 제거** — `applyOnlineMeta()` 가 `buildNpcs()` 로 좌표를 리셋하지 않고 `syncNpcsFromMeta()` 로 기존 NPC의 `x·y·facing·target` 을 보존한 채 이름·대사·이미지만 갱신.
+11. **전시 사진 온라인 동기화** — `state.gallery` 를 `assets` 서브컬렉션 `gallery__*` 로 분리 업로드하고 방 문서 `keys.gallery` 에는 짧은 메타(`assetref:`)만 저장(1MB 한도 보호 · 900k 초과 시 클라이언트 축소 압축 `shrinkDataUrlToMaxChars`). 방장 추가·삭제·캡션 수정 시 `pushGallery` 로 동기화, 수신 시 `renderGallery` · `cafeReloadGalleryImages` · `cafeBuildBackground` 호출. 전시 모달 설명 문구 en/ja/zh 번역 추가.
+12. **포토존 배경 최대 4장** — `MAX_PHOTO_BGS = 4`, `＋ 배경 추가` 다중 선택·일괄 압축, 선택(예절샷)·이름 변경·삭제·기본값 복원 유지, `meta.photoBgs` 로 온라인 동기화.
+13. **뷰포트 컬링** — 카메라 시야 밖의 NPC·온라인 타인은 이름표·말풍선을 그리지 않음(`cafeInViewport`).
+14. **GUEST BOARD 뒤 풍선** — `balloon_b` 위·오른쪽 모서리에 충돌 박스(`balloon-board` · `balloon-board-r`) 추가로 풍선을 밟지 못하게 수정.
+15. **이동 속도** — 플레이어 이동 속도 190 → 240 px/s(+26%).
+16. **주문대 오른쪽 풍선** — `balloon-top-l` 파츠·충돌 박스를 +50px 아래로만 이동.
+17. **LUCKY 뽑기 기계** — 충돌 박스를 아래 받침대(`1368,462,152×132`)로 축소해 뒤쪽 통행 가능. `OPEN` 아래 풍선(`balloon-top-r`)은 +42px 아래로 이동.
+18. **방명록 무깜빡임** — 데이터 시그니처(`guestbookSigOf`)가 같으면 `renderGuestbook` · `renderAdminGuest` · `applyOnlineGuestbook` 이 DOM/저장소를 다시 그리지 않습니다.
+
+- **버전·캐시** — `index.html` 자산 쿼리 6종 `?v=5.5` · footer `ONLINE SAENGKA · v5.5` · `sw.js` `CACHE_VERSION = 'saengka-v21'` (`CORE_ASSETS` 6종 `?v=5.5`, network-first 유지) · `i18n.js` footer `ONLINE SAENGKA · v5.5` · `firebase-config.js` · `firestore.rules` · `db.js` 변경 없음.
+- **불변 유지** — v5.4 개인 테마(`saengka_theme_override_v1`), v5.3 한도 초과 안내(`resource-exhausted`), `SaengkaProtect` 저장 방지, 출처 표기(`LICENSE.txt`), 무료 0원.
 
 ---
 
@@ -141,7 +167,7 @@ python3 -m http.server 8080
 - **주인장 관리(⚙)**: 카페 정보·캐릭터·굿즈·전프레·럭드·토퍼·포토존 배경·전시·티켓 디자인·유튜브·방명록·백업/복원/초기화.
 - **테마 6종**(딸기 밀크 · 민트 소다 · 스카이 블루 · 라벤더 밀크 · 레트로 喫茶 · 화이트 갤러리) — 외관·내부·파츠·간판 색이 함께 변화.
 - **4개 언어**(한국어 · English · 日本語 · 中文) — `i18n.js`, 브라우저 언어 자동 감지, 첫 화면/내부 🌐 버튼.
-- **오프라인 PWA** — `sw.js` (`saengka-v20`) · HTML/JS/CSS/JSON 은 network-first, 이미지·폰트는 cache-first.
+- **오프라인 PWA** — `sw.js` (`saengka-v21`) · HTML/JS/CSS/JSON 은 network-first, 이미지·폰트는 cache-first.
 - **데이터 저장** — 이 기기 IndexedDB (`saengka-online`) · JSON 백업/복원.
 
 ---
@@ -158,7 +184,7 @@ saengka-online/
 ├── firestore.rules      Firestore 보안 규칙 전용본 (saengka/{cafeCode} + assets/{assetKey})
 ├── i18n.js              ko / en / ja / zh 번역 사전 + DOM 자동 번역
 ├── db.js                IndexedDB 저장소 (storageAdapter) + 구버전 저장 데이터 자동 정리(migrateLegacyData)
-├── sw.js                오프라인 PWA 서비스워커 (CACHE_VERSION = 'saengka-v20')
+├── sw.js                오프라인 PWA 서비스워커 (CACHE_VERSION = 'saengka-v21')
 ├── manifest.json        PWA 매니페스트
 ├── assets/
 │   ├── storefront_user.png     손그림 카페 외관
@@ -185,6 +211,7 @@ saengka-online/
 
 ## 📜 버전 메모
 
+- **v5.5** — 실기기 피드백 18종 일괄 개선(좌석 방향·타인 보간/음료/말풍선·NPC 말 걸기·전시 사진 온라인 동기화·룩드 확률·포토존 배경 4장·뷰포트 컬링·방명록 무깜빡임) · `?v=5.5` · `CACHE_VERSION = 'saengka-v21'`.
 - **v5.4** — 개인 테마 유지 버그 수정(각자 고른 테마 유지 · 처음엔 주최자 테마 따라감 · `saengka_theme_override_v1`) · `?v=5.4` · `CACHE_VERSION = 'saengka-v20'`.
 - **v5.3** — 무료 온라인 한도 초과(`resource-exhausted` · `quota`) 전용 친절 안내 문구 · 상단 칩 `한도 초과 · 로컬 모드` · 로컬 모드 폴백 · 4개 언어 대칭 · `?v=5.3` · `CACHE_VERSION = 'saengka-v19'`.
 - **v5.2** — 기본 카페 이름 `최애 생일카페` 변경 · 구버전(v4.x 이하) 브라우저 저장 데이터 자동 정리(`LOCAL_CLEAN_V = 'v52-clean'` · 삭제 28장 경로 제거 · 옛 이름 문구 교체 · data URL 사진 보존) · `?v=5.2` · `CACHE_VERSION = 'saengka-v18'`.

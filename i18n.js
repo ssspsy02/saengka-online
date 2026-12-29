@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 온라인 최애 생일카페 — i18n.js (v5.4 · 한국어 / English / 日本語 / 中文)
+   🎂 온라인 최애 생일카페 — i18n.js (v5.5 · 한국어 / English / 日本語 / 中文)
    · UI 문구만 번역한다. 주최자·방문자가 직접 입력한 데이터(카페 이름·부제·입간판 문구·캐릭터 이름·NPC 대사·방명록 메모·굿즈/전프레 이름)는 번역하지 않고 원문 그대로 보존.
    · 첫 접속 시 navigator.language 자동 감지(지원 언어 외엔 한국어), 선택은 localStorage('saengka_lang')에 저장.
    · DOM 텍스트 노드 + 속성(placeholder · aria-label · title · alt)을 사전으로 번역하고 MutationObserver로 동적 재렌더(토스트·모달·라벨)도 즉시 번역.
@@ -11,6 +11,11 @@
   var STORE_KEY = 'saengka_lang';
   var DICT = {
 "en": {
+"액자를 탭하면 크게 볼 수 있어요. 전시 사진은 주인장 관리(⚙) → 전시·티켓에서 올릴 수 있어요.": "Tap a frame to see it large. The owner can add gallery photos in Owner mode (⚙) → Gallery · Ticket.",
+"카페 맵에서 NPC를 누르면 여기 적은 대사 중 하나를 말해요 (다시 누르면 다음 대사).": "Tap an NPC on the cafe map and they'll say one of the lines above (tap again for the next line).",
+"관리(방 설정)는 방장만 열 수 있어요 ♡": "Only the room host can open Owner settings ♡",
+"전시 사진은 온라인 방(같은 코드로 입장한 친구)에도 함께 공유돼요.": "Gallery photos are shared with everyone in the online room (friends who joined with the same code).",
+"예절샷 포토존 배경은 최대 4개까지 추가할 수 있어요.": "You can add up to 4 photo zone backgrounds.",
 "피포야 캐릭터": "PIPOYA characters",
 "(32종)": "(32 kinds)",
 "피포야 고양이·곰 캐릭터": "PIPOYA cat & bear characters",
@@ -603,7 +608,7 @@
 "유튜브 링크를 확인해 주세요. watch?v= · youtu.be/ · shorts/ · playlist?list= 형태만 받을 수 있어요.": "Please check the YouTube link. Only watch?v= · youtu.be/ · shorts/ · playlist?list= links are accepted.",
 "미니 플레이어로 틀었어요! 카페를 걸어 다니며 들을 수 있어요 ♡": "Now playing in the mini player! Enjoy it while walking around the cafe ♡",
 "유튜브 스크린을 껐어요.": "Turned off the YouTube screen.",
-"ONLINE SAENGKA · v5.4": "ONLINE SAENGKA · v5.4",
+"ONLINE SAENGKA · v5.5": "ONLINE SAENGKA · v5.5",
 "소중한 날을 함께 축하하러 와 줘서 고마워요! 따뜻한 한 잔과 마음을 가득 담아 드릴게요 ♡": "Thank you for coming to celebrate the special day together! A warm cup and lots of love for you ♡",
 "주최 · 최애 생일카페 준비위원회": "Hosted by · Birthday Cafe Committee",
 "캐릭터 1 & 캐릭터 2 등신대": "Character 1 & Character 2 standees",
@@ -674,6 +679,11 @@
 "각자 기기에서 재생돼요 (실시간 동시 시청은 아직 지원하지 않아요)": "Plays on each device (synchronized watching is not supported yet)",
 },
 "ja": {
+"액자를 탭하면 크게 볼 수 있어요. 전시 사진은 주인장 관리(⚙) → 전시·티켓에서 올릴 수 있어요.": "額縁をタップすると大きく見られます。展示写真はオーナー管理(⚙) → 展示・チケットから追加できます。",
+"카페 맵에서 NPC를 누르면 여기 적은 대사 중 하나를 말해요 (다시 누르면 다음 대사).": "カフェマップでNPCをタップすると、上に書いた台詞のひとつを話します（もう一度タップで次の台詞）。",
+"관리(방 설정)는 방장만 열 수 있어요 ♡": "管理（部屋設定）はルームの主催者だけが開けます ♡",
+"전시 사진은 온라인 방(같은 코드로 입장한 친구)에도 함께 공유돼요.": "展示写真はオンラインルーム（同じコードで入室した友達）にも共有されます。",
+"예절샷 포토존 배경은 최대 4개까지 추가할 수 있어요.": "記念撮影フォトゾーンの背景は最大4枚まで追加できます。",
 "피포야 캐릭터": "ぴぽやキャラクター",
 "(32종)": "（32種）",
 "피포야 고양이·곰 캐릭터": "ぴぽや ねこ・くまキャラクター",
@@ -1266,7 +1276,7 @@
 "유튜브 링크를 확인해 주세요. watch?v= · youtu.be/ · shorts/ · playlist?list= 형태만 받을 수 있어요.": "YouTubeリンクを確認してください。watch?v= · youtu.be/ · shorts/ · playlist?list= の形式のみ受け付けます。",
 "미니 플레이어로 틀었어요! 카페를 걸어 다니며 들을 수 있어요 ♡": "ミニプレイヤーで再生しました！カフェを歩きながら聴けます ♡",
 "유튜브 스크린을 껐어요.": "YouTubeスクリーンを消しました。",
-"ONLINE SAENGKA · v5.4": "ONLINE SAENGKA · v5.4",
+"ONLINE SAENGKA · v5.5": "ONLINE SAENGKA · v5.5",
 "소중한 날을 함께 축하하러 와 줘서 고마워요! 따뜻한 한 잔과 마음을 가득 담아 드릴게요 ♡": "大切な日を一緒にお祝いに来てくれてありがとう！温かい一杯とたっぷりの気持ちを込めておもてなします ♡",
 "주최 · 최애 생일카페 준비위원회": "主催 · 推しバースデーカフェ準備委員会",
 "캐릭터 1 & 캐릭터 2 등신대": "キャラクター1＆キャラクター2 等身大パネル",
@@ -1337,6 +1347,11 @@
 "각자 기기에서 재생돼요 (실시간 동시 시청은 아직 지원하지 않아요)": "各自の端末で再生されます（リアルタイム同時視聴はまだ未対応です）",
 },
 "zh": {
+"액자를 탭하면 크게 볼 수 있어요. 전시 사진은 주인장 관리(⚙) → 전시·티켓에서 올릴 수 있어요.": "点击相框可以放大查看。展示照片可由主理人在管理（⚙）→ 展示·门票中添加。",
+"카페 맵에서 NPC를 누르면 여기 적은 대사 중 하나를 말해요 (다시 누르면 다음 대사).": "在咖啡店地图上点击 NPC，就会说出上面写的台词之一（再次点击显示下一句）。",
+"관리(방 설정)는 방장만 열 수 있어요 ♡": "只有房主才能打开管理（房间设置）♡",
+"전시 사진은 온라인 방(같은 코드로 입장한 친구)에도 함께 공유돼요.": "展示照片也会同步分享到线上房间（用同一代码进入的朋友）。",
+"예절샷 포토존 배경은 최대 4개까지 추가할 수 있어요.": "纪念拍照区背景最多可添加 4 张。",
 "피포야 캐릭터": "PIPOYA 角色",
 "(32종)": "（32种）",
 "피포야 고양이·곰 캐릭터": "PIPOYA 猫咪·小熊角色",
@@ -1929,7 +1944,7 @@
 "유튜브 링크를 확인해 주세요. watch?v= · youtu.be/ · shorts/ · playlist?list= 형태만 받을 수 있어요.": "请检查 YouTube 链接。只接受 watch?v= · youtu.be/ · shorts/ · playlist?list= 形式。",
 "미니 플레이어로 틀었어요! 카페를 걸어 다니며 들을 수 있어요 ♡": "已用迷你播放器播放！可以一边逛咖啡店一边听 ♡",
 "유튜브 스크린을 껐어요.": "已关闭 YouTube 屏幕。",
-"ONLINE SAENGKA · v5.4": "ONLINE SAENGKA · v5.4",
+"ONLINE SAENGKA · v5.5": "ONLINE SAENGKA · v5.5",
 "소중한 날을 함께 축하하러 와 줘서 고마워요! 따뜻한 한 잔과 마음을 가득 담아 드릴게요 ♡": "感谢你来一起庆祝这珍贵的日子！为你准备了一杯温暖与满满的心意 ♡",
 "주최 · 최애 생일카페 준비위원회": "主办 · 本命生日咖啡店筹备委员会",
 "캐릭터 1 & 캐릭터 2 등신대": "角色1 & 角色2 等身立牌",
@@ -2052,6 +2067,9 @@
       [/^어서 오세요! (.+)에 온 걸 환영해요 ♡$/, function (m, t) { return 'Welcome to ' + tr(t) + ' ♡'; }],
       [/^선택 (\d+) \/ 5명$/, function (m, n) { return 'Selected ' + n + ' / 5'; }],
       [/^방 코드 ([A-Z0-9]{4}-[A-Z0-9]{4})$/, function (m, c) { return 'Room code ' + c; }],
+      [/^(.+) 등신대 기념샷$/, function (m, g) { return g + ' standee photo'; }],
+      [/^배경은 최대 (\d+)개까지 추가할 수 있어요\.$/, function (m, n) { return 'You can add up to ' + n + ' backgrounds.'; }],
+      [/^배경 (\d+)장을 추가했어요! \(최대 (\d+)장\)$/, function (m, a, b) { return 'Added ' + a + ' backgrounds! (max ' + b + ')'; }],
     ],
     ja: [
       [/^(.+) 크게 보기$/, function (m, g) { return g + 'を大きく見る'; }],
@@ -2100,6 +2118,9 @@
       [/^어서 오세요! (.+)에 온 걸 환영해요 ♡$/, function (m, t) { return tr(t) + 'へようこそ ♡'; }],
       [/^선택 (\d+) \/ 5명$/, function (m, n) { return '選択 ' + n + ' / 5人'; }],
       [/^방 코드 ([A-Z0-9]{4}-[A-Z0-9]{4})$/, function (m, c) { return 'ルームコード ' + c; }],
+      [/^(.+) 등신대 기념샷$/, function (m, g) { return g + ' 等身大パネル記念ショット'; }],
+      [/^배경은 최대 (\d+)개까지 추가할 수 있어요\.$/, function (m, n) { return '背景は最大' + n + '枚まで追加できます。'; }],
+      [/^배경 (\d+)장을 추가했어요! \(최대 (\d+)장\)$/, function (m, a, b) { return '背景を' + a + '枚追加しました！（最大' + b + '枚）'; }],
     ],
     zh: [
       [/^(.+) 크게 보기$/, function (m, g) { return g + ' 查看大图'; }],
@@ -2148,6 +2169,9 @@
       [/^어서 오세요! (.+)에 온 걸 환영해요 ♡$/, function (m, t) { return '欢迎来到 ' + tr(t) + ' ♡'; }],
       [/^선택 (\d+) \/ 5명$/, function (m, n) { return '已选 ' + n + ' / 5人'; }],
       [/^방 코드 ([A-Z0-9]{4}-[A-Z0-9]{4})$/, function (m, c) { return '房间代码 ' + c; }],
+      [/^(.+) 등신대 기념샷$/, function (m, g) { return g + ' 等身立牌纪念照'; }],
+      [/^배경은 최대 (\d+)개까지 추가할 수 있어요\.$/, function (m, n) { return '最多可添加 ' + n + ' 张背景。'; }],
+      [/^배경 (\d+)장을 추가했어요! \(최대 (\d+)장\)$/, function (m, a, b) { return '已添加 ' + a + ' 张背景！（最多 ' + b + ' 张）'; }],
     ]
   };
 
