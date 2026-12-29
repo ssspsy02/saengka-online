@@ -679,6 +679,8 @@
     entered: false,
     order: { drink: 'strawberry', holder: 'holder1', cookie: true },
     lucky: { drawing: false },
+    /* v5.7 · 수집 도감에서 연 럭키드로우 굿즈 상세 모달의 현재 항목 id */
+    luckyDetailId: '',
     guestPage: 1,
     /* v5.6 · 예절샷 방문자 합성 사진 — 최대 4장 멀티 레이어 (layers 배열 · activeId = 편집 중인 레이어) */
     photo: { bg: 'banner', layers: [], activeId: '', layerSeq: 0 },
@@ -2908,9 +2910,10 @@
 
   /* ════════════════════════════════════════════════════════════
      v5.6 · 럭키드로우 · 특전 이미지 다운로드 허용 (meta.allowRewardDownload)
-     · 기본 false(차단) — 결과 카드·전프레 타래·보관함·특전 상세 어디에도 저장 버튼이 생기지 않음
-     · true(허용) — 뽑은 럭키드로우 결과 카드 · 특전 이미지를 PNG로 저장하는 버튼 노출
-     · 직접 호출(saveLuckyResultPng · downloadPerkImage)도 허용 여부를 먼저 검사해 차단
+     · 기본 false(차단) — 전프레 타래·보관함·특전 상세 어디에도 원본 이미지 저장 버튼이 생기지 않음
+     · true(허용) — 특전 · 전프레 · 럭키드로우 원본 이미지를 PNG로 저장하는 버튼 노출
+     · 직접 호출(downloadPerkImage · downloadLuckyImage)도 허용 여부를 먼저 검사해 차단
+     v5.7 · 럭키드로우 결과 카드(프레임 합성 720×960) 저장(saveLuckyResultPng)은 이 토글과 무관하게 항상 허용
      ════════════════════════════════════════════════════════════ */
   function rewardDownloadAllowed() {
     return !!(state.meta && state.meta.allowRewardDownload === true);
@@ -2941,6 +2944,22 @@
     } else src = p.img;
     return isImgRef(src) ? src : '';
   }
+  /* v5.7 · 원본 이미지(data URL · 에셋)를 최대 1400px PNG로 저장하는 공용 헤엘퍼 (특전 · 전프레 · 럭키드로우 원본) */
+  async function downloadImageRefPng(src, prefix, name, fallbackId, okMsg) {
+    var img = await loadFreshImage(assetUrl(src));
+    var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    var maxDim = 1400;
+    var k = Math.min(1, maxDim / Math.max(iw, ih));
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(iw * k)); c.height = Math.max(1, Math.round(ih * k));
+    var ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    await downloadCanvas(c, rewardDlFileName(prefix, name, fallbackId));
+    toast(okMsg);
+    return true;
+  }
+  /* v5.7 · 허용(true)일 때만 — 특전 · 전프레 원본 이미지 저장 */
   async function downloadPerkImage(perkId) {
     if (!rewardDownloadAllowed()) { toast('주인장이 이미지 저장을 꺼 두었어요.'); return false; }
     var list = perksList();
@@ -2950,20 +2969,25 @@
     var src = perkImageSrc(p);
     if (!src) { toast('저장할 이미지가 없어요.'); return false; }
     try {
-      var img = await loadFreshImage(assetUrl(src));
-      var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
-      var maxDim = 1400;
-      var k = Math.min(1, maxDim / Math.max(iw, ih));
-      var c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round(iw * k)); c.height = Math.max(1, Math.round(ih * k));
-      var ctx = c.getContext('2d');
-      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(img, 0, 0, c.width, c.height);
-      await downloadCanvas(c, rewardDlFileName('perk', p.name, perkId));
-      toast('특전 이미지를 PNG로 저장했어요! ♡');
-      return true;
+      return await downloadImageRefPng(src, 'perk', p.name, perkId, '특전 이미지를 PNG로 저장했어요! ♡');
     } catch (err) {
       console.warn('[saengka] 특전 이미지 저장 실패', err);
+      toast('이미지를 저장하지 못했어요. 다시 시도해 주세요.');
+      return false;
+    }
+  }
+  /* v5.7 · 허용(true)일 때만 — 럭키드로우 원본 이미지 저장 (결과 카드 PNG는 토글과 무관하게 항상 저장) */
+  async function downloadLuckyImage(itemId) {
+    if (!rewardDownloadAllowed()) { toast('주인장이 이미지 저장을 꺼 두었어요.'); return false; }
+    var list = luckyItems();
+    var it = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === itemId) it = list[i];
+    if (!it) return false;
+    if (!isImgRef(it.img)) { toast('저장할 이미지가 없어요.'); return false; }
+    try {
+      return await downloadImageRefPng(it.img, 'lucky-orig', it.name, itemId, '럭키드로우 원본 이미지를 PNG로 저장했어요! ♡');
+    } catch (err) {
+      console.warn('[saengka] 럭키드로우 원본 이미지 저장 실패', err);
       toast('이미지를 저장하지 못했어요. 다시 시도해 주세요.');
       return false;
     }
@@ -3050,8 +3074,8 @@
     ctx.restore();
     return c;
   }
+  /* v5.7 · 럭키드로우 결과 카드(프레임 합성 720×960)는 meta.allowRewardDownload 설정과 상관없이 항상 저장 가능 */
   async function saveLuckyResultPng(itemId) {
-    if (!rewardDownloadAllowed()) { toast('주인장이 이미지 저장을 꺼 두었어요.'); return false; }
     var list = luckyItems();
     var it = null;
     for (var i = 0; i < list.length; i++) if (list[i].id === itemId) it = list[i];
@@ -3079,8 +3103,11 @@
     }
     var dlg = el('perkDetailModal');
     if (dlg && !dlg.classList.contains('hidden') && state.perkDetailId) renderPerkDetail(state.perkDetailId);
+    /* v5.7 · 수집 도감 상세 모달이 열려 있으면 거기의 원본 저장 버튼도 즉시 갱신 */
+    var ldlg = el('luckyDetailModal');
+    if (ldlg && !ldlg.classList.contains('hidden') && state.luckyDetailId) renderLuckyDetail(state.luckyDetailId);
   }
-  /* v5.6 · 관리 → 굿즈·전프레: 럭키드로우·특전 이미지 저장 허용 토글 */
+  /* v5.7 · 관리 → 💾 데이터 탭 맨 위: 럭키드로우 · 특전 · 전프레 이미지 저장 허용 토글 (v5.6 의 🎁 굿즈·전프레 탭에서 이동) */
   function renderAdminRewardDl() {
     var cb = el('fAllowRewardDownload');
     if (!cb) return;
@@ -3145,6 +3172,79 @@
     state.perkDetailId = '';
   }
 
+  /* ════════════════════════════════════════════════════════════
+     v5.7 · 럭키드로우 수집 도감 상세 모달 — 이미 뽑은(해금) 굿즈를 클릭하면 크게 보기
+     · 큰 이미지 + 등급 배지(+등급 이름) + 이름 + 보유 수량(×N)
+     · ⬇ 결과 카드 PNG 저장 — meta.allowRewardDownload 와 상관없이 항상 사용 가능
+     · ⬇ 원본 이미지 저장 — 허용(true)일 때만 노출 · 직접 호출(downloadLuckyImage)도 가드
+     · 미보유(자물쇠) 항목은 열리지 않고 안내 토스트만
+     ════════════════════════════════════════════════════════════ */
+  function findLuckyItem(itemId) {
+    var list = luckyItems();
+    for (var i = 0; i < list.length; i++) if (list[i].id === itemId) return list[i];
+    return null;
+  }
+  function luckyOwnedCount(itemId) {
+    return ((state.visitor && state.visitor.dex) || {})[itemId] || 0;
+  }
+  function renderLuckyDetail(itemId) {
+    var it = findLuckyItem(itemId);
+    if (!it) return;
+    var count = luckyOwnedCount(it.id);
+    if (count <= 0) return;
+    state.luckyDetailId = it.id;
+    var grade = it.grade || 'N';
+    var imgBox = el('luckyDetailImg');
+    if (imgBox) imgBox.innerHTML = isImgRef(it.img) ? '<img src="' + esc(assetUrl(it.img)) + '" alt="' + esc(it.name || '') + '" draggable="false">' : '<span class="slot-empty slot-fill" aria-hidden="true">＋</span>';
+    var rk = el('luckyDetailRank');
+    if (rk) { rk.textContent = grade; rk.className = 'lucky-detail-rank rarity-' + String(grade).toLowerCase(); }
+    var tr = el('luckyDetailTier'); if (tr) tr.textContent = LUCKY_GRADE_LABELS[grade] || '럭키드로우 경품';
+    var ct = el('luckyDetailCount'); if (ct) ct.textContent = '×' + count + ' 보유';
+    var nm = el('luckyDetailName'); if (nm) nm.textContent = it.name || '';
+    var actions = el('luckyDetailActions');
+    if (actions) actions.textContent = '';
+    /* 결과 카드 PNG — 토글과 무관하게 항상 */
+    var cb = document.createElement('button');
+    cb.type = 'button';
+    cb.className = 'btn btn-secondary small lucky-detail-card';
+    cb.id = 'luckyDetailCardBtn';
+    cb.textContent = '⬇ 결과 카드 PNG 저장';
+    cb.setAttribute('aria-label', '럭키드로우 결과 카드 저장');
+    cb.addEventListener('click', function () { saveLuckyResultPng(it.id); });
+    if (actions) actions.appendChild(cb);
+    /* 원본 이미지 — 허용(true)일 때만 */
+    var allowed = rewardDownloadAllowed();
+    var note = el('luckyDetailLockNote');
+    if (note) note.classList.toggle('hidden', allowed);
+    if (allowed && actions) {
+      var ob = document.createElement('button');
+      ob.type = 'button';
+      ob.className = 'btn btn-primary small lucky-detail-orig';
+      ob.id = 'luckyDetailOrigBtn';
+      ob.textContent = '⬇ 원본 이미지 저장';
+      ob.setAttribute('aria-label', '럭키드로우 원본 이미지 저장');
+      ob.disabled = !isImgRef(it.img);
+      ob.addEventListener('click', function () { downloadLuckyImage(it.id); });
+      actions.appendChild(ob);
+    }
+  }
+  function openLuckyDetail(itemId) {
+    var it = findLuckyItem(itemId);
+    if (!it) return;
+    if (luckyOwnedCount(it.id) <= 0) { toast('아직 뽑지 못한 굿즈예요! 봉투를 뜯어 모아 보세요 ♡'); return; }
+    var m = el('luckyDetailModal');
+    if (!m) return;
+    renderLuckyDetail(it.id);
+    openModal(m);
+    if (window.SaengkaProtect && window.SaengkaProtect.scan) window.SaengkaProtect.scan(m);
+  }
+  function closeLuckyDetail() {
+    var m = el('luckyDetailModal');
+    if (!m) return;
+    closeModal(m);
+    state.luckyDetailId = '';
+  }
+
   /* ─────────────────────────────────────────────
      10. 럭키드로우
      ───────────────────────────────────────────── */
@@ -3176,13 +3276,24 @@
     var collected = 0;
     items.forEach(function (it) {
       var count = dex[it.id] || 0;
-      if (count > 0) collected += 1;
+      var got = count > 0;
+      if (got) collected += 1;
       var d = document.createElement('div');
-      d.className = 'dex-item' + (count > 0 ? ' got' : ' locked');
+      d.className = 'dex-item' + (got ? ' got' : ' locked');
+      d.dataset.itemId = String(it.id || '');
+      d.setAttribute('role', 'button');
+      d.setAttribute('tabindex', '0');
+      d.setAttribute('aria-label', it.name + ' 크게 보기');
+      if (!got) d.setAttribute('aria-disabled', 'true');
       d.innerHTML = '<span class="dex-rank">' + esc(it.grade) + '</span>' +
         (count > 1 ? '<span class="dex-count">×' + count + '</span>' : '') +
         '<div class="dex-thumb">' + slotImgHtml(it.img, it.name) + '</div>' +
         '<p class="dex-name">' + esc(it.name) + '</p>';
+      /* v5.7 · 이미 뽑은(해금) 굿즈만 상세 모달로 열림 · 미보유(자물쇠)는 가벼운 안내 토스트만 */
+      d.addEventListener('click', function () { openLuckyDetail(it.id); });
+      d.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLuckyDetail(it.id); }
+      });
       grid.appendChild(d);
     });
     el('dexChip').textContent = collected + ' / ' + items.length + ' 수집 완료';
@@ -3202,17 +3313,15 @@
       '<div class="result-img-wrap">' + slotImgHtml(item.img, item.name) + '</div>' +
       '<p class="result-name">' + esc(item.name) + '</p>' +
       '<p class="result-tier">' + esc(LUCKY_GRADE_LABELS[grade] || '럭키드로우 경품') + '</p>';
-    /* v5.6 · 주인장이 이미지 다운로드를 허용(true)했을 때만 뽑은 결과 카드에 저장 버튼 노출 */
-    if (rewardDownloadAllowed()) {
-      var sb = document.createElement('button');
-      sb.type = 'button';
-      sb.className = 'btn btn-secondary small lucky-save-btn';
-      sb.id = 'luckySaveBtn';
-      sb.textContent = '⬇ 결과 카드 PNG 저장';
-      sb.setAttribute('aria-label', '럭키드로우 결과 카드 저장');
-      sb.addEventListener('click', function (e) { e.stopPropagation(); saveLuckyResultPng(item.id); });
-      rc.appendChild(sb);
-    }
+    /* v5.7 · 결과 카드(프레임 합성 720×960) 저장 버튼은 주인장 설정(allowRewardDownload)과 상관없이 항상 노출 */
+    var sb = document.createElement('button');
+    sb.type = 'button';
+    sb.className = 'btn btn-secondary small lucky-save-btn';
+    sb.id = 'luckySaveBtn';
+    sb.textContent = '⬇ 결과 카드 PNG 저장';
+    sb.setAttribute('aria-label', '럭키드로우 결과 카드 저장');
+    sb.addEventListener('click', function (e) { e.stopPropagation(); saveLuckyResultPng(item.id); });
+    rc.appendChild(sb);
   }
 
   function drawLucky() {
@@ -10403,7 +10512,9 @@
         return;
       }
       if (e.key === 'Escape') {
-        if (el('youtubeModal') && !el('youtubeModal').classList.contains('hidden')) closeYoutubeModal();
+        if (el('luckyDetailModal') && !el('luckyDetailModal').classList.contains('hidden')) closeLuckyDetail();
+        else if (el('perkDetailModal') && !el('perkDetailModal').classList.contains('hidden')) closePerkDetail();
+        else if (el('youtubeModal') && !el('youtubeModal').classList.contains('hidden')) closeYoutubeModal();
         else if (ZONE_MODAL_IDS.some(function (id) { return !el(id).classList.contains('hidden'); })) closeZoneModal();
         else if (!el('ticketModal').classList.contains('hidden')) closeTicketModal();
         else if (!el('adminModal').classList.contains('hidden')) closeAdmin();
@@ -10530,6 +10641,9 @@
     if (el('fAllowRewardDownload')) el('fAllowRewardDownload').addEventListener('change', onRewardDownloadToggle);
     if (el('perkDetailCloseBtn')) el('perkDetailCloseBtn').addEventListener('click', closePerkDetail);
     if (el('perkDetailModal')) el('perkDetailModal').addEventListener('click', function (e) { if (e.target === el('perkDetailModal')) closePerkDetail(); });
+    /* v5.7 · 럭키드로우 수집 도감 상세 모달 */
+    if (el('luckyDetailCloseBtn')) el('luckyDetailCloseBtn').addEventListener('click', closeLuckyDetail);
+    if (el('luckyDetailModal')) el('luckyDetailModal').addEventListener('click', function (e) { if (e.target === el('luckyDetailModal')) closeLuckyDetail(); });
 
     el('galleryUpload').addEventListener('change', onGalleryUpload);
     el('exportBtn').addEventListener('click', exportBackup);
@@ -10855,6 +10969,10 @@
         saveLuckyResultPng: saveLuckyResultPng,
         downloadPerkImage: downloadPerkImage,
         openPerkDetail: openPerkDetail,
+        /* v5.7 · 럭키드로우 원본 저장 가드 + 수집 도감 상세 모달 */
+        downloadLuckyImage: downloadLuckyImage,
+        openLuckyDetail: openLuckyDetail,
+        closeLuckyDetail: closeLuckyDetail,
         refreshRewardDownloadUi: refreshRewardDownloadUi,
         onRewardDownloadToggle: onRewardDownloadToggle
       };

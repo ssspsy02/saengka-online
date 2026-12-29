@@ -1,10 +1,10 @@
-# 🎂 온라인 최애 생일카페 — `saengka-online` v5.6 (뒤로 지나가기 Y-sort · 럭드 머신 이동/축소 · 케이크 옆 풍선 · 2인석 k · 단체샷 친구 개별 편집 · 예절샷 합성 사진 최대 4장 멀티 레이어 · 럭키드로우·특전 이미지 저장 허용 토글)
+# 🎂 온라인 최애 생일카페 — `saengka-online` v5.7 (이미지 다운로드 설정을 💾 데이터 탭 맨 위로 이동 · 럭키드로우 · 특전 · 전프레 저장 허용 토글)
 
 소중한 날·기념일을 함께 축하하는 **온라인 최애 생일카페** 웹사이트입니다.
 순수 HTML / CSS / JS + Canvas 도트 렌더링 + 로컬 에셋 + IndexedDB + 오프라인 PWA + 무료 Firebase 실시간 온라인.
 외부 라이브러리·유료 API·AI 생성 이미지 0개(무료 0원)로 동작합니다.
 
-- **라이브**: https://ssspsy02.github.io/saengka-online/ (v5.6 · `sw.js` `CACHE_VERSION = 'saengka-v22'`)
+- **라이브**: https://ssspsy02.github.io/saengka-online/ (v5.7 · `sw.js` `CACHE_VERSION = 'saengka-v23'`)
 - **저장소**: https://github.com/ssspsy02/saengka-online (GitHub Pages `main` / `/ (root)` · `.nojekyll`)
 - 모든 경로가 `./` 상대 경로라 루트 배포든 서브경로(`/saengka-online/`) 배포든 그대로 동작합니다.
 
@@ -12,6 +12,21 @@
 > 이미지가 들어가야 할 모든 자리(액자·등신대·NPC·굿즈·전프레·컵홀더·토퍼·티켓·입간판 사진·포토존 배경 등)는
 > **깔끔한 점선 빈 슬롯(＋ 안내)** 으로 비어 있고, 주인장 관리(⚙)에서 사진을 올리면 그 즉시 반영됩니다.
 > AI 로 만든 기본 이미지·더미 이미지는 넣지 않았습니다.
+
+---
+
+## ✨ v5.7 업데이트 — 이미지 다운로드 설정을 💾 데이터 탭 맨 위로 · 저장 허용은 「원본 이미지」만 · 럭키드로우 수집 도감 상세 보기
+
+1. **`이미지 다운로드 설정` 카드 이동** — 관리(⚙) → 🎁 굿즈·전프레 탭 맨 아래 → **💾 데이터 탭 맨 위(첫 번째 카드)** 로 이동. 토글(`#fAllowRewardDownload` · `meta.allowRewardDownload`) 기본값은 여전히 끔.
+2. **토글 동작 분리 — 「럭키드로우 결과 카드」는 항상 저장, 토글은 「원본 이미지」만 제어** — 토글 제목 `럭키드로우 · 특전 · 전프레 원본 이미지 저장 허용` / 설명 `켜면 특전·전프레·럭키드로우 원본 이미지를 저장할 수 있어요. 럭키드로우 결과 카드는 설정과 상관없이 항상 저장돼요. (기본: 끔 · 온라인 방 즉시 반영)`.
+   - **항상 저장 가능**: 럭키드로우 결과 카드(프레임 합성 720×960 PNG, `saveLuckyResultPng` · `⬇ 결과 카드 PNG 저장`) — 토글이 꺼져 있어도 버튼이 보이고 저장됩니다.
+   - **토글이 꺼졌을 때(기본)**: 특전 상세 · 전프레 타래 · 보관함의 `⬇ 이미지 저장`, 럭키드로우 수집 도감 상세의 `⬇ 원본 이미지 저장` 버튼이 숨겨지고 `downloadPerkImage` · `downloadLuckyImage` 직접 호출도 차단(안내 토스트 · `false`).
+   - **토글이 켜졌을 때**: 특전·전프레·럭키드로우 원본 이미지를 PNG로 저장할 수 있습니다(최대 1400px).
+3. **럭키드로우 수집 도감 상세 모달 (`#luckyDetailModal`)** — 럭키드로우 아래 수집 도감에서 **이미 뽑은(해금) 굿즈를 클릭하면** 큰 이미지 · 등급 배지(`SSR/SR/R/N` + 등급 이름) · 이름 · 보유 수량(`×N 보유`)을 보여 주는 모달이 열립니다. `⬇ 결과 카드 PNG 저장`은 토글과 무관하게 항상 사용 가능하고, `⬇ 원본 이미지 저장`은 허용(true)일 때만 노출됩니다. 미보유(자물쇠) 항목은 열리지 않고 안내 토스트만 나옵니다. (`openLuckyDetail` · `renderLuckyDetail` · `closeLuckyDetail`, ESC로 닫기)
+4. **i18n 4개 언어 대칭** — `ko`/`en`/`ja`/`zh` 새 제목·설명·모달·버튼·토스트 문구 + `×N 보유` 템플릿 + footer `ONLINE SAENGKA · v5.7`.
+
+- **버전·캐시** — `index.html` 자산 쿼리 6종 `?v=5.7` · footer `ONLINE SAENGKA · v5.7` · `sw.js` `CACHE_VERSION = 'saengka-v23'` (`CORE_ASSETS` 6종 `?v=5.7`, network-first 유지) · `i18n.js` footer `v5.7` · `styles.css`(럭키드로우 상세 모달 스타일만 추가) · `firebase-config.js` · `firestore.rules` · `db.js` · `online.js` 변경 없음.
+- **불변 유지** — v5.6 기능(`SaengkaProtect` · `firebase-config.js` · `firestore.rules` · `online.js` · `db.js`), 출처 표기, 무료 0원.
 
 ---
 
@@ -183,7 +198,7 @@ python3 -m http.server 8080
 - **주인장 관리(⚙)**: 카페 정보·캐릭터·굿즈·전프레·럭드·토퍼·포토존 배경·전시·티켓 디자인·유튜브·방명록·백업/복원/초기화.
 - **테마 6종**(딸기 밀크 · 민트 소다 · 스카이 블루 · 라벤더 밀크 · 레트로 喫茶 · 화이트 갤러리) — 외관·내부·파츠·간판 색이 함께 변화.
 - **4개 언어**(한국어 · English · 日本語 · 中文) — `i18n.js`, 브라우저 언어 자동 감지, 첫 화면/내부 🌐 버튼.
-- **오프라인 PWA** — `sw.js` (`saengka-v22`) · HTML/JS/CSS/JSON 은 network-first, 이미지·폰트는 cache-first.
+- **오프라인 PWA** — `sw.js` (`saengka-v23`) · HTML/JS/CSS/JSON 은 network-first, 이미지·폰트는 cache-first.
 - **데이터 저장** — 이 기기 IndexedDB (`saengka-online`) · JSON 백업/복원.
 
 ---
@@ -200,7 +215,7 @@ saengka-online/
 ├── firestore.rules      Firestore 보안 규칙 전용본 (saengka/{cafeCode} + assets/{assetKey})
 ├── i18n.js              ko / en / ja / zh 번역 사전 + DOM 자동 번역
 ├── db.js                IndexedDB 저장소 (storageAdapter) + 구버전 저장 데이터 자동 정리(migrateLegacyData)
-├── sw.js                오프라인 PWA 서비스워커 (CACHE_VERSION = 'saengka-v22')
+├── sw.js                오프라인 PWA 서비스워커 (CACHE_VERSION = 'saengka-v23')
 ├── manifest.json        PWA 매니페스트
 ├── assets/
 │   ├── storefront_user.png     손그림 카페 외관
@@ -227,6 +242,7 @@ saengka-online/
 
 ## 📜 버전 메모
 
+- **v5.7** — `이미지 다운로드 설정` 카드를 관리 🎁 굿즈·전프레 탭 → 💾 데이터 탭 맨 위로 이동 · 토글 제목·설명 `럭키드로우 · 특전 · 전프레 원본 이미지 저장 허용` · 럭키드로우 결과 카드 PNG는 설정과 무관하게 항상 저장 · 토글은 특전·전프레·럭키드로우 원본 이미지 저장만 제어(`downloadPerkImage` · `downloadLuckyImage` 가드) · 수집 도감에서 해금된 굿즈 클릭 → 상세 모달(큰 이미지 · 등급 배지 · 이름 · `×N 보유`) · i18n 4개 언어 대칭 · `?v=5.7` · `CACHE_VERSION = 'saengka-v23'`.
 - **v5.6** — 뒤로 지나가기 Y-sort(발밑 footY) · 럭드 머신 +40px·0.88배 · 케이크 옆 풍선 · 2인석 k(9세트 26석) · 단체샷 체크 친구 개별 드래그/크기 · 예절샷 합성 사진 최대 4장 멀티 레이어 · 럭키드로우·특전 이미지 저장 허용 토글(`allowRewardDownload`) · 특전 상세 모달 · `?v=5.6` · `CACHE_VERSION = 'saengka-v22'`.
 - **v5.5** — 실기기 피드백 18종 일괄 개선(좌석 방향·타인 보간/음료/말풍선·NPC 말 걸기·전시 사진 온라인 동기화·룩드 확률·포토존 배경 4장·뷰포트 컬링·방명록 무깜빡임) · `?v=5.5` · `CACHE_VERSION = 'saengka-v21'`.
 - **v5.4** — 개인 테마 유지 버그 수정(각자 고른 테마 유지 · 처음엔 주최자 테마 따라감 · `saengka_theme_override_v1`) · `?v=5.4` · `CACHE_VERSION = 'saengka-v20'`.
