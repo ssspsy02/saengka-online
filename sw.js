@@ -1,5 +1,6 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 온라인 최애 생일카페 — sw.js (오프라인 PWA) v5.7 / cache saengka-v23
+   🎂 온라인 최애 생일카페 — sw.js (오프라인 PWA) v5.8 / cache saengka-v24
+   · v5.8: 럭키드로우 총 뽑기 횟수 100회 상한 해제(drawCount · dex 합계·draws 최댓값으로 복구) · SSR 확률 0.8%(SR 6.5 · R 23 · N 69.7 · 합계 100) · 주문 모달 전프레 카드 깜빡임 수정(렌더 시그니처 — 동일 내용 DOM 무변경 · 실제 주문만 popIn · 갱신은 no-anim) · ?v=5.8 · cache saengka-v24
    · v5.7: 이미지 다운로드 설정 카드를 관리 🎁 굿즈·전프레 탭 → 💾 데이터 탭 맨 위로 이동 · 토글 제목·설명에 전프레 포함(럭키드로우 · 특전 · 전프레) · ?v=5.7 · cache saengka-v23
    · v5.5: 실기기 피드백 18종 일괄 개선(좌석 방향·타인 보간/음료/말풍선·NPC 말 걸기·전시 사진 온라인 동기화·룩드 확률·포토존 배경 4장·뷰포트 컬링·방명록 무깜빡임 등) · ?v=5.5 · cache saengka-v21
    · 모든 경로는 상대 경로('./') — GitHub Pages 서브경로(/saengka-online/)에서도 안전
@@ -10,23 +11,23 @@
    · v5.0: 공개 클린 템플릿 — 개인 이미지 28장 제거 · online.js/firebase-config.js 추가
      HTML·JS·CSS·JSON 요청은 network-first(오프라인/실패 시에만 캐시 폴백) · 이미지·폰트만 cache-first
      → index.html 은 새 버전인데 app.js/styles.css/i18n.js/db.js 는 옛 캐시가 섞여 실행되는 '버전 엇갈림' 차단
-     → index.html 이 ./styles.css?v=5.7 · ./i18n.js?v=5.7 · ./db.js?v=5.7 · ./firebase-config.js?v=5.7 · ./online.js?v=5.7 · ./app.js?v=5.7 로 요청
-     → CORE_ASSETS 도 같은 ?v=5.7 URL 로 precache, 오프라인 매치는 ignoreSearch 로 안전 폴백
+     → index.html 이 ./styles.css?v=5.8 · ./i18n.js?v=5.8 · ./db.js?v=5.8 · ./firebase-config.js?v=5.8 · ./online.js?v=5.8 · ./app.js?v=5.8 로 요청
+     → CORE_ASSETS 도 같은 ?v=5.8 URL 로 precache, 오프라인 매치는 ignoreSearch 로 안전 폴백
    · v5.6: 뒤로 지나가기 Y-sort(럭드 머신·풍선·화분·케이크·방명록·포토존·카운터) · 럭드 머신 +40px·0.88배 축소 · 케이크 옆 풍선 · GUEST BOARD 아래 2인석 k · 단체샷 체크 친구 개별 드래그/크기 · 예절샷 합성 사진 최대 4장 멀티 레이어 · 럭키드로우·특전 이미지 저장 허용 토글(allowRewardDownload) · ?v=5.6 · cache saengka-v22
    ════════════════════════════════════════════════════════════ */
-var CACHE_VERSION = 'saengka-v23';
+var CACHE_VERSION = 'saengka-v24';
 var CACHE_NAME = 'saengka-online-' + CACHE_VERSION;
 
 var CORE_ASSETS = [
   './',
   './index.html',
-  /* v5.7 · index.html 의 실제 요청 URL 과 같은 버전 쿼리 */
-  './styles.css?v=5.7',
-  './i18n.js?v=5.7',
-  './db.js?v=5.7',
-  './firebase-config.js?v=5.7',
-  './online.js?v=5.7',
-  './app.js?v=5.7',
+  /* v5.8 · index.html 의 실제 요청 URL 과 같은 버전 쿼리 */
+  './styles.css?v=5.8',
+  './i18n.js?v=5.8',
+  './db.js?v=5.8',
+  './firebase-config.js?v=5.8',
+  './online.js?v=5.8',
+  './app.js?v=5.8',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

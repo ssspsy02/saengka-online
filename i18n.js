@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════
-   🎂 온라인 최애 생일카페 — i18n.js (v5.7 · 한국어 / English / 日本語 / 中文)
+   🎂 온라인 최애 생일카페 — i18n.js (v5.8 · 한국어 / English / 日本語 / 中文)
    · UI 문구만 번역한다. 주최자·방문자가 직접 입력한 데이터(카페 이름·부제·입간판 문구·캐릭터 이름·NPC 대사·방명록 메모·굿즈/전프레 이름)는 번역하지 않고 원문 그대로 보존.
    · 첫 접속 시 navigator.language 자동 감지(지원 언어 외엔 한국어), 선택은 localStorage('saengka_lang')에 저장.
    · DOM 텍스트 노드 + 속성(placeholder · aria-label · title · alt)을 사전으로 번역하고 MutationObserver로 동적 재렌더(토스트·모달·라벨)도 즉시 번역.
@@ -642,7 +642,7 @@
 "유튜브 링크를 확인해 주세요. watch?v= · youtu.be/ · shorts/ · playlist?list= 형태만 받을 수 있어요.": "Please check the YouTube link. Only watch?v= · youtu.be/ · shorts/ · playlist?list= links are accepted.",
 "미니 플레이어로 틀었어요! 카페를 걸어 다니며 들을 수 있어요 ♡": "Now playing in the mini player! Enjoy it while walking around the cafe ♡",
 "유튜브 스크린을 껐어요.": "Turned off the YouTube screen.",
-"ONLINE SAENGKA · v5.7": "ONLINE SAENGKA · v5.7",
+"ONLINE SAENGKA · v5.8": "ONLINE SAENGKA · v5.8",
 "소중한 날을 함께 축하하러 와 줘서 고마워요! 따뜻한 한 잔과 마음을 가득 담아 드릴게요 ♡": "Thank you for coming to celebrate the special day together! A warm cup and lots of love for you ♡",
 "주최 · 최애 생일카페 준비위원회": "Hosted by · Birthday Cafe Committee",
 "캐릭터 1 & 캐릭터 2 등신대": "Character 1 & Character 2 standees",
@@ -1344,7 +1344,7 @@
 "유튜브 링크를 확인해 주세요. watch?v= · youtu.be/ · shorts/ · playlist?list= 형태만 받을 수 있어요.": "YouTubeリンクを確認してください。watch?v= · youtu.be/ · shorts/ · playlist?list= の形式のみ受け付けます。",
 "미니 플레이어로 틀었어요! 카페를 걸어 다니며 들을 수 있어요 ♡": "ミニプレイヤーで再生しました！カフェを歩きながら聴けます ♡",
 "유튜브 스크린을 껐어요.": "YouTubeスクリーンを消しました。",
-"ONLINE SAENGKA · v5.7": "ONLINE SAENGKA · v5.7",
+"ONLINE SAENGKA · v5.8": "ONLINE SAENGKA · v5.8",
 "소중한 날을 함께 축하하러 와 줘서 고마워요! 따뜻한 한 잔과 마음을 가득 담아 드릴게요 ♡": "大切な日を一緒にお祝いに来てくれてありがとう！温かい一杯とたっぷりの気持ちを込めておもてなします ♡",
 "주최 · 최애 생일카페 준비위원회": "主催 · 推しバースデーカフェ準備委員会",
 "캐릭터 1 & 캐릭터 2 등신대": "キャラクター1＆キャラクター2 等身大パネル",
@@ -2046,7 +2046,7 @@
 "유튜브 링크를 확인해 주세요. watch?v= · youtu.be/ · shorts/ · playlist?list= 형태만 받을 수 있어요.": "请检查 YouTube 链接。只接受 watch?v= · youtu.be/ · shorts/ · playlist?list= 形式。",
 "미니 플레이어로 틀었어요! 카페를 걸어 다니며 들을 수 있어요 ♡": "已用迷你播放器播放！可以一边逛咖啡店一边听 ♡",
 "유튜브 스크린을 껐어요.": "已关闭 YouTube 屏幕。",
-"ONLINE SAENGKA · v5.7": "ONLINE SAENGKA · v5.7",
+"ONLINE SAENGKA · v5.8": "ONLINE SAENGKA · v5.8",
 "소중한 날을 함께 축하하러 와 줘서 고마워요! 따뜻한 한 잔과 마음을 가득 담아 드릴게요 ♡": "感谢你来一起庆祝这珍贵的日子！为你准备了一杯温暖与满满的心意 ♡",
 "주최 · 최애 생일카페 준비위원회": "主办 · 本命生日咖啡店筹备委员会",
 "캐릭터 1 & 캐릭터 2 등신대": "角色1 & 角色2 等身立牌",

@@ -505,6 +505,8 @@
     if (ctx.luckyReset) {
       if (v.dex && typeof v.dex === 'object' && Object.keys(v.dex).length) { v.dex = {}; ctx.changed = true; }
       if (Array.isArray(v.draws) && v.draws.length) { v.draws = []; ctx.changed = true; }
+      /* v5.8 · 총 뽑기 횟수(drawCount)도 함께 초기화 */
+      if (v.drawCount !== 0) { v.drawCount = 0; ctx.changed = true; }
     }
     return v;
   }

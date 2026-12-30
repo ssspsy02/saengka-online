@@ -147,8 +147,8 @@
   ];
 
   var LUCKY_GRADES = ['SSR', 'SR', 'R', 'N'];
-  /* v5.5 · 가챠게임답게 확률 하향 — SSR 0.5% · SR 6.5% · R 23% · N 70% (합계 100.0%) */
-  var LUCKY_GRADE_PROB = { SSR: 0.5, SR: 6.5, R: 23, N: 70 };
+  /* v5.8 · SSR 0.8% 상향 — SSR 0.8% · SR 6.5% · R 23% · N 69.7% (합계 100.0%) */
+  var LUCKY_GRADE_PROB = { SSR: 0.8, SR: 6.5, R: 23, N: 69.7 };
   var LUCKY_GRADE_LABELS = { SSR: '스페셜 등급', SR: '레어 등급', R: '레귤러 등급', N: '노멀 등급' };
   var LUCKY_ITEMS = [
     { id: 'p1', name: '럭드 굿즈 1', grade: 'SSR', img: '' },
@@ -907,7 +907,12 @@
   }
 
   function defaultVisitor() {
-    return { nickname: '', ticketNo: null, ticketIssuedAt: null, tickets: [], orders: [], dex: {}, draws: [], avatar: defaultAvatar(), cakeToppers: [], consumption: { orderId: null, drink: 100, cookie: 100 } };
+    return { nickname: '', ticketNo: null, ticketIssuedAt: null, tickets: [], orders: [], dex: {}, draws: [], drawCount: 0, avatar: defaultAvatar(), cakeToppers: [], consumption: { orderId: null, drink: 100, cookie: 100 } };
+  }
+  /* v5.8 · 럭키드로우 총 뽑기 횟수(100회 상한 없음) — 안전한 비음수 정수만 인정 */
+  function normalizeDrawCount(n) {
+    n = Math.floor(Number(n));
+    return isFinite(n) && n > 0 ? n : 0;
   }
   function normalizeVisitor(v) {
     var d = defaultVisitor();
@@ -920,6 +925,7 @@
       orders: Array.isArray(v.orders) ? v.orders : [],
       dex: v.dex && typeof v.dex === 'object' ? v.dex : {},
       draws: Array.isArray(v.draws) ? v.draws : [],
+      drawCount: normalizeDrawCount(v.drawCount),
       avatar: normalizeAvatar(v.avatar),
       cakeToppers: normalizePlacedToppers(v.cakeToppers),
       consumption: normalizeConsumption(v.consumption)
@@ -2849,7 +2855,8 @@
     resetOrderPreview();
     renderOrderPreview(withCookie && !hasDrink ? 'cookie' : (hasDrink ? 'drink' : ''));
 
-    renderPerkTray(drink, holder);
+    /* v5.8 · 실제 주문 직후에만 팝인 애니메이션 재생 */
+    renderPerkTray(drink, holder, { anim: true });
     renderShelf();
     cafe.pendingDrinkBubble = hasDrink;
     updateCafeHeader();
@@ -2860,18 +2867,34 @@
     toast(orderName + ' 주문 완료! 전프레 ' + perksList().length + '종을 받았어요 ♡');
   }
 
-  function renderPerkTray(drink, holder) {
+  /* v5.8 · 렌더 시그니처 해시 — 내용이 그대로면 DOM 을 다시 만들지 않아 재팝인·이미지 재로드 깜빡임 0 */
+  function uiSigHash(str) {
+    var h = 5381;
+    for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36) + ':' + str.length;
+  }
+
+  function renderPerkTray(drink, holder, opts) {
     var tray = el('perkTray');
     if (!tray) return;
-    tray.textContent = '';
     var holderNow = holder || currentHolder();
     var canDl = rewardDownloadAllowed();
-    perksList().forEach(function (p, i) {
+    var list = perksList();
+    /* v5.8 · 실제 주문(placeOrder)일 때만 popIn 재생 — 온라인 meta 수신·토글 갱신 재렌더는 no-anim */
+    var anim = !!(opts && opts.anim);
+    var sig = uiSigHash(list.map(function (p, i) {
+      return [i, p.id, p.name || '', p.grade || '', canDl ? '1' : '0', p.dynamic ? ((holderNow && holderNow.img) || '') : (p.img || '')].join('\u0001');
+    }).join('\u0002'));
+    /* v5.8 · 내용(전프레 id·이름·이미지·허용 상태)이 그대로면 DOM 무변경 → 깜빡임 원천 차단 */
+    if (!anim && tray.dataset.perkTraySig === sig) return;
+    tray.dataset.perkTraySig = sig;
+    tray.textContent = '';
+    list.forEach(function (p, i) {
       var imgSrc = p.dynamic ? holderNow.img : p.img;
       var card = document.createElement('div');
-      card.className = 'perk-card';
+      card.className = 'perk-card' + (anim ? '' : ' no-anim');
       card.dataset.perkId = p.id;
-      card.style.animationDelay = (i * 110) + 'ms';
+      if (anim) card.style.animationDelay = (i * 110) + 'ms';
       card.innerHTML = '<span class="perk-tag">전프레 · ' + esc(p.grade || '기본') + '</span>' +
         '<div class="perk-thumb">' + slotImgHtml(imgSrc, p.name) + '</div>' +
         '<p class="perk-name">' + esc(p.name) + '</p>';
@@ -2887,12 +2910,20 @@
     var orders = state.visitor.orders || [];
     var grid = el('shelfGrid');
     if (!grid) return;
-    grid.textContent = '';
     var has = orders.length > 0;
     var hList = holdersList();
-    var lastHolder = has ? (hList.filter(function (h) { return h.id === orders[orders.length - 1].holder; })[0] || hList[0]) : hList[0];
+    var lastOrderRow = has ? orders[orders.length - 1] : null;
+    var lastHolder = has ? (hList.filter(function (h) { return h.id === lastOrderRow.holder; })[0] || hList[0]) : hList[0];
     var canDl = rewardDownloadAllowed();
-    perksList().forEach(function (p) {
+    var list = perksList();
+    var sig = uiSigHash([orders.length, lastOrderRow ? lastOrderRow.id : '', canDl ? '1' : '0'].concat(list.map(function (p, i) {
+      return [i, p.id, p.name || '', p.grade || '', p.dynamic ? ((lastHolder && lastHolder.img) || '') : (p.img || '')].join('\u0001');
+    })).join('\u0002'));
+    /* v5.8 · 내용이 그대로면 재렌더 스킵(이미지 깜빡임 방지) — 언어 전환은 i18n 이 텍스트 노드를 제자리에서 번역 */
+    if (grid.dataset.shelfSig === sig) return;
+    grid.dataset.shelfSig = sig;
+    grid.textContent = '';
+    list.forEach(function (p) {
       var item = document.createElement('div');
       item.className = 'shelf-item' + (has ? '' : ' locked');
       item.dataset.perkId = p.id;
@@ -3094,18 +3125,29 @@
   /* 허용 여부가 바뀌면(주인장 토글 · 온라인 meta 수신) 이미 열려 있는 방문자 화면을 즉시 갱신 */
   function refreshRewardDownloadUi() {
     var tray = el('perkTray');
-    if (tray && tray.childElementCount > 0) renderPerkTray(null, currentHolder());
+    /* v5.8 · 온라인 meta 수신 · 토글 갱신 시에는 깜빡임 없는 갱신(동일 내용이면 DOM 무변경, 바뀌면 no-anim 재렌더) */
+    if (tray && tray.childElementCount > 0) renderPerkTray(null, currentHolder(), { silent: true });
     renderShelf();
-    var rc = el('resultCard');
-    if (rc && !rc.classList.contains('hidden') && rc.dataset.itemId) {
-      var it = luckyItems().filter(function (x) { return x.id === rc.dataset.itemId; })[0];
-      if (it) showLuckyResult(it);
-    }
+    /* v5.8 · 결과 카드의 저장 버튼은 토글과 무관하게 항상 노출 → 재렌더하지 않음(온라인 meta 수신마다 cardPop 이 다시 돌아 깜빡이던 문제 방지) */
     var dlg = el('perkDetailModal');
-    if (dlg && !dlg.classList.contains('hidden') && state.perkDetailId) renderPerkDetail(state.perkDetailId);
-    /* v5.7 · 수집 도감 상세 모달이 열려 있으면 거기의 원본 저장 버튼도 즉시 갱신 */
+    if (dlg && !dlg.classList.contains('hidden') && state.perkDetailId) {
+      var pp = findPerk(state.perkDetailId);
+      if (pp) {
+        var pAllowed = rewardDownloadAllowed();
+        var pKey = uiSigHash([pp.id, pp.name || '', pp.grade || '', pp.tag || '', pAllowed ? '1' : '0', perkImageSrc(pp) || ''].join('\u0001'));
+        if (state.perkDetailKey !== pKey) renderPerkDetail(state.perkDetailId);
+      }
+    }
+    /* v5.7 · 수집 도감 상세 모달이 열려 있으면 거기의 원본 저장 버튼도 즉시 갱신 (v5.8 · 내용이 같으면 재렌더 스킵) */
     var ldlg = el('luckyDetailModal');
-    if (ldlg && !ldlg.classList.contains('hidden') && state.luckyDetailId) renderLuckyDetail(state.luckyDetailId);
+    if (ldlg && !ldlg.classList.contains('hidden') && state.luckyDetailId) {
+      var lit = findLuckyItem(state.luckyDetailId);
+      if (lit) {
+        var lAllowed = rewardDownloadAllowed();
+        var lKey = uiSigHash([lit.id, lit.name || '', lit.grade || 'N', lAllowed ? '1' : '0', lit.img || '', luckyOwnedCount(lit.id)].join('\u0001'));
+        if (state.luckyDetailKey !== lKey) renderLuckyDetail(state.luckyDetailId);
+      }
+    }
   }
   /* v5.7 · 관리 → 💾 데이터 탭 맨 위: 럭키드로우 · 특전 · 전프레 이미지 저장 허용 토글 (v5.6 의 🎁 굿즈·전프레 탭에서 이동) */
   function renderAdminRewardDl() {
@@ -3155,6 +3197,7 @@
       b.addEventListener('click', function () { downloadPerkImage(p.id); });
       actions.appendChild(b);
     }
+    state.perkDetailKey = uiSigHash([p.id, p.name || '', p.grade || '', p.tag || '', allowed ? '1' : '0', imgSrc || ''].join('\u0001'));
   }
   function openPerkDetail(perkId) {
     var p = findPerk(perkId);
@@ -3227,6 +3270,7 @@
       ob.addEventListener('click', function () { downloadLuckyImage(it.id); });
       actions.appendChild(ob);
     }
+    state.luckyDetailKey = uiSigHash([it.id, it.name || '', grade, allowed ? '1' : '0', it.img || '', count].join('\u0001'));
   }
   function openLuckyDetail(itemId) {
     var it = findLuckyItem(itemId);
@@ -3267,6 +3311,22 @@
     });
   }
 
+  /* v5.8 · 도감(dex) 항목별 누적 횟수 합계 — 100회 상한 없이 쌓이는 실제 뽑기 수 */
+  function sumDexValues(dex) {
+    var sum = 0;
+    if (!dex || typeof dex !== 'object') return 0;
+    Object.keys(dex).forEach(function (k) {
+      var n = Math.floor(Number(dex[k]));
+      if (isFinite(n) && n > 0) sum += n;
+    });
+    return sum;
+  }
+  /* v5.8 · 총 뽑기 횟수 = max(drawCount, dex 합계, draws.length) — 기존 방문자(100회 이상 뽑음)도 즉시 실제 횟수로 복구 */
+  function luckyDrawTotal(v) {
+    v = v || {};
+    return Math.max(normalizeDrawCount(v.drawCount), sumDexValues(v.dex), Array.isArray(v.draws) ? v.draws.length : 0);
+  }
+
   function renderDex() {
     var dex = state.visitor.dex || {};
     var grid = el('dexGrid');
@@ -3298,8 +3358,7 @@
     });
     el('dexChip').textContent = collected + ' / ' + items.length + ' 수집 완료';
     el('dexBarFill').style.width = (items.length ? Math.round((collected / items.length) * 100) : 0) + '%';
-    var draws = state.visitor.draws || [];
-    el('drawCountChip').textContent = draws.length + '회 뽑음';
+    el('drawCountChip').textContent = luckyDrawTotal(state.visitor) + '회 뽑음';
   }
 
   function showLuckyResult(item) {
@@ -3360,9 +3419,11 @@
       var group = byGrade[grade];
       var item = group[Math.floor(Math.random() * group.length)];
 
+      var prevDrawsTotal = luckyDrawTotal(state.visitor);
       state.visitor.dex = state.visitor.dex || {};
       state.visitor.dex[item.id] = (state.visitor.dex[item.id] || 0) + 1;
       state.visitor.draws = (state.visitor.draws || []).concat([{ itemId: item.id, grade: grade, at: Date.now() }]).slice(-100);
+      state.visitor.drawCount = prevDrawsTotal + 1;
       saveVisitor().catch(function (e) { console.warn(e); });
 
       renderDex();

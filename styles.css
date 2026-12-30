@@ -812,6 +812,8 @@ p { margin: 0; }
   position: relative; box-shadow: 2px 2px 0 rgba(74, 53, 56, .3);
   animation: popIn .5s cubic-bezier(.2, 1.4, .4, 1) both;
 }
+/* v5.8 · 주문 직후 팝인 외의 갱신 재렌더(온라인 meta · 허용 토글)는 애니메이션 없이 → 깜빡임 0 */
+.perk-card.no-anim { animation: none; }
 .perk-tag { display: block; font-family: var(--font-pix9); font-size: 8.5px; font-weight: 800; color: var(--pink-deep); margin-bottom: 3px; letter-spacing: .3px; }
 .perk-thumb {
   width: 100%; aspect-ratio: 1 / 1; background: var(--bg-2); overflow: hidden; display: grid; place-items: center; margin-bottom: 4px;

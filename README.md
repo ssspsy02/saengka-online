@@ -1,10 +1,10 @@
-# 🎂 온라인 최애 생일카페 — `saengka-online` v5.7 (이미지 다운로드 설정을 💾 데이터 탭 맨 위로 이동 · 럭키드로우 · 특전 · 전프레 저장 허용 토글)
+# 🎂 온라인 최애 생일카페 — `saengka-online` v5.8 (럭키드로우 총 뽑기 횟수 100회 상한 해제 · SSR 확률 0.8% 상향 · 전프레 카드 깜빡임 수정)
 
 소중한 날·기념일을 함께 축하하는 **온라인 최애 생일카페** 웹사이트입니다.
 순수 HTML / CSS / JS + Canvas 도트 렌더링 + 로컬 에셋 + IndexedDB + 오프라인 PWA + 무료 Firebase 실시간 온라인.
 외부 라이브러리·유료 API·AI 생성 이미지 0개(무료 0원)로 동작합니다.
 
-- **라이브**: https://ssspsy02.github.io/saengka-online/ (v5.7 · `sw.js` `CACHE_VERSION = 'saengka-v23'`)
+- **라이브**: https://ssspsy02.github.io/saengka-online/ (v5.8 · `sw.js` `CACHE_VERSION = 'saengka-v24'`)
 - **저장소**: https://github.com/ssspsy02/saengka-online (GitHub Pages `main` / `/ (root)` · `.nojekyll`)
 - 모든 경로가 `./` 상대 경로라 루트 배포든 서브경로(`/saengka-online/`) 배포든 그대로 동작합니다.
 
@@ -12,6 +12,22 @@
 > 이미지가 들어가야 할 모든 자리(액자·등신대·NPC·굿즈·전프레·컵홀더·토퍼·티켓·입간판 사진·포토존 배경 등)는
 > **깔끔한 점선 빈 슬롯(＋ 안내)** 으로 비어 있고, 주인장 관리(⚙)에서 사진을 올리면 그 즉시 반영됩니다.
 > AI 로 만든 기본 이미지·더미 이미지는 넣지 않았습니다.
+
+---
+
+## ✨ v5.8 업데이트 — 럭키드로우 총 뽑기 횟수 100회 상한 해제 · SSR 확률 0.8% 상향 · 전프레 카드 깜빡임 수정
+
+1. **총 뽑기 횟수 무제한 표시** — 럭키드로우 상단 `N회 뽑음` 칩이 `draws` 배열(최근 100회만 보관하는 용량 보호 `slice(-100)` — 그대로 유지)의 길이를 보여 줘 100회에서 멈추던 문제를 고쳤습니다. 이제 방문자 데이터에 총 횟수 `drawCount`(비음수 정수 정규화)를 따로 저장하고, 뽑을 때마다 `max(drawCount, dex 합계, draws.length) + 1` 로 증가합니다. 표시값도 `max(drawCount, dex 합계, draws.length)` 로 계산해 **이미 100회 이상 뽑은 기존 방문자도 즉시 실제 누적 횟수(예: `137회 뽑음`)로 복구**됩니다. (`defaultVisitor` · `normalizeVisitor` · `sumDexValues` · `luckyDrawTotal` · `renderDex` · `drawLucky`)
+2. **SSR 확률 0.5% → 0.8%** — `LUCKY_GRADE_PROB = { SSR: 0.8, SR: 6.5, R: 23, N: 69.7 }` (합계 100%). 차감한 0.3%는 N 에서 가져왔고, 확률표(`renderProbList`)는 값을 동적으로 계산해 `0.8% · 6.5% · 23% · 69.7%` 로 표시됩니다.
+3. **럭드 데이터 초기화 시 `drawCount` 도 초기화** — `db.js` 의 `ctx.luckyReset` 분기에서 `dex` · `draws` 와 함께 `drawCount = 0` 으로 비웁니다.
+4. **i18n 확인** — `^(\d+)회 뽑음$` 템플릿(ko/en/ja/zh)은 3자리·4자리 숫자(`105회 뽑음`, `1234회 뽑음`)도 그대로 처리합니다. footer `ONLINE SAENGKA · v5.8`.
+5. **주문 모달 전프레(특전) 카드 깜빡임 수정** — `주문하기` 모달의 `#perkTray .perk-card` 6장이 `popIn` 애니메이션으로 계속 사라졌다 다시 나타나던 문제. 원인은 온라인 `meta` 수신(`applyOnlineMeta`) · 허용 토글 갱신(`refreshRewardDownloadUi`)마다 `renderPerkTray()` 가 `tray.textContent = ''` 로 DOM 을 전부 비우고 다시 만들어 `.perk-card { animation: popIn ... }` 이 매번 처음부터 재생되던 것이었습니다.
+   - `renderPerkTray(drink, holder, opts)` · `renderShelf()` 에 내용 시그니처(`uiSigHash(전프레 id · 이름 · 등급 · 이미지 src · canDl 허용 상태 · 주문 수/마지막 주문)` · `dataset.perkTraySig` / `dataset.shelfSig`) 를 추가해 **내용이 같으면 DOM 무변경(재렌더 스킵)**.
+   - **실제 주문(`placeOrder`) 직후에만** `renderPerkTray(drink, holder, { anim: true })` 로 `popIn` 이 한 번 재생되고, `refreshRewardDownloadUi()` · `applyOnlineMeta()` 로 인한 재렌더는 `.perk-card.no-anim { animation: none; }` 로 **깜빡임 0회**. `allowRewardDownload` 가 실제로 바뀌면 시그니처가 달라져 저장 버튼이 정상 갱신됩니다.
+   - 같은 경로에서 열린 특전 상세 · 럭키드로우 수집 도감 상세 모달 · 결과 카드도 내용이 같으면 재렌더하지 않도록 보호(`state.perkDetailKey` · `state.luckyDetailKey`, 결과 카드는 항상 저장 버튼이라 재렌더 제거).
+
+- **버전·캐시** — `index.html` 자산 쿼리 6종 `?v=5.8` · footer `ONLINE SAENGKA · v5.8` · `sw.js` `CACHE_VERSION = 'saengka-v24'` (`CORE_ASSETS` 6종 `?v=5.8`, network-first 유지) · `i18n.js` footer `v5.8` · `app.js` · `styles.css`(`.perk-card.no-anim`) · `db.js`(`luckyReset` 의 `drawCount` 초기화만) · `firebase-config.js` · `firestore.rules` · `online.js` 변경 없음.
+- **불변 유지** — v5.7 기능(`이미지 다운로드 설정` · 수집 도감 상세 모달), `SaengkaProtect`, `firebase-config.js`, `firestore.rules`, 출처 표기, 무료 0원.
 
 ---
 
@@ -51,7 +67,7 @@
 1. **앉기 자세** — 앉을 때 본인만 세로 0.82배로 찌그러지던 스케일을 제거(타인·NPC와 같은 1:1 비율). 좌석 방향을 테이블 마주보기로 통일(왼쪽 의자→`right` · 오른쪽→`left` · 위→`down` · 아래→`up`, 본인·타인·NPC 공통 `seatDirOf`).
 2. **온라인 타인 보간 걷기** — `peerViews` 렌더 루프에서 목표 좌표 `(tx, ty)`로 일정 속도(280px/s) 보간 이동 + 걷기 프레임·sway. 최초 입장·600px 이상 점프만 즉시 스냅. 2초 쓰기 스로틀 유지(추가 DB 쓰기 0).
 3. **타인 음료·쿠키·말풍선** — `presence` 에 `drink`(남은 양>0일 때 id) · `cookie` · `bubble`(최대 60자) · `bubbleAt` 포함, 변경 시에만·2초 스로틀 안에서 전송. 타인 렌더러가 손에 든 음료 아이콘·쿠키 아이콘과 4.5초 말풍선 표시.
-4. **룩드 확률** — `LUCKY_GRADE_PROB = { SSR: 0.5, SR: 6.5, R: 23, N: 70 }`(합계 100%). 확률표도 소수점 표시(0.5% · 6.5%).
+4. **룩드 확률** — `LUCKY_GRADE_PROB = { SSR: 0.8, SR: 6.5, R: 23, N: 69.7 }`(합계 100%, v5.8 에서 SSR 0.5→0.8 · N 70→69.7). 확률표도 소수점 표시(0.8% · 6.5% · 69.7%).
 5. **NPC 말 걸기** — 카페 맵에서 NPC를 탭/클릭하면 등록 대사 중 하나를 랜덤→순차로 말풍선 출력 + 0.7초 반응 모션. 관리 → 캐릭터의 대사 목록(줄바꿈 편집)은 `meta.npcs[].lines` 로 온라인 동기화. NPC/플레이어 통과(충돌 없음)는 그대로 유지.
 6. **게스트 관리 버튼 숨김** — 온라인 방에 초대되어 입장한 게스트(`SaengkaOnline.isConnected() && !isOwner()`)에게 `관리(⚙)` 버튼을 숨기고 `openAdmin()` 진입도 차단. 방장·로컬 모드는 기존대로 표시.
 7. **다시 주문 ↻** — 음료·쿠키를 다 먹은 뒤 `다시 주문 ↻` 를 누르면 이전 주문을 100%로 자동 복원하지 않고, 빈 선택 상태(`drink:null · cookie:false`)로 주문 모달을 엽니다.
@@ -198,7 +214,7 @@ python3 -m http.server 8080
 - **주인장 관리(⚙)**: 카페 정보·캐릭터·굿즈·전프레·럭드·토퍼·포토존 배경·전시·티켓 디자인·유튜브·방명록·백업/복원/초기화.
 - **테마 6종**(딸기 밀크 · 민트 소다 · 스카이 블루 · 라벤더 밀크 · 레트로 喫茶 · 화이트 갤러리) — 외관·내부·파츠·간판 색이 함께 변화.
 - **4개 언어**(한국어 · English · 日本語 · 中文) — `i18n.js`, 브라우저 언어 자동 감지, 첫 화면/내부 🌐 버튼.
-- **오프라인 PWA** — `sw.js` (`saengka-v23`) · HTML/JS/CSS/JSON 은 network-first, 이미지·폰트는 cache-first.
+- **오프라인 PWA** — `sw.js` (`saengka-v24`) · HTML/JS/CSS/JSON 은 network-first, 이미지·폰트는 cache-first.
 - **데이터 저장** — 이 기기 IndexedDB (`saengka-online`) · JSON 백업/복원.
 
 ---
@@ -215,7 +231,7 @@ saengka-online/
 ├── firestore.rules      Firestore 보안 규칙 전용본 (saengka/{cafeCode} + assets/{assetKey})
 ├── i18n.js              ko / en / ja / zh 번역 사전 + DOM 자동 번역
 ├── db.js                IndexedDB 저장소 (storageAdapter) + 구버전 저장 데이터 자동 정리(migrateLegacyData)
-├── sw.js                오프라인 PWA 서비스워커 (CACHE_VERSION = 'saengka-v23')
+├── sw.js                오프라인 PWA 서비스워커 (CACHE_VERSION = 'saengka-v24')
 ├── manifest.json        PWA 매니페스트
 ├── assets/
 │   ├── storefront_user.png     손그림 카페 외관
@@ -242,6 +258,7 @@ saengka-online/
 
 ## 📜 버전 메모
 
+- **v5.8** — 럭키드로우 총 뽑기 횟수 100회 상한 해제(`drawCount` · `dex` 합계 · `draws` 최댓값으로 복구 · `draws` `slice(-100)` 용량 보호 유지) · SSR 확률 0.8%(SR 6.5 · R 23 · N 69.7 · 합계 100) · `luckyReset` 시 `drawCount` 초기화 · 주문 모달 전프레 카드 깜빡임 수정(렌더 시그니처 `uiSigHash` — 동일 내용 DOM 무변경 · 실제 주문만 `popIn` · 갱신 재렌더는 `.no-anim`) · `?v=5.8` · `CACHE_VERSION = 'saengka-v24'`.
 - **v5.7** — `이미지 다운로드 설정` 카드를 관리 🎁 굿즈·전프레 탭 → 💾 데이터 탭 맨 위로 이동 · 토글 제목·설명 `럭키드로우 · 특전 · 전프레 원본 이미지 저장 허용` · 럭키드로우 결과 카드 PNG는 설정과 무관하게 항상 저장 · 토글은 특전·전프레·럭키드로우 원본 이미지 저장만 제어(`downloadPerkImage` · `downloadLuckyImage` 가드) · 수집 도감에서 해금된 굿즈 클릭 → 상세 모달(큰 이미지 · 등급 배지 · 이름 · `×N 보유`) · i18n 4개 언어 대칭 · `?v=5.7` · `CACHE_VERSION = 'saengka-v23'`.
 - **v5.6** — 뒤로 지나가기 Y-sort(발밑 footY) · 럭드 머신 +40px·0.88배 · 케이크 옆 풍선 · 2인석 k(9세트 26석) · 단체샷 체크 친구 개별 드래그/크기 · 예절샷 합성 사진 최대 4장 멀티 레이어 · 럭키드로우·특전 이미지 저장 허용 토글(`allowRewardDownload`) · 특전 상세 모달 · `?v=5.6` · `CACHE_VERSION = 'saengka-v22'`.
 - **v5.5** — 실기기 피드백 18종 일괄 개선(좌석 방향·타인 보간/음료/말풍선·NPC 말 걸기·전시 사진 온라인 동기화·룩드 확률·포토존 배경 4장·뷰포트 컬링·방명록 무깜빡임) · `?v=5.5` · `CACHE_VERSION = 'saengka-v21'`.
