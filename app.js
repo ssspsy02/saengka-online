@@ -4334,7 +4334,8 @@
       createdAt: Date.now()
     };
     try {
-      await storage.addGuestbook(entry);
+      /* v5.9 · 온라인 방에서는 현재 방(state.guestbook)과 원격에만 반영 — 로컬 IndexedDB guestbook 을 오염시키지 않는다 */
+      if (!onlineRoomJoined()) await storage.addGuestbook(entry);
       state.guestbook.push(entry);
       /* v3.3 · 새 글은 최신순 1페이지 맨 앞에 바로 보이게 */
       state.guestPage = 1;
@@ -5198,6 +5199,8 @@
       }));
       await storage.replaceGuestbook(DEFAULT_GUESTBOOK.map(function (g) { return Object.assign({}, g); }));
       await reloadState();
+      /* v5.9 · 온라인 방에 있는 동안에는 로컬로 다시 읽은 방명록을 방에 올리지 않고 현재 방의 원격 방명록을 유지 */
+      restoreOnlineGuestbookFromRoom();
       applyTheme(state.meta.theme, false);
       buildNpcs();
       applyCharLabels();
@@ -5301,7 +5304,8 @@
 
   async function doDeleteGuest(id) {
     try {
-      await storage.deleteGuestbook(id);
+      /* v5.9 · 온라인 방에서는 원격 방명록에서만 삭제 — 로컬 IndexedDB guestbook 무손상 */
+      if (!onlineRoomJoined()) await storage.deleteGuestbook(id);
       state.guestbook = state.guestbook.filter(function (g) { return g.id !== id; });
       renderGuestbook();
       renderAdminGuest();
@@ -5350,6 +5354,8 @@
         }
       }
       await reloadState();
+      /* v5.9 · 온라인 방에 있는 동안에는 로컬로 다시 읽은 방명록을 방에 올리지 않고 현재 방의 원격 방명록을 유지 */
+      restoreOnlineGuestbookFromRoom();
       applyTheme(state.meta.theme, false);
       buildNpcs();
       applyCharLabels();
@@ -10324,14 +10330,19 @@
     sfReloadImages();
     if (!el('standeeModal').classList.contains('hidden')) shotStandeePhoto();
   }
-  function mergeGuestbookLocalRemote(local, remote) {
-    var map = {}, out = [];
-    (Array.isArray(local) ? local : []).forEach(function (g) { if (g && g.id) map[g.id] = g; });
-    (Array.isArray(remote) ? remote : []).forEach(function (g) { if (g && g.id) map[g.id] = Object.assign({}, map[g.id] || {}, g); });
-    Object.keys(map).forEach(function (id) {
-      var g = map[id];
+  /* v5.9 · 온라인 방 여부 — 로컬 IndexedDB guestbook 과 온라인 방 guestbook 를 절대 섞지 않는다 */
+  function onlineRoomJoined() {
+    try {
+      var O = window.SaengkaOnline;
+      return !!(O && O.isConnected ? O.isConnected() : (O && O.getStatus && O.getStatus().joined));
+    } catch (e) { return false; }
+  }
+  function normalizeRemoteGuestbook(list) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (g, i) {
+      if (!g || typeof g !== 'object' || !g.message) return;
       out.push({
-        id: String(g.id), nickname: String(g.nickname || '익명').slice(0, 20), message: String(g.message || '').slice(0, 200),
+        id: String(g.id || ('g-' + i)), nickname: String(g.nickname || '익명').slice(0, 20), message: String(g.message || '').slice(0, 200),
         color: ['pink', 'blue', 'cream', 'mint'].indexOf(g.color) >= 0 ? g.color : 'pink', createdAt: Number(g.createdAt) || Date.now()
       });
     });
@@ -10339,16 +10350,53 @@
     if (out.length > 200) out = out.slice(out.length - 200);
     return out;
   }
+  /* v5.9 · 방명록 방별 분리 — 온라인 방에 접속 중일 때는 그 방의 원격 방명록(remote)만 표시·사용한다.
+     로컬(다른 카페) 방명록·직전 방 방명록과 합치지 않고(로컬·원격 병합 함수 제거),
+     로컬 IndexedDB guestbook 을 덮어쓰거나 다른 방으로 다시 push 하지 않는다. */
   function applyOnlineGuestbook(remoteList) {
-    var remote = Array.isArray(remoteList) ? remoteList : [];
-    var merged = mergeGuestbookLocalRemote(state.guestbook, remote);
+    var remote = normalizeRemoteGuestbook(remoteList);
     /* v5.5 · 데이터 시그니처가 같으면 DOM·저장소를 건드리지 않는다 (깜빡임 0) */
-    if (guestbookSigOf(merged, 0) === guestbookSigOf(state.guestbook || [], 0)) return;
-    state.guestbook = merged;
-    if (storage && storage.replaceGuestbook) storage.replaceGuestbook(merged).catch(function (e) { console.warn(e); });
+    if (guestbookSigOf(remote, 0) === guestbookSigOf(state.guestbook || [], 0)) return;
+    state.guestbook = remote;
     renderGuestbook(); renderAdminGuest();
     if (state.screen === 'cafe' && state.entered) drawCafe();
-    if (merged.length !== remote.length && window.SaengkaOnline) window.SaengkaOnline.pushGuestbook(merged);
+  }
+  /* v5.9 · 방 입장/전환/퇴장 시 방명록 전환
+     · 기존 방 입장(joinRoom / ?cafe=): 로컬 방명록을 화면에서 즉시 비우고 그 방 원격 방명록만 받는다
+     · 방 만들기(createRoom, created=true): 방 생성 시점에 로컬 방명록을 그 방의 초기 방명록으로 복사해 두었으므로 그대로 둔다
+     · 퇴장(leaveRoom) · 한도/권한 오류 폴백(failHard): 로컬 IndexedDB 의 원래 guestbook 으로 복원 */
+  function onOnlineRoomChange(info) {
+    var joined = !!(info && info.joined);
+    if (joined) {
+      if (!info.created && (state.guestbook || []).length) {
+        state.guestbook = [];
+        renderGuestbook(); renderAdminGuest();
+        if (state.screen === 'cafe' && state.entered) drawCafe();
+      }
+      return;
+    }
+    restoreLocalGuestbook();
+  }
+  function restoreLocalGuestbook() {
+    if (!storage || !storage.getGuestbook) return Promise.resolve();
+    return storage.getGuestbook().then(function (list) {
+      if (onlineRoomJoined()) return;   /* 그 사이 다시 방에 들어갔으면 원격 방명록을 우선 */
+      state.guestbook = Array.isArray(list) ? list : [];
+      renderGuestbook(); renderAdminGuest();
+      if (state.screen === 'cafe' && state.entered) drawCafe();
+      return state.guestbook;
+    }).catch(function (e) { console.warn('[saengka] 로컬 방명록 복원', e); });
+  }
+  /* v5.9 · 전체 초기화·백업 불러오기처럼 로컬 저장소를 다시 읽은 뒤, 온라인 방에 있다면 로컬 방명록을 화면·원격에 노출하지 않는다 */
+  function restoreOnlineGuestbookFromRoom() {
+    try {
+      var O = window.SaengkaOnline;
+      if (!onlineRoomJoined() || !O) return false;
+      var raw = O.getRoomGuestbook ? O.getRoomGuestbook() : [];
+      state.guestbook = normalizeRemoteGuestbook(raw);
+      renderGuestbook(); renderAdminGuest();
+      return true;
+    } catch (e) { return false; }
   }
   function applyOnlineToppers(list) {
     state.visitor.cakeToppers = normalizePlacedToppers(list);
@@ -10874,6 +10922,7 @@
             applyGallery: applyOnlineGallery,
             getGuestbook: function () { return state.guestbook; },
             applyGuestbook: applyOnlineGuestbook,
+            onRoom: onOnlineRoomChange,
             getToppers: function () { return state.visitor.cakeToppers || []; },
             applyToppers: applyOnlineToppers,
             getMe: buildOnlineMe,
@@ -10994,6 +11043,10 @@
         applyOnlineMeta: applyOnlineMeta,
         applyOnlineGallery: applyOnlineGallery,
         applyOnlineGuestbook: applyOnlineGuestbook,
+        onOnlineRoomChange: onOnlineRoomChange,
+        restoreLocalGuestbook: restoreLocalGuestbook,
+        restoreOnlineGuestbookFromRoom: restoreOnlineGuestbookFromRoom,
+        normalizeRemoteGuestbook: normalizeRemoteGuestbook,
         applyOnlineToppers: applyOnlineToppers,
         /* v5.5 */
         onlineGuestLocked: onlineGuestLocked,

@@ -1,5 +1,6 @@
 /* ════════════════════════════════════════════════════════════════════════
-   🌐 온라인 생카 v5.5 — 무료 Firebase 실시간 온라인 (online.js)
+   🌐 온라인 생카 v5.9 — 무료 Firebase 실시간 온라인 (online.js)
+   · v5.9: 창 전환(탭 숨김)에도 캐릭터 유지 — visibilitychange 숨김 시 removePresence 금지 · away:true 하트비트 전송 · STALE_MS 120초 · AWAY_STALE_MS(away) 10분 · presenceSeen(로컬 목격 시각) 기준 유예 판정 · 숨김 하트비트 60초 이상 스로틀 · 방 입장/퇴장 훅(onRoom)으로 방명록 방별 분리 지원
    · v5.5: 전시 사진(state.gallery) assets 서브컬렉션(gallery__*) 동기화 · presence 에 음료·쿠키·말풍선(drink/cookie/bubble/bubbleAt) 포함 · isConnected/isOwner 공개 · 2초 스로틀 유지
    · v5.3: 무료 Spark 일일 한도 초과(resource-exhausted · quota) 전용 친절 안내 + 칩 "한도 초과 · 로컬 모드" + 로컬 모드 폴백
    ────────────────────────────────────────────────────────────────────────
@@ -11,14 +12,14 @@
      · URL 쿼리 ?cafe=XXXX-XXXX 로 초대 링크 자동 입장 지원
    · 익명 로그인(Anonymous Auth) · 한 방 최대 10명(MAX_PLAYERS)
    · 실시간 동기화 범위
-       ① 접속자 아바타·닉네임·좌표·방향 (presence 맵 · 25초 이상 갱신 없는 유령 자동 정리)
+       ① 접속자 아바타·닉네임·좌표·방향 (presence 맵 · 일반 120초 · 자리비움(away) 10분 이상 갱신 없는 유령 자동 정리)
        ② 방명록 메모(guestbook)  ③ 케이크 토퍼(toppers, 공유 배치)
        ④ 카페 설정·문구·테마(meta — 주최자 방 생성 시 동기화 · 큰 이미지는 assets 서브컬렉션)
    · 쓰기 한도 보호 (무료 20,000건/일)
        · 이동 좌표: 변화할 때만 · 최소 2초(2000ms) 간격으로만 전송 · 멈추면 1회 최종 좌표 전송
        · 메타 700ms · 방명록 400ms · 토퍼 400ms 디바운스 · 동일 값이면 쓰지 않음
-       · visibilitychange(숨김)/pagehide(이탈) 시 내 presence 정리, 다시 보이면 즉시 재전송
-       · heartbeat 12초 (presence ts 갱신)
+       · visibilitychange(숨김) 시 삭제하지 않고 away:true 로 유지, 다시 보이면 away:false 즉시 복귀 · pagehide(이탈)/leaveRoom 시에만 즉시 삭제
+       · heartbeat 12초 (숨김 상태에서는 60초 이상 간격 스로틀 · presence ts 갱신)
    · 안전장치: 모든 요청 15초 타임아웃 · 오프라인/권한 실패 시 깔끔한 안내 + 로컬 모드 폴백
    · 방 코드를 입력하지 않으면 지금처럼 완전 로컬 모드(IndexedDB)로 100% 동작
    ════════════════════════════════════════════════════════════════════════ */
@@ -32,8 +33,11 @@
   var SDK_FILES = ['firebase-app-compat.js', 'firebase-firestore-compat.js', 'firebase-auth-compat.js'];
   var REQ_TIMEOUT_MS = 15000;
   var MAX_PLAYERS = 10;
-  var STALE_MS = 25000;
+  var STALE_MS = 120000;             /* v5.9 — 25초→120초: 잠시 말을 멈춘 창·느린 네트워크에서도 상대가 사라지지 않게 */
+  var AWAY_STALE_MS = 600000;        /* v5.9 — 탭이 숨겨진(away) 접속자는 10분까지 유지: 다른 창 쓰는 동안 캐릭터가 사라져 보이던 버그 수정 */
   var HEARTBEAT_MS = 12000;
+  var HEARTBEAT_HIDDEN_MIN_MS = 55000;  /* v5.9 — 탭이 숨겨진 동안 하트비트는 60초 이상 간격으로만 (쓰기 폭주 방지) */
+  var PRESENCE_RESEND_MIN_MS = 2500; /* v5.9 — 내 presence 자가 복구 최소 간격 */
   var POS_DEBOUNCE_MS = 2000;
   var META_DEBOUNCE_MS = 700;
   var GUEST_DEBOUNCE_MS = 400;
@@ -64,6 +68,7 @@
     errorQuota: false,      /* v5.3 · 지금 error 가 한도 초과 안내인지 */
     peers: [],
     presenceRaw: {},
+    presenceSeen: {},        /* v5.9 · 각 접속자 presence 값의 변화를 내가 목격한 로컬 시각(기기 시계 오차 방어) */
     roomMetaRaw: null,
     guestRaw: [],
     toppersRaw: [],
@@ -210,8 +215,13 @@
       cookie: !!m.cookie,
       bubble: String(m.bubble == null ? '' : m.bubble).slice(0, 60),
       bubbleAt: Number(m.bubbleAt) || 0,
+      away: !!document.hidden,           /* v5.9 — 탭이 숨겨진 상태(다른 창/탭 사용 중) 표시 */
       ts: Date.now()
     };
+  }
+  function presenceKeyOf(p) {
+    if (!p) return '';
+    return [p.x, p.y, p.dir, p.nick, JSON.stringify(p.avatar), p.drink, p.cookie ? '1' : '0', p.bubble, p.bubbleAt, p.away ? 1 : 0].join('|');
   }
 
   /* ── meta 직렬화/복원 (data URL 이미지 → assets 서브컬렉션) ── */
@@ -530,7 +540,7 @@
         var active = 0;
         Object.keys(pres).forEach(function (u) {
           if (u === fb.uid) return;
-          if (pres[u] && (now - (Number(pres[u].ts) || 0)) <= STALE_MS) active++;
+          if (pres[u] && (now - (Number(pres[u].ts) || 0)) <= (pres[u].away ? AWAY_STALE_MS : STALE_MS)) active++;
         });
         if (active >= MAX_PLAYERS) throw friendly('현재 카페가 가득 찼어요 (최대 10명)');
         state.connecting = false;
@@ -548,7 +558,17 @@
   }
 
   /* ── 방 세션 연결/해제 ── */
+  function callRoomHook(joined) {
+    /* v5.9 · 방 입장/전환/퇴장을 app.js 에 알린다 (방명록 방별 분리 — 온라인 방은 그 방의 원격 방명록만 사용) */
+    try {
+      if (!hooks.onRoom) return;
+      if (joined && sess) hooks.onRoom({ joined: true, code: sess.code, uid: sess.uid, created: !!sess.creating, owner: sess.owner || '' });
+      else hooks.onRoom({ joined: false, code: '', uid: '', created: false, owner: '' });
+    } catch (e) { console.warn('[saengka-online] onRoom', e); }
+  }
   function attach(fb, code, opts) {
+    /* v5.9 · 다른 방으로 바로 전환하는 경우, 이전 방의 내 presence 정리 */
+    if (sess && sess.joined && sess.code !== code) { try { removePresence(); } catch (e) {} }
     detachSession(true);
     var roomRef = fb.db.collection(ROOM_COLLECTION).doc(code);
     sess = {
@@ -570,7 +590,9 @@
     state.assets = {};
     state.peers = [];
     state.roomMetaRaw = null; state.guestRaw = []; state.toppersRaw = []; state.galleryRaw = []; state.presenceRaw = {};
+    state.presenceSeen = {};
     state.myPresence = currentPresencePayload();
+    callRoomHook(true);
     try {
       sess.unsubs.push(sess.roomRef.onSnapshot(onRoomSnap, onListenErr));
       sess.unsubs.push(sess.assetsCol.onSnapshot(onAssetsSnap, onListenErr));
@@ -583,8 +605,11 @@
     if (sess.heartbeat) clearInterval(sess.heartbeat);
     sess.heartbeat = setInterval(function () {
       if (!sess || !sess.joined) return;
-      if (document.hidden) return;
-      sendPresenceNow(false);
+      /* v5.9 — 창을 내려도(다른 창·탭 사용) 하트비트를 멈추지 않는다 (away:true 포함).
+         숨김 상태에서는 60초 이상 간격으로만 보내 쓰기 폭주를 막고, 10분 유예(AWAY_STALE_MS) 안에서
+         상대 화면에 캐릭터가 계속 남아 있게 한다. */
+      if (document.hidden && (Date.now() - (state.lastPresenceSentAt || 0)) < HEARTBEAT_HIDDEN_MIN_MS) return;
+      sendPresenceNow(true);
     }, HEARTBEAT_MS);
     renderUI();
   }
@@ -595,7 +620,7 @@
     ['metaTimer', 'guestTimer', 'topperTimer', 'galleryTimer', 'posTimer', 'applyTimer'].forEach(function (k) { if (sess[k]) { clearTimeout(sess[k]); sess[k] = null; } });
     sess = null;
     if (!keepState) {
-      state.peers = []; state.presenceRaw = {}; state.roomMetaRaw = null; state.guestRaw = []; state.toppersRaw = []; state.galleryRaw = []; state.assets = {};
+      state.peers = []; state.presenceRaw = {}; state.presenceSeen = {}; state.roomMetaRaw = null; state.guestRaw = []; state.toppersRaw = []; state.galleryRaw = []; state.assets = {};
       state.lastSentPresenceKey = '';
       state.lastPresenceSentAt = 0;
     }
@@ -604,6 +629,7 @@
     var msg = errText(err);
     var q = isQuotaErr(err) || msg === QUOTA_MSG;
     detachSession(false);
+    callRoomHook(false);
     state.connecting = false;
     setError(msg, q);
     renderUI();
@@ -613,8 +639,10 @@
   }
   function leaveRoom(silent) {
     var was = sess;
-    if (was && was.joined) { try { removePresence(); } catch (e) {} }
+    var wasJoined = !!(was && was.joined);
+    if (wasJoined) { try { removePresence(); } catch (e) {} }
     detachSession(false);
+    if (wasJoined) callRoomHook(false);
     state.connecting = false;
     setError('');
     if (hooks.onPeers) { try { hooks.onPeers([]); } catch (e) {} }
@@ -843,7 +871,7 @@
     if (!sess || !sess.joined) return;
     var payload = currentPresencePayload();
     state.myPresence = payload;
-    var key = [payload.x, payload.y, payload.dir, payload.nick, JSON.stringify(payload.avatar), payload.drink, payload.cookie ? '1' : '0', payload.bubble, payload.bubbleAt].join('|');
+    var key = presenceKeyOf(payload);
     if (!force && key === state.lastSentPresenceKey) return;
     state.lastSentPresenceKey = key;
     state.lastPresenceSentAt = Date.now();
@@ -887,9 +915,8 @@
       sendPresenceNow(false);
       /* 타이머가 도는 동안 또 움직였다면 다음 2초 창을 예약 (꼬리 전송) */
       if (state.lastPos) {
-        var lx = state.lastPos.x, ly = state.lastPos.y, ld = state.lastPos.dir;
         var mpNow = currentPresencePayload();
-        var mk = [Math.round(lx), Math.round(ly), ld, mpNow.nick, JSON.stringify(mpNow.avatar), mpNow.drink, mpNow.cookie ? '1' : '0', mpNow.bubble, mpNow.bubbleAt].join('|');
+        var mk = presenceKeyOf(mpNow);
         if (mk !== state.lastSentPresenceKey && sess && !sess.posTimer) {
           sess.posTimer = setTimeout(function () { if (!sess) return; sess.posTimer = null; sendPresenceNow(false); }, POS_DEBOUNCE_MS);
         }
@@ -908,6 +935,14 @@
     }, wait);
   }
   function refreshMe() { requestPresence(); }
+  /* v5.9 — 신선도 판정은 '원격 ts 와 내 Date.now() 의 차이'가 아니라
+     '그 접속자의 presence 값이 마지막으로 바뀐 걸 내가 목격한 로컬 시각(presenceSeen.at)' 기준.
+     → 휴대폰 시계가 PC와 120초 이상 어긋나도(앞서든 뒤서든) 상대가 사라지지 않는다. */
+  function presenceEntrySig(p) {
+    try {
+      return JSON.stringify([p.nick, p.avatar, p.x, p.y, p.dir, p.drink, p.cookie ? 1 : 0, p.bubble, p.bubbleAt, p.away ? 1 : 0, p.ts]);
+    } catch (e) { return 'e'; }
+  }
   function updatePeersFromPresence() {
     var now = Date.now();
     var pres = state.presenceRaw || {};
@@ -915,15 +950,21 @@
     var list = [];
     var selfEntry = null;
     var stale = [];
+    var seen = state.presenceSeen;
+    Object.keys(seen).forEach(function (u) { if (!pres[u]) delete seen[u]; });
     Object.keys(pres).forEach(function (uid) {
       var p = pres[uid];
       if (!p || typeof p !== 'object') return;
       var ts = Number(p.ts) || 0;
-      if (uid === meUid) {
-        if (now - ts > STALE_MS) stale.push(uid);
-        return;
-      }
-      if (now - ts > STALE_MS) { stale.push(uid); return; }
+      var sig = presenceEntrySig(p);
+      var rec = seen[uid];
+      if (!rec || rec.sig !== sig) { rec = seen[uid] = { sig: sig, at: now }; }
+      /* v5.9 — 탭을 내려 둔(away) 접속자는 10분, 일반 접속자는 120초까지 유령으로 본다.
+         다른 창을 쓰는 동안 브라우저가 타이머를 늦추거나 멈춤해도 캐릭터가 사라져 보이지 않는다.
+         (presenceSeen = 내가 목격한 로컬 시각 기준 → 기기 시계 오차 방어도 그대로) */
+      var limit = p.away ? AWAY_STALE_MS : STALE_MS;
+      if (now - rec.at > limit) { if (uid !== meUid) stale.push(uid); return; }
+      if (uid === meUid) return;
       list.push({
         uid: uid, nick: String(p.nick || '손님').slice(0, 12), avatar: sanitizeAvatar(p.avatar),
         x: Number(p.x) || 800, y: Number(p.y) || 1740, dir: p.dir || 'down',
@@ -931,7 +972,8 @@
         cookie: !!p.cookie,
         bubble: String(p.bubble == null ? '' : p.bubble).slice(0, 60),
         bubbleAt: Number(p.bubbleAt) || 0,
-        ts: ts, isMe: false
+        away: !!p.away,
+        ts: ts, seenAt: rec.at, isMe: false
       });
     });
     if (meUid) {
@@ -940,15 +982,20 @@
         uid: meUid, nick: String(mp.nick || '손님').slice(0, 12), avatar: sanitizeAvatar(mp.avatar),
         x: Number(mp.x) || 800, y: Number(mp.y) || 1740, dir: mp.dir || 'down',
         drink: mp.drink || '', cookie: !!mp.cookie, bubble: mp.bubble || '', bubbleAt: Number(mp.bubbleAt) || 0,
+        away: !!mp.away,
         ts: Number(mp.ts) || now, isMe: true
       };
     }
-    list.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+    list.sort(function (a, b) { return (b.seenAt || 0) - (a.seenAt || 0); });
     if (list.length > MAX_PLAYERS - (selfEntry ? 1 : 0)) list = list.slice(0, MAX_PLAYERS - (selfEntry ? 1 : 0));
     var peers = selfEntry ? [selfEntry].concat(list) : list;
     state.peers = peers;
     if (hooks.onPeers) { try { hooks.onPeers(peers); } catch (e) {} }
-    /* 25초 이상 갱신 없는 유령 접속자 자동 정리 — 방장이 20초에 한 번만 조용히 삭제 */
+    /* 자가 복구: 내 presence 가 방 문서에서 사라졌으면 곧바로 다시 올린다 (쓰기 폭주를 막기 위해 최소 2.5초 간격 · 숨김 중에는 안 함) */
+    if (sess && sess.joined && meUid && !pres[meUid] && !document.hidden) {
+      if (Date.now() - (state.lastPresenceSentAt || 0) > PRESENCE_RESEND_MIN_MS) sendPresenceNow(true);
+    }
+    /* 120초(자리비움 10분) 이상 갱신 없는 유령 접속자 자동 정리 — 방장이 20초에 한 번만 조용히 삭제 */
     if (sess && sess.joined && sess.owner === sess.uid && stale.length && (Date.now() - sess.lastPruneAt) > 20000 &&
         window.firebase && window.firebase.firestore && window.firebase.firestore.FieldValue) {
       sess.lastPruneAt = Date.now();
@@ -1101,12 +1148,16 @@
       if (!sess || !sess.joined) return;
       if (document.hidden) {
         if (sess.posTimer) { clearTimeout(sess.posTimer); sess.posTimer = null; }
-        removePresence();
+        /* v5.9 — 창을 내려도(다른 창·탭 사용) presence 를 지우지 않는다: removePresence 금지!
+           숨긴 시점에 away:true · 현재 좌표 · ts 로 마지막 하트비트 1회 전송 (이후 10분간 상대 화면에 유지) */
+        sendPresenceNow(true);
       } else {
+        /* v5.9 — 돌아오면 away:false 로 즉시 복귀 전송 */
         sendPresenceNow(true);
       }
     });
     window.addEventListener('pagehide', function () { if (sess && sess.joined) removePresence(); });
+    window.addEventListener('pageshow', function (e) { if (e && e.persisted && sess && sess.joined) sendPresenceNow(true); });
     window.addEventListener('online', function () { if (sess && sess.joined && !document.hidden) sendPresenceNow(true); });
   }
 
@@ -1141,9 +1192,11 @@
   function getStatus() {
     return {
       joined: isJoined(), code: sess ? sess.code : '', owner: sess ? sess.owner : '', uid: sess ? sess.uid : '',
-      connecting: state.connecting, error: state.error, errorQuota: !!state.errorQuota, peers: state.peers.slice(), max: MAX_PLAYERS
+      connecting: state.connecting, error: state.error, errorQuota: !!state.errorQuota, peers: state.peers.slice(), max: MAX_PLAYERS,
+      staleMs: STALE_MS, awayStaleMs: AWAY_STALE_MS, isOwner: isOwner()
     };
   }
+  function getRoomGuestbook() { return Array.isArray(state.guestRaw) ? state.guestRaw.slice() : []; }
 
   window.SaengkaOnline = {
     MAX_PLAYERS: MAX_PLAYERS,
@@ -1165,6 +1218,9 @@
     isOwner: isOwner,
     getPeers: getPeers,
     getStatus: getStatus,
+    getRoomGuestbook: getRoomGuestbook,
+    STALE_MS: STALE_MS,
+    AWAY_STALE_MS: AWAY_STALE_MS,
     renderUI: renderUI,
     normalizeCode: normalizeCode,
     /* 테스트용 내부 훅 */

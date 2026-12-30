@@ -1,10 +1,10 @@
-# 🎂 온라인 최애 생일카페 — `saengka-online` v5.8 (럭키드로우 총 뽑기 횟수 100회 상한 해제 · SSR 확률 0.8% 상향 · 전프레 카드 깜빡임 수정)
+# 🎂 온라인 최애 생일카페 — `saengka-online` v5.9 (방명록 방별 분리 · 창 전환 시 캐릭터 유지)
 
 소중한 날·기념일을 함께 축하하는 **온라인 최애 생일카페** 웹사이트입니다.
 순수 HTML / CSS / JS + Canvas 도트 렌더링 + 로컬 에셋 + IndexedDB + 오프라인 PWA + 무료 Firebase 실시간 온라인.
 외부 라이브러리·유료 API·AI 생성 이미지 0개(무료 0원)로 동작합니다.
 
-- **라이브**: https://ssspsy02.github.io/saengka-online/ (v5.8 · `sw.js` `CACHE_VERSION = 'saengka-v24'`)
+- **라이브**: https://ssspsy02.github.io/saengka-online/ (v5.9 · `sw.js` `CACHE_VERSION = 'saengka-v25'`)
 - **저장소**: https://github.com/ssspsy02/saengka-online (GitHub Pages `main` / `/ (root)` · `.nojekyll`)
 - 모든 경로가 `./` 상대 경로라 루트 배포든 서브경로(`/saengka-online/`) 배포든 그대로 동작합니다.
 
@@ -12,6 +12,29 @@
 > 이미지가 들어가야 할 모든 자리(액자·등신대·NPC·굿즈·전프레·컵홀더·토퍼·티켓·입간판 사진·포토존 배경 등)는
 > **깔끔한 점선 빈 슬롯(＋ 안내)** 으로 비어 있고, 주인장 관리(⚙)에서 사진을 올리면 그 즉시 반영됩니다.
 > AI 로 만든 기본 이미지·더미 이미지는 넣지 않았습니다.
+
+---
+
+## ✨ v5.9 업데이트 — 방명록 방별 분리 · PC·모바일 창 전환 시 캐릭터 유지
+
+1. **방명록 방별 분리** — 온라인 방에 접속하면 그 방의 **원격 방명록만** 표시·사용합니다. `applyOnlineGuestbook()` 이 로컬 방명록과 원격을 합치던 `mergeGuestbookLocalRemote()` 와, 합친 결과를 로컬 IndexedDB 에 덮어쓰고 다른 방으로 다시 `pushGuestbook()` 하던 동작을 제거했습니다.
+   - **로컬 모드(방 미접속)**: 지금과 100% 동일하게 로컬 IndexedDB `guestbook` 만 읽고 씁니다(데이터 유실 없음).
+   - **방 만들기(`createRoom`)**: 생성 시점의 로컬 방명록이 그 방의 초기 방명록으로 한 번 복사됩니다(기존 동작 유지).
+   - **기존 방 입장(`joinRoom` / `?cafe=` / 방 전환)**: `online.js` 의 새 훅 `onRoom` 이 입장을 알리면 화면의 로컬 방명록을 즉시 비우고(이전 방·다른 카페 글이 절대 섞이지 않음), 그 방의 원격 방명록만 받습니다. 방 코드가 A→B 로 바뀌어도 이전 방 메모리는 비워지고 B 원격만 표시됩니다. 다른 방으로 전환할 때는 이전 방의 내 presence 도 정리합니다.
+   - **온라인 방에서 작성/삭제**: `state.guestbook` 과 원격(`pushOnlineGuestbook`)에만 반영하고 로컬 IndexedDB `guestbook` 은 건드리지 않습니다. 전체 초기화·백업 복불러오기 뒤에도 온라인 방에서는 로컬로 다시 읽은 방명록을 방에 올리지 않고 현재 방 원격 방명록을 유지합니다(`restoreOnlineGuestbookFromRoom`).
+   - **퇴장(`leaveRoom`) · 한도/권한 오류 폴백(`failHard`)**: 로컬 IndexedDB 의 원래 `guestbook` 을 다시 불러와 `renderGuestbook` · `renderAdminGuest` · `drawCafe` 로 깔끔하게 복원합니다(`restoreLocalGuestbook`).
+   - 이미 이전에 섞여 Firestore 에 올라가버린 글은 자동 삭제하지 않습니다(사용자 데이터 보호) — 코드로 향후 섞임·교차 푸시를 100% 차단합니다.
+2. **PC·모바일 창 전환 시 캐릭터 유지 (`online.js`)** — 시상식 `online-awards` v2.4 에서 검증된 away presence 패턴을 그대로 적용했습니다.
+   - `STALE_MS` 25초 → **120초** · `AWAY_STALE_MS = 600000`(자리비움 `away:true` 는 10분까지 유예).
+   - `currentPresencePayload()` 에 `away: !!document.hidden` 를 추가해 presence 키·신선도 판정에 포함.
+   - `visibilitychange`: 숨김(`document.hidden === true`)에 **`removePresence()` 를 호출하지 않고** `away:true` + 현재 좌표·`ts` 로 마지막 하트비트를 1회 전송 → 탭 전환·창 내리기에도 상대 화면에 캐릭터가 그대로 남습니다. 다시 보이면 `away:false` 로 즉시 복귀 전송.
+   - 하트비트: 숨김 상태에서도 멈추지 않고 **60초(`HEARTBEAT_HIDDEN_MIN_MS` 55초) 이상 간격으로만 전송**해 쓰기 폭주를 막으면서 10분 유예 안에서 살아 있게 유지. 표시 상태는 기존 12초 주기 그대로.
+   - `updatePeersFromPresence()` / `joinRoom()` 활성 인원: `p.away ? AWAY_STALE_MS : STALE_MS` 기준으로 유예 판정 + `presenceSeen`(그 접속자 값의 변화를 내가 목격한 로컬 시각) 기준으로 기기 시계 오차에도 강하게 판정. 자리비움 접속자는 `away` 필드로 peers 에 전달됩니다.
+   - 진짜 퇴장(`pagehide` · `leaveRoom`) 시에만 기존대로 `removePresence()` 로 즉시 삭제. 2초 좌표 스로틀 · 무료 한도 보호(`resource-exhausted`) 100% 유지.
+3. **i18n · 버전** — footer `ONLINE SAENGKA · v5.9`.
+
+- **버전·캐시** — `index.html` 자산 쿼리 6종 `?v=5.9` · footer `ONLINE SAENGKA · v5.9` · `sw.js` `CACHE_VERSION = 'saengka-v25'` (`CORE_ASSETS` 6종 `?v=5.9`, network-first 유지) · `i18n.js` footer `v5.9` · `app.js` · `online.js` · `README.md` · `firebase-config.js` · `firestore.rules` · `db.js` · `styles.css` 변경 없음.
+- **불변 유지** — v5.8 기능, `SaengkaProtect`, `firebase-config.js`, `firestore.rules`, 무료 0원.
 
 ---
 
@@ -231,7 +254,7 @@ saengka-online/
 ├── firestore.rules      Firestore 보안 규칙 전용본 (saengka/{cafeCode} + assets/{assetKey})
 ├── i18n.js              ko / en / ja / zh 번역 사전 + DOM 자동 번역
 ├── db.js                IndexedDB 저장소 (storageAdapter) + 구버전 저장 데이터 자동 정리(migrateLegacyData)
-├── sw.js                오프라인 PWA 서비스워커 (CACHE_VERSION = 'saengka-v24')
+├── sw.js                오프라인 PWA 서비스워커 (CACHE_VERSION = 'saengka-v25')
 ├── manifest.json        PWA 매니페스트
 ├── assets/
 │   ├── storefront_user.png     손그림 카페 외관
@@ -258,6 +281,7 @@ saengka-online/
 
 ## 📜 버전 메모
 
+- **v5.9** — 방명록 방별 분리(온라인 방은 그 방 원격 방명록만 — `mergeGuestbookLocalRemote` 제거 · 방 입장/전환 시 로컬 방명록 비우기 · 퇴장/오류 폴백 시 로컬 방명록 복원 · 온라인 작성/삭제는 로컬 IndexedDB 무손상) · 창 전환(탭 숨김) 시 캐릭터 유지(`removePresence` 금지 · `away:true` · `STALE_MS` 120초 · `AWAY_STALE_MS` 10분 · `presenceSeen` · 숨김 하트비트 60초 스로틀 · `onRoom` 훅) · `?v=5.9` · `CACHE_VERSION = 'saengka-v25'`.
 - **v5.8** — 럭키드로우 총 뽑기 횟수 100회 상한 해제(`drawCount` · `dex` 합계 · `draws` 최댓값으로 복구 · `draws` `slice(-100)` 용량 보호 유지) · SSR 확률 0.8%(SR 6.5 · R 23 · N 69.7 · 합계 100) · `luckyReset` 시 `drawCount` 초기화 · 주문 모달 전프레 카드 깜빡임 수정(렌더 시그니처 `uiSigHash` — 동일 내용 DOM 무변경 · 실제 주문만 `popIn` · 갱신 재렌더는 `.no-anim`) · `?v=5.8` · `CACHE_VERSION = 'saengka-v24'`.
 - **v5.7** — `이미지 다운로드 설정` 카드를 관리 🎁 굿즈·전프레 탭 → 💾 데이터 탭 맨 위로 이동 · 토글 제목·설명 `럭키드로우 · 특전 · 전프레 원본 이미지 저장 허용` · 럭키드로우 결과 카드 PNG는 설정과 무관하게 항상 저장 · 토글은 특전·전프레·럭키드로우 원본 이미지 저장만 제어(`downloadPerkImage` · `downloadLuckyImage` 가드) · 수집 도감에서 해금된 굿즈 클릭 → 상세 모달(큰 이미지 · 등급 배지 · 이름 · `×N 보유`) · i18n 4개 언어 대칭 · `?v=5.7` · `CACHE_VERSION = 'saengka-v23'`.
 - **v5.6** — 뒤로 지나가기 Y-sort(발밑 footY) · 럭드 머신 +40px·0.88배 · 케이크 옆 풍선 · 2인석 k(9세트 26석) · 단체샷 체크 친구 개별 드래그/크기 · 예절샷 합성 사진 최대 4장 멀티 레이어 · 럭키드로우·특전 이미지 저장 허용 토글(`allowRewardDownload`) · 특전 상세 모달 · `?v=5.6` · `CACHE_VERSION = 'saengka-v22'`.
